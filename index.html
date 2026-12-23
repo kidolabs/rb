@@ -98,7 +98,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 <div class="w band"><h3 id="goalh"></h3><p id="goalp" style="margin:4px 0 14px;max-width:62ch"></p><div class="goal" id="goal"></div></div>
 <div class="w band" style="padding-top:0"><h3 id="caseh"></h3><p>Bấm <b>Xem</b> để xem mẫu, rồi <b>Bé tự làm</b> để tự xoay và nhận sao.</p><div class="cases" id="cases"></div></div>
 <p class="vnote" id="vnh" data-raw hidden></p><div class="vid"><div class="w band two"><div><div id="mp"><h3 id="mpt"></h3><p style="margin:6px 0 12px">Có giọng đọc, xem được cả khi không có mạng.</p><video id="mv" controls playsinline preload="metadata"></video></div>
-<h3 id="gvh">Video gốc của trang GVHN</h3><p style="margin:6px 0 12px" id="fbn"></p><video id="gv" controls playsinline preload="metadata" hidden></video><div id="fb"></div></div>
+<h3 id="gvh">Video gốc của trang GVHN</h3><p style="margin:6px 0 12px" id="fbn"></p><p style="margin:0 0 12px" id="fbt" data-raw hidden></p><video id="gv" controls playsinline preload="metadata" hidden></video><div id="fb"></div></div>
 <div><h3>Dành cho bố mẹ</h3><ul style="columns:1;list-style:disc;padding-left:20px"><li>Mỗi ngày một bước là đủ. Làm chắc bước này rồi mới sang bước sau.</li><li>Cho bé cầm khối thật, bấm dừng sau mỗi nước và làm theo.</li><li>Ô màu xám trong bài nghĩa là chưa cần để ý mảnh đó.</li><li>Khối rối quá thì sang phần “Tô màu, giải giúp”.</li><li>Giọng đọc trong video: VAIS-1000, giấy phép CC BY 4.0.</li></ul><div id="fbc" style="margin-top:26px"></div></div></div></div>
 </section>
 
@@ -2732,7 +2732,7 @@ const FB='https://www.facebook.com/watch/?v=',CLIP=[['972502439064424','Cách c�
 // video/buoc-0..7.mp4: video của từng bước; video/gvhn.mp4: file riêng của gia đình, có thì tự hiện
 // video/be: video dựng theo màu khối của bé; thiếu thì về video cũ (kèm lời nhắc đổi màu), thiếu nữa mới ẩn
 const SCH_VID='0,1,2,5,3,4';
-function mvSrc(i,be){const v=$('mv'),d=be?'video/be':'video';v.dataset.be=be?1:'';v.dataset.i=i;v.classList.toggle('vu',be);$('vnh').hidden=be||SCH[3]===3;v.poster=`${d}/buoc-${i}.jpg`;v.src=`${d}/buoc-${i}.mp4`}
+function mvSrc(i,be){const v=$('mv'),d=be?'video/be':'video';v.dataset.be=be?1:'';v.dataset.i=i;v.classList.toggle('vu',be);$('vnh').hidden=be||SCH[3]===3;$('fbt').hidden=!be;$('fbt').textContent=`Video gốc nói “trắng” thì bé tìm màu ${VN[SCH[3]]}. Cách xoay giống hệt.`;v.poster=`${d}/buoc-${i}.jpg`;v.src=`${d}/buoc-${i}.mp4`}
 $('mv').onerror=()=>{const v=$('mv');if(v.dataset.be)mvSrc(v.dataset.i,false);else{$('mp').hidden=true;$('vnh').hidden=true}};
 $('gv').onloadedmetadata=()=>{$('gv').hidden=false};
 if(location.protocol==='file:')$('gv').src='video/gvhn.mp4';
