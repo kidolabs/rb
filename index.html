@@ -1,0 +1,2687 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rubik cho bé</title>
+<meta name="claude:search" content="Ứng dụng tiếng Việt dạy bé giải Rubik 3x3 theo 7 bước: bài học có hình minh hoạ, video 3D có giọng đọc và phụ đề, phần bé tự làm, phần tô màu khối của mình để được chỉ cách giải, và khối Rubik ảo để chơi. Rubik's cube tutorial and solver for kids in Vietnamese.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600&display=swap">
+<style>
+/* Bố cục như cách cầm khối: vàng ở trên, trắng ở dưới, xanh dương phía trước. Một bảng màu cho cả sáng và tối. */
+:root{color-scheme:light;--y:#ffd21f;--b:#0b4fc4;--r:#cf1f3a;--ink:#101c38;--soft:#eef2fa}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.cap,.f{font-family:'Baloo 2','Be Vietnam Pro',system-ui,sans-serif}
+h1,h2,h3,p{margin:0}h2{font-size:clamp(32px,5vw,46px);line-height:1.08;font-weight:800;text-wrap:balance}h3{font-size:23px;line-height:1.2;font-weight:800}
+button{font-size:17px;font-weight:600;color:inherit;background:#fff;border:2px solid var(--ink);border-radius:10px;min-height:46px;padding:4px 16px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}button.go{background:var(--r);border-color:var(--r);color:#fff}button.blue{background:var(--b);border-color:var(--b);color:#fff}
+:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+a{color:var(--b)}.w{max-width:1200px;margin:auto;padding-inline:16px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}[hidden]{display:none!important}
+canvas{display:block;width:100%;cursor:grab}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--b);color:#fff}.top .w{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:end;justify-content:space-between;padding-top:10px}
+h1{font-size:27px;font-weight:800;padding-bottom:6px}nav{display:flex;gap:4px}
+nav button{border:0;border-radius:10px 10px 0 0;background:transparent;color:#fff;min-height:48px;padding-inline:clamp(10px,2.6vw,20px)}
+nav button[aria-current=page]{background:var(--y);color:var(--ink)}
+@media(max-width:560px){nav{width:100%}nav button{flex:1}h1{padding:0}}
+</style>
+<header class="top"><div class="w"><h1>Rubik cho bé</h1><nav aria-label="Các phần">
+<button data-tab="nguoi-moi" aria-current="page">Người mới</button><button data-tab="hoc">7 bước</button><button data-tab="to-mau">Tô màu</button><button data-tab="choi">Chơi</button></nav></div></header>
+
+<style>
+.stage{background:var(--y);padding-block:16px 26px}
+.steps{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 14px;margin:-4px}
+.steps button{flex:1 0 auto;min-width:96px;padding:6px 10px;line-height:1.15;text-align:left;border-color:transparent}
+.steps small{display:block;font:400 13px 'Be Vietnam Pro',sans-serif}.steps [aria-current=step]{background:var(--ink);color:#fff}
+.two{display:grid;gap:18px 40px;align-items:center}@media(min-width:900px){.two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.pl{display:grid;gap:12px}.pl canvas{height:clamp(250px,40vh,430px);touch-action:pan-y}.pl.try canvas{touch-action:none}
+.cap{background:#fff;border-radius:12px;padding:12px 16px;font-size:20px;line-height:1.35;font-weight:600;min-height:106px;display:grid;align-content:center}
+.pl.no .cap{background:var(--r);color:#fff}.pl.yes .cap{background:var(--b);color:#fff}
+.now{display:flex;gap:12px;align-items:center;min-height:50px}.now b{font:800 30px/1 'Baloo 2',sans-serif;background:var(--r);color:#fff;border-radius:9px;min-width:56px;text-align:center;padding:11px 8px 7px}.now span{font:600 20px 'Baloo 2',sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips i{font:800 18px/1 'Baloo 2',sans-serif;background:var(--b);color:#fff;border-radius:7px;min-width:58px;text-align:center;padding:8px 6px 7px}
+.chips i small{display:block;font:600 13px/1.1 'Be Vietnam Pro',sans-serif;margin-top:3px;white-space:nowrap}.chips i.pre{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.chips i.ok{opacity:.35}.chips i.on{background:var(--r);color:#fff;box-shadow:none}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ctl .ic{width:50px;padding:0;display:grid;place-items:center}.ctl .ic.go{width:66px}.ctl svg{width:24px;height:24px;fill:currentColor}
+.pl input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--r);cursor:pointer}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pad button{padding:6px 2px;line-height:1.1;font-weight:800;font-size:20px}.pad small{display:block;font:400 13px/1.2 'Be Vietnam Pro',sans-serif}
+.txt{display:grid;gap:14px}.txt .lead{font-size:18px}.txt ul{margin:0;padding-left:20px;display:grid;gap:6px}
+</style>
+<main>
+<style>
+.gv{width:100%;aspect-ratio:16/9;background:var(--ink);border-radius:12px;display:block}
+.know{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 30px;margin-top:18px}.know canvas{height:210px;cursor:default;background:var(--soft);border-radius:12px;margin-bottom:10px}
+.road{list-style:none;margin:16px 0 0;padding:0}.road li{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:8px 26px;align-items:center;padding-block:16px;border-top:2px solid var(--soft)}.road canvas{height:150px;cursor:default}.road .chips{margin-top:8px}
+@media(max-width:700px){.road li{grid-template-columns:112px minmax(0,1fr)}.road canvas{height:112px}.road button{grid-column:2;justify-self:start}}
+.stuck{background:var(--soft)}.stuck dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px 36px;margin:16px 0 0}.stuck dt{font-weight:600}.stuck dd{margin:2px 0 0}
+</style>
+<section id="s-nguoi-moi"><div class="stage"><div class="w two">
+<video class="gv" id="nv" controls playsinline preload="metadata" poster="video/nguoi-moi.jpg" src="video/nguoi-moi.mp4"></video>
+<div class="txt"><h2>Chưa biết gì cũng giải được Rubik</h2><p class="lead">Không cần giỏi, chỉ cần làm theo thứ tự: xong tầng dưới, đến tầng giữa, rồi tầng trên. Có 7 bước và công thức dài nhất chỉ 8 nước.</p><ul><li>Lấy khối thật ra, cầm theo video và dừng lại sau mỗi nước.</li><li>Mỗi ngày học một bước. Hôm sau làm lại bước cũ trước khi học bước mới.</li><li>Chưa cần thuộc công thức, cứ nhìn màn hình mà làm.</li></ul><div class="row"><button class="go" data-to="buoc-0">Bắt đầu học</button><button data-to="to-mau">Khối đang rối, giải giúp</button></div></div></div></div>
+<div class="w band"><h3>Ba điều cần biết trước</h3><div class="know" id="know"></div></div>
+<style>
+.abc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:18px}.abc p{background:var(--y);border-radius:12px;padding:10px 14px;line-height:1.3}.abc b{display:block;font:800 34px/1 'Baloo 2',sans-serif}
+.sym{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,165px),1fr));gap:18px 14px;margin-top:16px}.sym canvas{height:140px;cursor:default;background:var(--soft);border-radius:12px}.sym b{font:800 24px/1.2 'Baloo 2',sans-serif}.sym p{line-height:1.35}
+.fx{margin:16px 0 0;display:grid}.fx>div{display:grid;gap:6px 30px;padding-block:16px;border-top:2px solid var(--soft)}@media(min-width:800px){.fx>div{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}.fx .chips{margin-top:6px}
+</style>
+<div class="w band" style="padding-top:0"><h3>Công thức là gì?</h3><p style="max-width:66ch;margin-top:4px">Công thức giống như một câu, mỗi chữ là một lần xoay. Đọc từ trái sang phải, đọc đến đâu xoay đến đó.</p><ol style="max-width:66ch;padding-left:22px;margin:10px 0 0"><li><b>Chữ cái</b> cho biết xoay mặt nào.</li><li><b>Dấu phẩy</b> nghĩa là xoay ngược lại.</li><li><b>Số 2</b> nghĩa là xoay 2 lần.</li></ol><div id="abc" class="abc"></div><p style="margin-top:22px">Chữ nhỏ và mũi tên dưới mỗi ký hiệu nhắc bé xoay về đâu. Học R và U trước, quen rồi mới học chữ khác.</p><div class="sym" id="sym"></div></div>
+<div class="w band" style="padding-top:0"><h3>Các công thức trong 7 bước</h3><p>Đọc bằng lời cho dễ nhớ. Bước 1 không cần công thức.</p><div class="fx" id="fx"></div></div>
+<div class="w band" style="padding-top:0"><h3>Đường đi 7 bước</h3><p>Ô màu xám là phần chưa cần để ý.</p><ol class="road" id="road"></ol></div>
+<div class="w band" id="nfb" style="padding-top:0" hidden><h3>Xem thêm: video đầy đủ của GVHN</h3><p style="margin:4px 0 12px">Dài 10 phút 30 giây, cùng cách giải 7 bước. Cần có mạng.</p><div id="nfbv" style="max-width:860px"></div></div>
+<div class="stuck"><div class="w band"><h3>Khi bị kẹt</h3><dl>
+<div><dt>Đang làm công thức thì quên mất đến đâu</dt><dd>Đừng xoay bừa. Vào “Tô màu”, tô lại khối hiện tại rồi giải tiếp.</dd></div>
+<div><dt>Làm đúng công thức mà vẫn sai</dt><dd>Thường là cầm sai hướng. Trong lúc làm công thức, không đổi mặt đang nhìn về phía mình.</dd></div>
+<div><dt>Bước 7 làm rối hết phần dưới</dt><dd>Bình thường! Làm trọn đủ 4 nước mỗi lần, đừng quay cả khối, cuối cùng phần dưới tự về.</dd></div>
+<div><dt>Cạnh hoặc góc nằm đúng chỗ nhưng ngược màu</dt><dd>Làm công thức của bước đó 1 lần để đẩy mảnh lên tầng trên, rồi đưa vào lại.</dd></div>
+<div><dt>Đến bước 4 chỉ có 1 hoặc 3 cạnh vàng</dt><dd>Khối từng bị tháo ra lắp sai, không thể giải được. Cần tháo và lắp lại cho đúng.</dd></div>
+<div><dt>Khối xoay bị rít, hay kẹt</dt><dd>Xoay cho mặt trước thẳng hàng hẳn rồi mới xoay mặt tiếp theo.</dd></div></dl></div></div>
+</section>
+<section id="s-hoc" hidden><div class="stage"><div class="w">
+<div class="steps" id="steps" role="group" aria-label="Chọn bước"></div>
+<div class="two"><div id="lp"></div><div class="txt" id="ltxt"></div></div></div></div>
+<style>
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:28px 22px;margin-top:18px}
+.cases article{display:grid;gap:8px;align-content:start}.cases .pic{background:var(--soft);border-radius:12px}.cases canvas{height:190px;cursor:default}.cases .chips i{min-width:56px;padding-inline:4px}
+.band{padding-block:34px}.goal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.goal canvas{height:clamp(170px,24vw,250px);cursor:default}.goal figure{margin:0;background:var(--soft);border-radius:12px;padding-bottom:10px;text-align:center}
+.vid{background:var(--ink);color:#fff}.vid a{color:var(--y)}.vid .two{align-items:start}iframe{border:0;display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}iframe.tall{width:min(100%,300px);aspect-ratio:9/16}.vid iframe{margin:6px 0 18px}
+.vid video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;margin-bottom:26px;display:block}.vid ul{list-style:none;margin:10px 0 0;padding:0;columns:2 240px}.vid li{padding:3px 0}
+</style>
+<div class="w band"><h3 id="goalh"></h3><p id="goalp" style="margin:4px 0 14px;max-width:62ch"></p><div class="goal" id="goal"></div></div>
+<div class="w band" style="padding-top:0"><h3 id="caseh"></h3><p>Bấm <b>Xem</b> để xem mẫu, rồi <b>Bé tự làm</b> để tự xoay và nhận sao.</p><div class="cases" id="cases"></div></div>
+<div class="vid"><div class="w band two"><div><div id="mp"><h3 id="mpt"></h3><p style="margin:6px 0 12px">Có giọng đọc, xem được cả khi không có mạng.</p><video id="mv" controls playsinline preload="metadata"></video></div>
+<h3 id="gvh">Video gốc của trang GVHN</h3><p style="margin:6px 0 12px" id="fbn"></p><video id="gv" controls playsinline preload="metadata" hidden></video><div id="fb"></div></div>
+<div><h3>Dành cho bố mẹ</h3><ul style="columns:1;list-style:disc;padding-left:20px"><li>Mỗi ngày một bước là đủ. Làm chắc bước này rồi mới sang bước sau.</li><li>Cho bé cầm khối thật, bấm dừng sau mỗi nước và làm theo.</li><li>Ô màu xám trong bài nghĩa là chưa cần để ý mảnh đó.</li><li>Khối rối quá thì sang phần “Tô màu, giải giúp”.</li><li>Giọng đọc trong video: VAIS-1000, giấy phép CC BY 4.0.</li></ul><div id="fbc" style="margin-top:26px"></div></div></div></div>
+</section>
+
+<style>
+.pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.pick button{padding:0;min-height:62px;border:3px solid var(--ink);border-radius:12px;font-weight:800;font-size:19px}
+.pick button[aria-pressed=true]{outline:5px solid var(--ink);outline-offset:3px}
+.net{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:350px}.net button{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;aspect-ratio:1;min-height:0;background:var(--ink);border-radius:8px}.net button[aria-current=true]{outline:4px solid var(--r);outline-offset:1px}.net i{border-radius:3px;background:#c3cad6}
+.net .U{grid-column:2}.net .L{grid-column:1;grid-row:2}.net .F{grid-row:2;grid-column:2}.net .R{grid-row:2;grid-column:3}.net .B{grid-row:2;grid-column:4}.net .D{grid-row:3;grid-column:2}
+.big canvas{height:clamp(300px,52vh,480px)}.msg{background:#fff;border-radius:12px;padding:12px 16px;font-weight:600}.msg.bad{background:var(--r);color:#fff}
+.toc{display:flex;flex-wrap:wrap;gap:6px}.toc button{min-height:44px;padding:2px 12px;font-size:16px}.toc [aria-current=true]{background:var(--ink);color:#fff}
+</style>
+<section id="s-to-mau" hidden><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w">
+<div id="paint" class="two"><div class="big"><canvas id="pc" aria-label="Khối Rubik để tô màu" style="touch-action:pan-y"></canvas></div>
+<div class="txt"><h2 id="pt"></h2><p class="lead" id="ph"></p>
+<div class="pick" id="pick" role="group" aria-label="Chọn màu"></div>
+<div class="row"><button class="blue" id="pn">Mặt tiếp theo</button><button id="pu">Hoàn tác</button><button id="px">Xoá hết</button><button id="pe">Tô thử khối mẫu</button></div>
+<div class="net" id="net"></div>
+<p class="msg" id="pm" role="status"></p>
+<div class="row"><button class="go" id="s7">Giải theo 7 bước</button><button class="blue" id="sf">Giải nhanh, khoảng 20 nước</button></div></div></div>
+<div id="sol" hidden><div class="row" style="margin-bottom:12px"><button id="sb">Quay lại tô màu</button><div class="toc" id="toc"></div></div>
+<div class="two"><div id="sp"></div><div class="txt"><h2 id="st"></h2><p class="lead" id="ss"></p><p>Cầm khối thật giống hệt hình: <b>vàng ở trên, xanh dương ở trước, đỏ bên phải</b>. Bấm nút mũi tên phải để đi từng nước, làm xong trên khối thật rồi mới bấm tiếp.</p><p>Lỡ tay xoay sai? Bấm mũi tên trái để xem lại nước trước, hoặc tô lại từ đầu.</p></div></div></div>
+</div></div></section>
+
+<section id="s-choi" hidden><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w two">
+<div class="big"><canvas id="fc" aria-label="Khối Rubik ảo" style="touch-action:none"></canvas></div>
+<div class="txt"><h2 id="ft">Vuốt lên khối để xoay</h2><p class="lead" id="fm">Vuốt ra ngoài khối để nhìn từ phía khác.</p>
+<div class="row"><button class="go" id="fs">Xáo khối</button><button id="fu">Hoàn tác</button><button id="fr">Về ban đầu</button><button class="blue" id="fh">Chỉ cách giải</button></div>
+<div class="pad" id="fpad"></div></div></div></div></section>
+</main>
+<style>.cf{position:fixed;top:-20px;width:16px;height:16px;border-radius:4px;animation:cf 2.4s ease-in forwards;pointer-events:none;z-index:9}@keyframes cf{to{transform:translateY(108vh) rotate(700deg)}}</style>
+<script>
+// ===== Lõi khối Rubik: vị trí ô, nước xoay, kiểm tra màu, giải 7 bước =====
+// Ô 0..53 theo thứ tự mặt U R F D L B. Trạng thái st[vị trí] = mã ô gốc; màu = Math.floor(mã/9)
+const FN='URFDLB';
+const VN=['vàng','đỏ','xanh dương','trắng','cam','xanh lá'];
+const NORM=[[0,1,0],[1,0,0],[0,0,1],[0,-1,0],[-1,0,0],[0,0,-1]];
+const POS=[];
+for(let f=0;f<6;f++)for(let r=0;r<3;r++)for(let c=0;c<3;c++)
+  POS.push({f,n:NORM[f],p:[[c-1,1,r-1],[1,1-r,1-c],[c-1,1-r,1],[c-1,-1,1-r],[-1,1-r,c-1],[1-c,1-r,-1]][f]});
+const PK=(p,n)=>p.join()+'|'+n.join();
+const AT=new Map(POS.map((q,i)=>[PK(q.p,q.n),i]));
+// quay 90 độ thuận chiều kim đồng hồ khi nhìn thẳng vào mặt có pháp tuyến ax*s
+const quarter=(v,ax,s)=>{const [i,j]=[(ax+1)%3,(ax+2)%3],o=[...v];o[i]=s*v[j]||0;o[j]=-s*v[i]||0;return o};
+const FACE={U:[1,1],D:[1,-1],R:[0,1],L:[0,-1],F:[2,1],B:[2,-1]};
+function parse(m){const b=m[0],t=m[1]==='2'?2:m[1]==="'"?3:1;
+  return b==='y'?{ax:1,s:1,t,all:true}:{ax:FACE[b][0],s:FACE[b][1],t,all:false}}
+const DEST={};
+for(const b of 'URFDLBy')for(const suf of ['','2',"'"]){const m=b+suf,q=parse(m);
+  DEST[m]=POS.map((o,i)=>{if(!q.all&&o.p[q.ax]!==q.s)return i;let p=o.p,n=o.n;for(let k=0;k<q.t;k++){p=quarter(p,q.ax,q.s);n=quarter(n,q.ax,q.s)}return AT.get(PK(p,n))})}
+const SOLVED=POS.map((_,i)=>i);
+const mv=(st,m)=>{const d=DEST[m],o=new Array(54);for(let i=0;i<54;i++)o[d[i]]=st[i];return o};
+const run=(st,ms)=>ms.reduce(mv,st);
+const seq=s=>s.trim()?s.trim().split(/\s+/):[];
+const inv1=m=>m[1]==='2'?m:m[1]==="'"?m[0]:m[0]+"'";
+const inv=ms=>[...ms].reverse().map(inv1);
+const col=id=>Math.floor(id/9);
+const PIECES=[];{const g=new Map();POS.forEach((q,i)=>{const k=q.p.join();g.has(k)||g.set(k,[]);g.get(k).push(i)});for(const v of g.values())PIECES.push(v)}
+const HOME=[];PIECES.forEach(v=>v.forEach(i=>HOME[i]=v)); // các ô cùng mảnh
+const isSolved=st=>[0,1,2,3,4,5].every(f=>{for(let i=0;i<9;i++)if(col(st[f*9+i])!==col(st[f*9]))return false;return true});
+
+// ---- Giải theo 7 bước. Trả về danh sách khối {step,say,moves,hi,alg} ----
+const A={corner:seq("R U R' U'"),cornerF:seq("U R U' R'"),right:seq("U R U' R' U' F' U F"),left:seq("U' L' U L U F U' F'"),
+  cross:seq("F R U R' U' F'"),edge:seq("R U R' U R U2 R' U"),place:seq("U R U' L' U R' U' L"),twist:seq("R' D' R D")};
+const TURN=[[],['1'],['2'],["'"]],cost=[0,1,1.5,1];
+const T=(b,k)=>k?[b+['','','2',"'"][k]]:[];
+function bestTurn(st,ok,useY=true,useU=true){let best=null;
+  for(let y=0;y<(useY?4:1);y++)for(let u=0;u<(useU?4:1);u++){const ms=[...T('y',y),...T('U',u)],s=run(st,ms);
+    if(ok(s)){const c=cost[y]*1.1+cost[u];if(!best||c<best.c)best={c,ms}}}
+  return best&&best.ms}
+const C=(s,i)=>col(s[i]);
+const has=(s,idx,f)=>idx.some(i=>C(s,i)===f);
+const pc=(s,i)=>HOME[s[i]]; // mã ô của mảnh đang ở vị trí i
+const names=ids=>ids.map(col).filter(c=>c!==3&&c!==0).map(c=>VN[c]).join(' – ');
+function turnWords(ms){const o=[];for(const m of ms){if(m[0]==='y')o.push(m==='y2'?'quay cả khối nửa vòng':'quay cả khối sang '+(m==='y'?'trái':'phải'));else o.push(m==='U2'?'xoay mặt trên 2 lần':'xoay mặt trên')}return o.join(', rồi ')}
+
+const STAGE=[null,
+function s1(st,out){
+  const G=[1,3,5,7],W=[28,30,32,34];
+  const BASE=seq("U U' U2 R R' R2 L L' L2 F F' F2 D D' D2");
+  const daisy=s=>W.map(w=>s.indexOf(w)).filter(p=>G.includes(p)).length;
+  const crossed=s=>[28,30,32,34].every(p=>C(s,p)===3)&&[[25,22],[16,13],[52,49],[43,40]].every(([a,b])=>C(s,a)===C(s,b));
+  if(crossed(st))return st;
+  let n;
+  while((n=daisy(st))<4){
+    const cur=W.map(w=>st.indexOf(w));let found=null;
+    for(let d=1;d<=7&&!found;d++){const path=[];
+      (function go(t,k,last){if(found)return;if(t.filter(p=>p===1||p===3||p===5||p===7).length>n){found=[...path];return}
+        if(!k)return;for(const m of BASE){if(m[0]===last)continue;path.push(m);const D=DEST[m];go([D[t[0]],D[t[1]],D[t[2]],D[t[3]]],k-1,m[0]);path.pop();if(found)return}})(cur,d,'')}
+    const nx=run(st,found),w=W.find(w=>G.includes(nx.indexOf(w))&&!G.includes(st.indexOf(w)));
+    out.push({step:1,say:`Làm bông hoa, cánh thứ ${n+1}: đưa cạnh trắng – ${names(HOME[w])} lên cạnh ô giữa vàng, màu trắng hướng lên trời.`,moves:found,hi:HOME[w]});st=nx}
+  for(let k=0;k<4;k++){
+    const ms=bestTurn(st,s=>C(s,7)===3&&C(s,19)===C(s,22));const s2=run(st,ms),p=pc(s2,7);
+    out.push({step:1,say:`Hạ cánh hoa trắng – ${names(p)}: ${ms.length?turnWords(ms)+' để ':'nhìn mặt trước, '}màu ${VN[C(s2,19)]} trùng với ô giữa ${VN[C(s2,22)]}. Rồi xoay mặt trước 2 lần.`,moves:[...ms,'F2'],hi:p});
+    st=mv(s2,'F2')}
+  return st},
+function s2(st,out){
+  const ok=s=>[29,27,33,35].every(p=>C(s,p)===3)&&[[24,22],[26,22],[15,13],[17,13],[51,49],[53,49],[42,40],[44,40]].every(([a,b])=>C(s,a)===C(s,b));
+  for(let g=0;g<12&&!ok(st);g++){
+    const ms=bestTurn(st,s=>{const c=[8,9,20].map(i=>C(s,i));return c.includes(3)&&c.includes(C(s,22))&&c.includes(C(s,13))});
+    if(ms){const s=run(st,ms),p=pc(s,8),w=[8,9,20].find(i=>C(s,i)===3);
+      const pre=`Góc trắng – ${names(p)}: ${ms.length?turnWords(ms)+' để góc':'góc đang'} nằm phía trên bên phải, ngay trên nhà của nó.`;
+      const [say,alg]=w===9?[' Màu trắng nhìn sang phải: làm công thức 1 lần.',A.corner]:w===20?[' Màu trắng nhìn ra trước: làm công thức ngược 1 lần.',A.cornerF]:[' Màu trắng nhìn lên trời: làm công thức 3 lần.',[...A.corner,...A.corner,...A.corner]];
+      out.push({step:2,say:pre+say,moves:[...ms,...alg],hi:p,pre:ms.length});st=run(s,alg);continue}
+    const k=bestTurn(st,s=>has(s,[29,26,15],3)&&!(C(s,29)===3&&C(s,26)===C(s,22)&&C(s,15)===C(s,13)),true,false);
+    const s=run(st,k),p=pc(s,29);
+    out.push({step:2,say:`Góc trắng – ${names(p)} bị kẹt ở tầng dưới. ${k.length?'Đưa nó về phía trước bên phải, rồi l':'L'}àm công thức 1 lần để đẩy nó lên.`,moves:[...k,...A.corner],hi:p,pre:k.length});st=run(s,A.corner)}
+  return st},
+function s3(st,out){
+  const ok=s=>[[21,22],[23,22],[12,13],[14,13],[48,49],[50,49],[39,40],[41,40]].every(([a,b])=>C(s,a)===C(s,b));
+  for(let g=0;g<12&&!ok(st);g++){
+    const ms=bestTurn(st,s=>C(s,7)!==0&&C(s,19)!==0&&C(s,19)===C(s,22));
+    if(ms){const s=run(st,ms),p=pc(s,7),right=C(s,7)===C(s,13),alg=right?A.right:A.left;
+      out.push({step:3,say:`Cạnh ${names(p)}: ${ms.length?turnWords(ms)+' để ':''}màu ${VN[C(s,19)]} khớp ô giữa mặt trước. Màu bên trên là ${VN[C(s,7)]}, nhà ở bên ${right?'phải':'trái'}: làm công thức sang ${right?'phải':'trái'}.`,moves:[...ms,...alg],hi:p,pre:ms.length,view:right?0:1});st=run(s,alg);continue}
+    const k=bestTurn(st,s=>C(s,23)!==0&&C(s,12)!==0&&!(C(s,23)===C(s,22)&&C(s,12)===C(s,13)),true,false);
+    const s=run(st,k),p=pc(s,23);
+    out.push({step:3,say:`Cạnh ${names(p)} bị kẹt ở tầng giữa. ${k.length?'Đưa nó về phía trước bên phải, rồi l':'L'}àm công thức sang phải 1 lần để đẩy nó lên trên.`,moves:[...k,...A.right],hi:p,pre:k.length});st=run(s,A.right)}
+  return st},
+function s4(st,out){
+  for(let g=0;g<4;g++){const y=[1,3,5,7].filter(p=>C(st,p)===0);if(y.length===4)break;
+    let ms=[],say='Chỉ có một chấm vàng ở giữa. Làm công thức 1 lần.';
+    if(y.length===2){const line=y[0]+y[1]===8;
+      ms=bestTurn(st,s=>line?C(s,3)===0&&C(s,5)===0:C(s,1)===0&&C(s,3)===0,false);
+      say=line?`Thấy đường thẳng vàng. ${ms.length?'Xoay mặt trên cho đường nằm ngang':'Đường đã nằm ngang'}, rồi làm công thức 1 lần.`:`Thấy chữ L vàng. ${ms.length?'Xoay mặt trên cho':'Đang đúng chỗ:'} chữ L nằm ở phía sau và bên trái, như kim đồng hồ chỉ 9 giờ. Rồi làm công thức 1 lần.`}
+    const hi=[4,...y].map(p=>st[p]);
+    out.push({step:4,say,moves:[...ms,...A.cross],hi,pre:ms.length});st=run(st,[...ms,...A.cross])}
+  return st},
+function s5(st,out){
+  const E=[[19,22],[10,13],[46,49],[37,40]],m=(s,k)=>C(s,E[k][0])===C(s,E[k][1]);
+  for(let g=0;g<5;g++){
+    let ms=bestTurn(st,s=>[0,1,2,3].every(k=>m(s,k)),false);
+    if(ms){if(ms.length)out.push({step:5,say:'Xoay mặt trên cho cả 4 cạnh vàng khớp với ô giữa.',moves:ms,hi:[]});return run(st,ms)}
+    ms=bestTurn(st,s=>m(s,1)&&m(s,2));let say;
+    if(ms){say=`Có 2 cạnh khớp màu nằm cạnh nhau. ${ms.length?turnWords(ms).replace(/^./,x=>x.toUpperCase())+' để đặt':'Đã đặt'} chúng ở mặt sau và mặt phải, rồi làm công thức.`}
+    else{ms=bestTurn(st,s=>m(s,0)&&m(s,2)||m(s,1)&&m(s,3),false)||[];say=(ms.length?'Xoay mặt trên đến khi có 2 cạnh khớp màu. Chúng':'Hai cạnh khớp màu')+' nằm đối diện nhau. Làm công thức 1 lần, rồi tìm lại.'}
+    const s=run(st,ms),hi=[0,1,2,3].filter(k=>m(s,k)).flatMap(k=>pc(s,E[k][0]));
+    out.push({step:5,say,moves:[...ms,...A.edge],hi,pre:ms.length});st=run(s,A.edge)}
+  return st},
+function s6(st,out){
+  const Q=[[8,9,20,22,13],[6,18,38,22,40],[2,11,45,13,49],[0,36,47,40,49]];
+  const good=(s,k)=>{const q=Q[k],c=q.slice(0,3).map(i=>C(s,i));return c.includes(C(s,q[3]))&&c.includes(C(s,q[4]))};
+  for(let g=0;g<5;g++){const n=[0,1,2,3].filter(k=>good(st,k)).length;if(n===4)break;
+    if(!n){out.push({step:6,say:'Chưa có góc nào về đúng nhà. Cứ làm công thức 1 lần, rồi tìm lại.',moves:A.place,hi:[]});st=run(st,A.place);continue}
+    const ms=bestTurn(st,s=>good(s,0),true,false),s=run(st,ms),p=pc(s,8);
+    out.push({step:6,say:`Góc ${names(p)} đã đúng nhà (màu vàng quay hướng nào cũng được). ${ms.length?turnWords(ms).replace(/^q/,'Q')+' để góc này':'Góc này đang'} ở phía trước bên phải, rồi làm công thức.`,moves:[...ms,...A.place],hi:p,pre:ms.length});st=run(s,A.place)}
+  return st},
+function s7(st,out){
+  for(let g=0;g<4;g++){if([0,2,6,8].every(p=>C(st,p)===0))break;
+    const ms=bestTurn(st,s=>C(s,8)!==0,false),s=run(st,ms),p=pc(s,8);let t=s,moves=[],n=0;
+    while(C(t,8)!==0&&n<6){t=run(t,A.twist);moves.push(...A.twist);n++}
+    out.push({step:7,say:`${ms.length?'Chỉ xoay mặt trên, đưa góc chưa vàng ra':'Góc chưa vàng đang ở'} trước bên phải. Lặp công thức ${n} lần, đến khi màu vàng lên trên. Phần dưới rối là bình thường!`,moves:[...ms,...moves],hi:p,pre:ms.length});st=t}
+  const ms=bestTurn(st,isSolved,false);
+  if(ms&&ms.length){out.push({step:7,say:'Xoay mặt trên cho khớp màu. Xong cả khối rồi!',moves:ms,hi:[]});st=run(st,ms)}
+  return st}];
+function solve7(st,from=1,to=7){const out=[];for(let k=from;k<=to;k++)st=STAGE[k](st,out);return {blocks:out,end:st}}
+
+// ---- Kiểm tra màu bé tô: cols[54] = số màu hoặc null ----
+const cw=ps=>{const p=POS[ps[0]].p,by=ax=>ps.find(i=>POS[i].n[ax]);return p[0]*p[1]*p[2]>0?[by(1),by(0),by(2)]:[by(1),by(2),by(0)]};
+const eo=ps=>[...ps].sort((a,b)=>rank(POS[a].f)-rank(POS[b].f)),rank=f=>f===0||f===3?0:f===2||f===5?1:2;
+const CORN=PIECES.filter(p=>p.length===3).map(cw),EDGE=PIECES.filter(p=>p.length===2).map(eo);
+function check(cols){
+  const cnt=[0,0,0,0,0,0];cols.forEach(c=>c!=null&&cnt[c]++);
+  const left=54-cnt.reduce((a,b)=>a+b);
+  const over=cnt.findIndex(n=>n>9);
+  if(over>=0)return{err:`Màu ${VN[over]} đang có ${cnt[over]} ô, nhưng mỗi màu chỉ có đúng 9 ô. Tìm ô tô nhầm nhé.`,bad:[]};
+  if(left)return{left};
+  const st=new Array(54),used=new Map();
+  for(let f=0;f<6;f++)st[f*9+4]=f*9+4;
+  const cp=[],ep=[];let tw=0,fl=0;
+  for(const [L,perm] of [[CORN,cp],[EDGE,ep]])for(const slot of L){
+    const c=slot.map(i=>cols[i]);let hit=-1,rot=0;
+    L.forEach((h,k)=>{for(let r=0;r<slot.length;r++)if(slot.every((_,j)=>c[(j+r)%slot.length]===col(h[j]))){hit=k;rot=r}});
+    const what=slot.length===3?'Góc':'Cạnh',list=c.map(x=>VN[x]).join(' – ');
+    if(hit<0)return{err:`${what} có màu ${list} không tồn tại trên khối Rubik. Nhìn lại các ô đang viền hồng nhé.`,bad:slot};
+    if(used.has(L[hit]))return{err:`${what} ${list} bị tô 2 lần ở hai chỗ. Nhìn lại các ô đang viền hồng nhé.`,bad:[...slot,...used.get(L[hit])]};
+    used.set(L[hit],slot);perm.push(hit);
+    slot.forEach((_,j)=>st[slot[(j+rot)%slot.length]]=L[hit][j]);
+    slot.length===3?tw+=rot:fl+=rot}
+  const par=p=>{let n=0;for(let i=0;i<p.length;i++)for(let j=0;j<i;j++)if(p[j]>p[i])n++;return n%2};
+  const tail=' Kiểm tra lại từng mặt; nếu tô đúng hết thì khối từng bị tháo ra lắp sai.';
+  if(fl%2)return{err:'Có một cạnh bị ngược hai màu.'+tail,bad:[]};
+  if(tw%3)return{err:'Có một góc bị xoay sai chiều.'+tail,bad:[]};
+  if(par(cp)!==par(ep))return{err:'Có hai mảnh bị đổi chỗ cho nhau.'+tail,bad:[]};
+  return{ok:true,st}}
+const scramble=(n=22,rnd=Math.random)=>{const o=[];let a='',b='';while(o.length<n){const f=FN[Math.floor(rnd()*6)];if(f===a||(f===b&&parse(f).ax===parse(a).ax))continue;b=a;a=f;o.push(f+['','2',"'"][Math.floor(rnd()*3)])}return o};
+
+</script>
+<script type="text/plain" id="kociemba">
+/* cubejs 1.3.2, MIT License
+Copyright (c) 2013-2017 Petri Lehtinen <petri@digip.org>
+Copyright (c) 2018 Ludovic Fernandez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+(function(){(function() {
+  // Centers
+  var B, BL, BR, Cube, D, DB, DBL, DF, DFR, DL, DLF, DR, DRB, F, FL, FR, L, R, U, UB, UBR, UF, UFL, UL, ULB, UR, URF, centerColor, centerFacelet, cornerColor, cornerFacelet, edgeColor, edgeFacelet;
+
+  [U, R, F, D, L, B] = [0, 1, 2, 3, 4, 5];
+
+  // Corners
+  [URF, UFL, ULB, UBR, DFR, DLF, DBL, DRB] = [0, 1, 2, 3, 4, 5, 6, 7];
+
+  // Edges
+  [UR, UF, UL, UB, DR, DF, DL, DB, FR, FL, BL, BR] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+
+  [centerFacelet, cornerFacelet, edgeFacelet] = (function() {
+    var _B, _D, _F, _L, _R, _U;
+    _U = function(x) {
+      return x - 1;
+    };
+    _R = function(x) {
+      return _U(9) + x;
+    };
+    _F = function(x) {
+      return _R(9) + x;
+    };
+    _D = function(x) {
+      return _F(9) + x;
+    };
+    _L = function(x) {
+      return _D(9) + x;
+    };
+    _B = function(x) {
+      return _L(9) + x;
+    };
+    return [
+      // Centers
+      [4,
+      13,
+      22,
+      31,
+      40,
+      49],
+      // Corners
+      [[_U(9),
+      _R(1),
+      _F(3)],
+      [_U(7),
+      _F(1),
+      _L(3)],
+      [_U(1),
+      _L(1),
+      _B(3)],
+      [_U(3),
+      _B(1),
+      _R(3)],
+      [_D(3),
+      _F(9),
+      _R(7)],
+      [_D(1),
+      _L(9),
+      _F(7)],
+      [_D(7),
+      _B(9),
+      _L(7)],
+      [_D(9),
+      _R(9),
+      _B(7)]],
+      // Edges
+      [[_U(6),
+      _R(2)],
+      [_U(8),
+      _F(2)],
+      [_U(4),
+      _L(2)],
+      [_U(2),
+      _B(2)],
+      [_D(6),
+      _R(8)],
+      [_D(2),
+      _F(8)],
+      [_D(4),
+      _L(8)],
+      [_D(8),
+      _B(8)],
+      [_F(6),
+      _R(4)],
+      [_F(4),
+      _L(6)],
+      [_B(6),
+      _L(4)],
+      [_B(4),
+      _R(6)]]
+    ];
+  })();
+
+  centerColor = ['U', 'R', 'F', 'D', 'L', 'B'];
+
+  cornerColor = [['U', 'R', 'F'], ['U', 'F', 'L'], ['U', 'L', 'B'], ['U', 'B', 'R'], ['D', 'F', 'R'], ['D', 'L', 'F'], ['D', 'B', 'L'], ['D', 'R', 'B']];
+
+  edgeColor = [['U', 'R'], ['U', 'F'], ['U', 'L'], ['U', 'B'], ['D', 'R'], ['D', 'F'], ['D', 'L'], ['D', 'B'], ['F', 'R'], ['F', 'L'], ['B', 'L'], ['B', 'R']];
+
+  Cube = (function() {
+    var faceNames, faceNums, parseAlg;
+
+    class Cube {
+      constructor(other) {
+        var x;
+        if (other != null) {
+          this.init(other);
+        } else {
+          this.identity();
+        }
+        // For moves to avoid allocating new objects each time
+        this.newCenter = (function() {
+          var k, results;
+          results = [];
+          for (x = k = 0; k <= 5; x = ++k) {
+            results.push(0);
+          }
+          return results;
+        })();
+        this.newCp = (function() {
+          var k, results;
+          results = [];
+          for (x = k = 0; k <= 7; x = ++k) {
+            results.push(0);
+          }
+          return results;
+        })();
+        this.newEp = (function() {
+          var k, results;
+          results = [];
+          for (x = k = 0; k <= 11; x = ++k) {
+            results.push(0);
+          }
+          return results;
+        })();
+        this.newCo = (function() {
+          var k, results;
+          results = [];
+          for (x = k = 0; k <= 7; x = ++k) {
+            results.push(0);
+          }
+          return results;
+        })();
+        this.newEo = (function() {
+          var k, results;
+          results = [];
+          for (x = k = 0; k <= 11; x = ++k) {
+            results.push(0);
+          }
+          return results;
+        })();
+      }
+
+      init(state) {
+        this.center = state.center.slice(0);
+        this.co = state.co.slice(0);
+        this.ep = state.ep.slice(0);
+        this.cp = state.cp.slice(0);
+        return this.eo = state.eo.slice(0);
+      }
+
+      identity() {
+        var x;
+        // Initialize to the identity cube
+        this.center = [0, 1, 2, 3, 4, 5];
+        this.cp = [0, 1, 2, 3, 4, 5, 6, 7];
+        this.co = (function() {
+          var k, results;
+          results = [];
+          for (x = k = 0; k <= 7; x = ++k) {
+            results.push(0);
+          }
+          return results;
+        })();
+        this.ep = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+        return this.eo = (function() {
+          var k, results;
+          results = [];
+          for (x = k = 0; k <= 11; x = ++k) {
+            results.push(0);
+          }
+          return results;
+        })();
+      }
+
+      toJSON() {
+        return {
+          center: this.center,
+          cp: this.cp,
+          co: this.co,
+          ep: this.ep,
+          eo: this.eo
+        };
+      }
+
+      asString() {
+        var corner, edge, i, k, l, m, n, o, ori, p, result;
+        result = [];
+        for (i = k = 0; k <= 5; i = ++k) {
+          result[9 * i + 4] = centerColor[this.center[i]];
+        }
+        for (i = l = 0; l <= 7; i = ++l) {
+          corner = this.cp[i];
+          ori = this.co[i];
+          for (n = m = 0; m <= 2; n = ++m) {
+            result[cornerFacelet[i][(n + ori) % 3]] = cornerColor[corner][n];
+          }
+        }
+        for (i = o = 0; o <= 11; i = ++o) {
+          edge = this.ep[i];
+          ori = this.eo[i];
+          for (n = p = 0; p <= 1; n = ++p) {
+            result[edgeFacelet[i][(n + ori) % 2]] = edgeColor[edge][n];
+          }
+        }
+        return result.join('');
+      }
+
+      static fromString(str) {
+        var col1, col2, cube, i, j, k, l, m, o, ori, p, q, r, ref;
+        cube = new Cube;
+        for (i = k = 0; k <= 5; i = ++k) {
+          for (j = l = 0; l <= 5; j = ++l) {
+            if (str[9 * i + 4] === centerColor[j]) {
+              cube.center[i] = j;
+            }
+          }
+        }
+        for (i = m = 0; m <= 7; i = ++m) {
+          for (ori = o = 0; o <= 2; ori = ++o) {
+            if ((ref = str[cornerFacelet[i][ori]]) === 'U' || ref === 'D') {
+              break;
+            }
+          }
+          col1 = str[cornerFacelet[i][(ori + 1) % 3]];
+          col2 = str[cornerFacelet[i][(ori + 2) % 3]];
+          for (j = p = 0; p <= 7; j = ++p) {
+            if (col1 === cornerColor[j][1] && col2 === cornerColor[j][2]) {
+              cube.cp[i] = j;
+              cube.co[i] = ori % 3;
+            }
+          }
+        }
+        for (i = q = 0; q <= 11; i = ++q) {
+          for (j = r = 0; r <= 11; j = ++r) {
+            if (str[edgeFacelet[i][0]] === edgeColor[j][0] && str[edgeFacelet[i][1]] === edgeColor[j][1]) {
+              cube.ep[i] = j;
+              cube.eo[i] = 0;
+              break;
+            }
+            if (str[edgeFacelet[i][0]] === edgeColor[j][1] && str[edgeFacelet[i][1]] === edgeColor[j][0]) {
+              cube.ep[i] = j;
+              cube.eo[i] = 1;
+              break;
+            }
+          }
+        }
+        return cube;
+      }
+
+      clone() {
+        return new Cube(this.toJSON());
+      }
+
+      // A class method returning a new random cube
+      static random() {
+        return new Cube().randomize();
+      }
+
+      isSolved() {
+        var c, cent, clone, e, k, l, m;
+        clone = this.clone();
+        clone.move(clone.upright());
+        for (cent = k = 0; k <= 5; cent = ++k) {
+          if (clone.center[cent] !== cent) {
+            return false;
+          }
+        }
+        for (c = l = 0; l <= 7; c = ++l) {
+          if (clone.cp[c] !== c) {
+            return false;
+          }
+          if (clone.co[c] !== 0) {
+            return false;
+          }
+        }
+        for (e = m = 0; m <= 11; e = ++m) {
+          if (clone.ep[e] !== e) {
+            return false;
+          }
+          if (clone.eo[e] !== 0) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      // Multiply this Cube with another Cube, restricted to centers.
+      centerMultiply(other) {
+        var from, k, to;
+        for (to = k = 0; k <= 5; to = ++k) {
+          from = other.center[to];
+          this.newCenter[to] = this.center[from];
+        }
+        [this.center, this.newCenter] = [this.newCenter, this.center];
+        return this;
+      }
+
+      // Multiply this Cube with another Cube, restricted to corners.
+      cornerMultiply(other) {
+        var from, k, to;
+        for (to = k = 0; k <= 7; to = ++k) {
+          from = other.cp[to];
+          this.newCp[to] = this.cp[from];
+          this.newCo[to] = (this.co[from] + other.co[to]) % 3;
+        }
+        [this.cp, this.newCp] = [this.newCp, this.cp];
+        [this.co, this.newCo] = [this.newCo, this.co];
+        return this;
+      }
+
+      // Multiply this Cube with another Cube, restricted to edges
+      edgeMultiply(other) {
+        var from, k, to;
+        for (to = k = 0; k <= 11; to = ++k) {
+          from = other.ep[to];
+          this.newEp[to] = this.ep[from];
+          this.newEo[to] = (this.eo[from] + other.eo[to]) % 2;
+        }
+        [this.ep, this.newEp] = [this.newEp, this.ep];
+        [this.eo, this.newEo] = [this.newEo, this.eo];
+        return this;
+      }
+
+      // Multiply this cube with another Cube
+      multiply(other) {
+        this.centerMultiply(other);
+        this.cornerMultiply(other);
+        this.edgeMultiply(other);
+        return this;
+      }
+
+      move(arg) {
+        var face, k, l, len, move, power, ref, ref1, x;
+        ref = parseAlg(arg);
+        for (k = 0, len = ref.length; k < len; k++) {
+          move = ref[k];
+          face = move / 3 | 0;
+          power = move % 3;
+          for (x = l = 0, ref1 = power; (0 <= ref1 ? l <= ref1 : l >= ref1); x = 0 <= ref1 ? ++l : --l) {
+            this.multiply(Cube.moves[face]);
+          }
+        }
+        return this;
+      }
+
+      upright() {
+        var clone, i, j, k, l, result;
+        clone = this.clone();
+        result = [];
+        for (i = k = 0; k <= 5; i = ++k) {
+          if (clone.center[i] === F) {
+            break;
+          }
+        }
+        switch (i) {
+          case D:
+            result.push("x");
+            break;
+          case U:
+            result.push("x'");
+            break;
+          case B:
+            result.push("x2");
+            break;
+          case R:
+            result.push("y");
+            break;
+          case L:
+            result.push("y'");
+        }
+        if (result.length) {
+          clone.move(result[0]);
+        }
+        for (j = l = 0; l <= 5; j = ++l) {
+          if (clone.center[j] === U) {
+            break;
+          }
+        }
+        switch (j) {
+          case L:
+            result.push("z");
+            break;
+          case R:
+            result.push("z'");
+            break;
+          case D:
+            result.push("z2");
+        }
+        return result.join(' ');
+      }
+
+      static inverse(arg) {
+        var face, k, len, move, power, result, str;
+        result = (function() {
+          var k, len, ref, results;
+          ref = parseAlg(arg);
+          results = [];
+          for (k = 0, len = ref.length; k < len; k++) {
+            move = ref[k];
+            face = move / 3 | 0;
+            power = move % 3;
+            results.push(face * 3 + -(power - 1) + 1);
+          }
+          return results;
+        })();
+        result.reverse();
+        if (typeof arg === 'string') {
+          str = '';
+          for (k = 0, len = result.length; k < len; k++) {
+            move = result[k];
+            face = move / 3 | 0;
+            power = move % 3;
+            str += faceNames[face];
+            if (power === 1) {
+              str += '2';
+            } else if (power === 2) {
+              str += "'";
+            }
+            str += ' ';
+          }
+          return str.substring(0, str.length - 1);
+        } else if (arg.length != null) {
+          return result;
+        } else {
+          return result[0];
+        }
+      }
+
+    };
+
+    Cube.prototype.randomize = (function() {
+      var arePermutationsValid, generateValidRandomOrientation, generateValidRandomPermutation, getNumSwaps, isOrientationValid, randint, randomizeOrientation, result, shuffle;
+      randint = function(min, max) {
+        return min + Math.floor(Math.random() * (max - min + 1));
+      };
+      // Fisher-Yates shuffle adapted from https://stackoverflow.com/questions/2450954/how-to-randomize-shuffle-a-javascript-array
+      shuffle = function(array) {
+        var currentIndex, randomIndex, temporaryValue;
+        currentIndex = array.length;
+        // While there remain elements to shuffle...
+        while (currentIndex !== 0) {
+          // Pick a remaining element...
+          randomIndex = randint(0, currentIndex - 1);
+          currentIndex -= 1;
+          // And swap it with the current element.
+          temporaryValue = array[currentIndex];
+          [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+        }
+      };
+      getNumSwaps = function(arr) {
+        var cur, cycleLength, i, k, numSwaps, ref, seen, x;
+        numSwaps = 0;
+        seen = (function() {
+          var k, ref, results;
+          results = [];
+          for (x = k = 0, ref = arr.length - 1; (0 <= ref ? k <= ref : k >= ref); x = 0 <= ref ? ++k : --k) {
+            results.push(false);
+          }
+          return results;
+        })();
+        while (true) {
+          // We compute the cycle decomposition
+          cur = -1;
+          for (i = k = 0, ref = arr.length - 1; (0 <= ref ? k <= ref : k >= ref); i = 0 <= ref ? ++k : --k) {
+            if (!seen[i]) {
+              cur = i;
+              break;
+            }
+          }
+          if (cur === -1) {
+            break;
+          }
+          cycleLength = 0;
+          while (!seen[cur]) {
+            seen[cur] = true;
+            cycleLength++;
+            cur = arr[cur];
+          }
+          // A cycle is equivalent to cycleLength + 1 swaps
+          numSwaps += cycleLength + 1;
+        }
+        return numSwaps;
+      };
+      arePermutationsValid = function(cp, ep) {
+        var numSwaps;
+        numSwaps = getNumSwaps(ep) + getNumSwaps(cp);
+        return numSwaps % 2 === 0;
+      };
+      generateValidRandomPermutation = function(cp, ep) {
+        // Each shuffle only takes around 12 operations and there's a 50%
+        // chance of a valid permutation so it'll finish in very good time
+        shuffle(ep);
+        shuffle(cp);
+        while (!arePermutationsValid(cp, ep)) {
+          shuffle(ep);
+          shuffle(cp);
+        }
+      };
+      randomizeOrientation = function(arr, numOrientations) {
+        var i, k, ori, ref;
+        ori = 0;
+        for (i = k = 0, ref = arr.length - 1; (0 <= ref ? k <= ref : k >= ref); i = 0 <= ref ? ++k : --k) {
+          ori += (arr[i] = randint(0, numOrientations - 1));
+        }
+      };
+      isOrientationValid = function(arr, numOrientations) {
+        return arr.reduce(function(a, b) {
+          return a + b;
+        }) % numOrientations === 0;
+      };
+      generateValidRandomOrientation = function(co, eo) {
+        // There is a 1/2 and 1/3 probably respectively of each of these
+        // succeeding so the probability of them running 10 times before
+        // success is already only 1% and only gets exponentially lower
+        // and each generation is only in the 10s of operations which is nothing
+        randomizeOrientation(co, 3);
+        while (!isOrientationValid(co, 3)) {
+          randomizeOrientation(co, 3);
+        }
+        randomizeOrientation(eo, 2);
+        while (!isOrientationValid(eo, 2)) {
+          randomizeOrientation(eo, 2);
+        }
+      };
+      result = function() {
+        generateValidRandomPermutation(this.cp, this.ep);
+        generateValidRandomOrientation(this.co, this.eo);
+        return this;
+      };
+      return result;
+    })();
+
+    Cube.moves = [
+      {
+        // U
+        center: [0, 1, 2, 3, 4, 5],
+        cp: [UBR,
+      URF,
+      UFL,
+      ULB,
+      DFR,
+      DLF,
+      DBL,
+      DRB],
+        co: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0],
+        ep: [UB,
+      UR,
+      UF,
+      UL,
+      DR,
+      DF,
+      DL,
+      DB,
+      FR,
+      FL,
+      BL,
+      BR],
+        eo: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0]
+      },
+      {
+        // R
+        center: [0, 1, 2, 3, 4, 5],
+        cp: [DFR,
+      UFL,
+      ULB,
+      URF,
+      DRB,
+      DLF,
+      DBL,
+      UBR],
+        co: [2,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      2],
+        ep: [FR,
+      UF,
+      UL,
+      UB,
+      BR,
+      DF,
+      DL,
+      DB,
+      DR,
+      FL,
+      BL,
+      UR],
+        eo: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0]
+      },
+      {
+        // F
+        center: [0, 1, 2, 3, 4, 5],
+        cp: [UFL,
+      DLF,
+      ULB,
+      UBR,
+      URF,
+      DFR,
+      DBL,
+      DRB],
+        co: [1,
+      2,
+      0,
+      0,
+      2,
+      1,
+      0,
+      0],
+        ep: [UR,
+      FL,
+      UL,
+      UB,
+      DR,
+      FR,
+      DL,
+      DB,
+      UF,
+      DF,
+      BL,
+      BR],
+        eo: [0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0]
+      },
+      {
+        // D
+        center: [0, 1, 2, 3, 4, 5],
+        cp: [URF,
+      UFL,
+      ULB,
+      UBR,
+      DLF,
+      DBL,
+      DRB,
+      DFR],
+        co: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0],
+        ep: [UR,
+      UF,
+      UL,
+      UB,
+      DF,
+      DL,
+      DB,
+      DR,
+      FR,
+      FL,
+      BL,
+      BR],
+        eo: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0]
+      },
+      {
+        // L
+        center: [0, 1, 2, 3, 4, 5],
+        cp: [URF,
+      ULB,
+      DBL,
+      UBR,
+      DFR,
+      UFL,
+      DLF,
+      DRB],
+        co: [0,
+      1,
+      2,
+      0,
+      0,
+      2,
+      1,
+      0],
+        ep: [UR,
+      UF,
+      BL,
+      UB,
+      DR,
+      DF,
+      FL,
+      DB,
+      FR,
+      UL,
+      DL,
+      BR],
+        eo: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0]
+      },
+      {
+        // B
+        center: [0, 1, 2, 3, 4, 5],
+        cp: [URF,
+      UFL,
+      UBR,
+      DRB,
+      DFR,
+      DLF,
+      ULB,
+      DBL],
+        co: [0,
+      0,
+      1,
+      2,
+      0,
+      0,
+      2,
+      1],
+        ep: [UR,
+      UF,
+      UL,
+      BR,
+      DR,
+      DF,
+      DL,
+      BL,
+      FR,
+      FL,
+      UB,
+      DB],
+        eo: [0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1]
+      },
+      {
+        // E
+        center: [U,
+      F,
+      L,
+      D,
+      B,
+      R],
+        cp: [URF,
+      UFL,
+      ULB,
+      UBR,
+      DFR,
+      DLF,
+      DBL,
+      DRB],
+        co: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0],
+        ep: [UR,
+      UF,
+      UL,
+      UB,
+      DR,
+      DF,
+      DL,
+      DB,
+      FL,
+      BL,
+      BR,
+      FR],
+        eo: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1]
+      },
+      {
+        // M
+        center: [B,
+      R,
+      U,
+      F,
+      L,
+      D],
+        cp: [URF,
+      UFL,
+      ULB,
+      UBR,
+      DFR,
+      DLF,
+      DBL,
+      DRB],
+        co: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0],
+        ep: [UR,
+      UB,
+      UL,
+      DB,
+      DR,
+      UF,
+      DL,
+      DF,
+      FR,
+      FL,
+      BL,
+      BR],
+        eo: [0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0]
+      },
+      {
+        // S
+        center: [L,
+      U,
+      F,
+      R,
+      D,
+      B],
+        cp: [URF,
+      UFL,
+      ULB,
+      UBR,
+      DFR,
+      DLF,
+      DBL,
+      DRB],
+        co: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0],
+        ep: [UL,
+      UF,
+      DL,
+      UB,
+      UR,
+      DF,
+      DR,
+      DB,
+      FR,
+      FL,
+      BL,
+      BR],
+        eo: [1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0]
+      }
+    ];
+
+    faceNums = {
+      U: 0,
+      R: 1,
+      F: 2,
+      D: 3,
+      L: 4,
+      B: 5,
+      E: 6,
+      M: 7,
+      S: 8,
+      x: 9,
+      y: 10,
+      z: 11,
+      u: 12,
+      r: 13,
+      f: 14,
+      d: 15,
+      l: 16,
+      b: 17
+    };
+
+    faceNames = {
+      0: 'U',
+      1: 'R',
+      2: 'F',
+      3: 'D',
+      4: 'L',
+      5: 'B',
+      6: 'E',
+      7: 'M',
+      8: 'S',
+      9: 'x',
+      10: 'y',
+      11: 'z',
+      12: 'u',
+      13: 'r',
+      14: 'f',
+      15: 'd',
+      16: 'l',
+      17: 'b'
+    };
+
+    parseAlg = function(arg) {
+      var k, len, move, part, power, ref, results;
+      if (typeof arg === 'string') {
+        ref = arg.split(/\s+/);
+        // String
+        results = [];
+        for (k = 0, len = ref.length; k < len; k++) {
+          part = ref[k];
+          if (part.length === 0) {
+            // First and last can be empty
+            continue;
+          }
+          if (part.length > 2) {
+            throw new Error(`Invalid move: ${part}`);
+          }
+          move = faceNums[part[0]];
+          if (move === void 0) {
+            throw new Error(`Invalid move: ${part}`);
+          }
+          if (part.length === 1) {
+            power = 0;
+          } else {
+            if (part[1] === '2') {
+              power = 1;
+            } else if (part[1] === "'") {
+              power = 2;
+            } else {
+              throw new Error(`Invalid move: ${part}`);
+            }
+          }
+          results.push(move * 3 + power);
+        }
+        return results;
+      } else if (arg.length != null) {
+        // Already an array
+        return arg;
+      } else {
+        // A single move
+        return [arg];
+      }
+    };
+
+    // x
+    Cube.moves.push(new Cube().move("R M' L'").toJSON());
+
+    // y
+    Cube.moves.push(new Cube().move("U E' D'").toJSON());
+
+    // z
+    Cube.moves.push(new Cube().move("F S B'").toJSON());
+
+    // u
+    Cube.moves.push(new Cube().move("U E'").toJSON());
+
+    // r
+    Cube.moves.push(new Cube().move("R M'").toJSON());
+
+    // f
+    Cube.moves.push(new Cube().move("F S").toJSON());
+
+    // d
+    Cube.moves.push(new Cube().move("D E").toJSON());
+
+    // l
+    Cube.moves.push(new Cube().move("L M").toJSON());
+
+    // b
+    Cube.moves.push(new Cube().move("B S'").toJSON());
+
+    return Cube;
+
+  }).call(this);
+
+  //# Globals
+  if (typeof module !== "undefined" && module !== null) {
+    module.exports = Cube;
+  } else {
+    this.Cube = Cube;
+  }
+
+}).call(self);
+}).call(self);
+(function(){(function() {
+  var B, BL, BR, Cnk, Cube, D, DB, DBL, DF, DFR, DL, DLF, DR, DRB, F, FL, FR, Include, L, N_FLIP, N_FRtoBR, N_PARITY, N_SLICE1, N_SLICE2, N_TWIST, N_UBtoDF, N_URFtoDLF, N_URtoDF, N_URtoUL, R, U, UB, UBR, UF, UFL, UL, ULB, UR, URF, allMoves1, allMoves2, computeMoveTable, computePruningTable, faceNames, faceNums, factorial, key, max, mergeURtoDF, moveTableParams, nextMoves1, nextMoves2, permutationIndex, pruning, pruningTableParams, rotateLeft, rotateRight, value,
+    indexOf = [].indexOf;
+
+  Cube = this.Cube || require('./cube');
+
+  // Centers
+  [U, R, F, D, L, B] = [0, 1, 2, 3, 4, 5];
+
+  // Corners
+  [URF, UFL, ULB, UBR, DFR, DLF, DBL, DRB] = [0, 1, 2, 3, 4, 5, 6, 7];
+
+  // Edges
+  [UR, UF, UL, UB, DR, DF, DL, DB, FR, FL, BL, BR] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+
+  //# Helpers
+
+  // n choose k, i.e. the binomial coeffiecient
+  Cnk = function(n, k) {
+    var i, j, s;
+    if (n < k) {
+      return 0;
+    }
+    if (k > n / 2) {
+      k = n - k;
+    }
+    s = 1;
+    i = n;
+    j = 1;
+    while (i !== n - k) {
+      s *= i;
+      s /= j;
+      i--;
+      j++;
+    }
+    return s;
+  };
+
+  // n!
+  factorial = function(n) {
+    var f, i, m, ref;
+    f = 1;
+    for (i = m = 2, ref = n; (2 <= ref ? m <= ref : m >= ref); i = 2 <= ref ? ++m : --m) {
+      f *= i;
+    }
+    return f;
+  };
+
+  // Maximum of two values
+  max = function(a, b) {
+    if (a > b) {
+      return a;
+    } else {
+      return b;
+    }
+  };
+
+  // Rotate elements between l and r left by one place
+  rotateLeft = function(array, l, r) {
+    var i, m, ref, ref1, tmp;
+    tmp = array[l];
+    for (i = m = ref = l, ref1 = r - 1; (ref <= ref1 ? m <= ref1 : m >= ref1); i = ref <= ref1 ? ++m : --m) {
+      array[i] = array[i + 1];
+    }
+    return array[r] = tmp;
+  };
+
+  // Rotate elements between l and r right by one place
+  rotateRight = function(array, l, r) {
+    var i, m, ref, ref1, tmp;
+    tmp = array[r];
+    for (i = m = ref = r, ref1 = l + 1; (ref <= ref1 ? m <= ref1 : m >= ref1); i = ref <= ref1 ? ++m : --m) {
+      array[i] = array[i - 1];
+    }
+    return array[l] = tmp;
+  };
+
+  // Generate a function that computes permutation indices.
+
+  // The permutation index actually encodes two indices: Combination,
+  // i.e. positions of the cubies start..end (A) and their respective
+  // permutation (B). The maximum value for B is
+
+  //   maxB = (end - start + 1)!
+
+  // and the index is A * maxB + B
+  permutationIndex = function(context, start, end, fromEnd = false) {
+    var i, maxAll, maxB, maxOur, our, permName;
+    maxOur = end - start;
+    maxB = factorial(maxOur + 1);
+    if (context === 'corners') {
+      maxAll = 7;
+      permName = 'cp';
+    } else {
+      maxAll = 11;
+      permName = 'ep';
+    }
+    our = (function() {
+      var m, ref, results;
+      results = [];
+      for (i = m = 0, ref = maxOur; (0 <= ref ? m <= ref : m >= ref); i = 0 <= ref ? ++m : --m) {
+        results.push(0);
+      }
+      return results;
+    })();
+    return function(index) {
+      var a, b, c, j, k, m, o, p, perm, q, ref, ref1, ref10, ref2, ref3, ref4, ref5, ref6, ref7, ref8, ref9, t, u, w, x, y, z;
+      if (index != null) {
+        for (i = m = 0, ref = maxOur; (0 <= ref ? m <= ref : m >= ref); i = 0 <= ref ? ++m : --m) {
+          // Reset our to [start..end]
+          our[i] = i + start;
+        }
+        b = index % maxB; // permutation
+        a = index / maxB | 0; // combination
+        
+        // Invalidate all edges
+        perm = this[permName];
+        for (i = o = 0, ref1 = maxAll; (0 <= ref1 ? o <= ref1 : o >= ref1); i = 0 <= ref1 ? ++o : --o) {
+          perm[i] = -1;
+        }
+// Generate permutation from index b
+        for (j = p = 1, ref2 = maxOur; (1 <= ref2 ? p <= ref2 : p >= ref2); j = 1 <= ref2 ? ++p : --p) {
+          k = b % (j + 1);
+          b = b / (j + 1) | 0;
+          // TODO: Implement rotateRightBy(our, 0, j, k)
+          while (k > 0) {
+            rotateRight(our, 0, j);
+            k--;
+          }
+        }
+        // Generate combination and set our edges
+        x = maxOur;
+        if (fromEnd) {
+          for (j = q = 0, ref3 = maxAll; (0 <= ref3 ? q <= ref3 : q >= ref3); j = 0 <= ref3 ? ++q : --q) {
+            c = Cnk(maxAll - j, x + 1);
+            if (a - c >= 0) {
+              perm[j] = our[maxOur - x];
+              a -= c;
+              x--;
+            }
+          }
+        } else {
+          for (j = t = ref4 = maxAll; (ref4 <= 0 ? t <= 0 : t >= 0); j = ref4 <= 0 ? ++t : --t) {
+            c = Cnk(j, x + 1);
+            if (a - c >= 0) {
+              perm[j] = our[x];
+              a -= c;
+              x--;
+            }
+          }
+        }
+        return this;
+      } else {
+        perm = this[permName];
+        for (i = u = 0, ref5 = maxOur; (0 <= ref5 ? u <= ref5 : u >= ref5); i = 0 <= ref5 ? ++u : --u) {
+          our[i] = -1;
+        }
+        a = b = x = 0;
+        // Compute the index a < ((maxAll + 1) choose (maxOur + 1)) and
+        // the permutation
+        if (fromEnd) {
+          for (j = w = ref6 = maxAll; (ref6 <= 0 ? w <= 0 : w >= 0); j = ref6 <= 0 ? ++w : --w) {
+            if ((start <= (ref7 = perm[j]) && ref7 <= end)) {
+              a += Cnk(maxAll - j, x + 1);
+              our[maxOur - x] = perm[j];
+              x++;
+            }
+          }
+        } else {
+          for (j = y = 0, ref8 = maxAll; (0 <= ref8 ? y <= ref8 : y >= ref8); j = 0 <= ref8 ? ++y : --y) {
+            if ((start <= (ref9 = perm[j]) && ref9 <= end)) {
+              a += Cnk(j, x + 1);
+              our[x] = perm[j];
+              x++;
+            }
+          }
+        }
+// Compute the index b < (maxOur + 1)! for the permutation
+        for (j = z = ref10 = maxOur; (ref10 <= 0 ? z <= 0 : z >= 0); j = ref10 <= 0 ? ++z : --z) {
+          k = 0;
+          while (our[j] !== start + j) {
+            rotateLeft(our, 0, j);
+            k++;
+          }
+          b = (j + 1) * b + k;
+        }
+        return a * maxB + b;
+      }
+    };
+  };
+
+  Include = {
+    // The twist of the 8 corners, 0 <= twist < 3^7. The orientation of
+    // the DRB corner is fully determined by the orientation of the other
+    // corners.
+    twist: function(twist) {
+      var i, m, o, ori, parity, v;
+      if (twist != null) {
+        parity = 0;
+        for (i = m = 6; m >= 0; i = --m) {
+          ori = twist % 3;
+          twist = (twist / 3) | 0;
+          this.co[i] = ori;
+          parity += ori;
+        }
+        this.co[7] = (3 - parity % 3) % 3;
+        return this;
+      } else {
+        v = 0;
+        for (i = o = 0; o <= 6; i = ++o) {
+          v = 3 * v + this.co[i];
+        }
+        return v;
+      }
+    },
+    // The flip of the 12 edges, 0 <= flip < 2^11. The orientation of the
+    // BR edge is fully determined by the orientation of the other edges.
+    flip: function(flip) {
+      var i, m, o, ori, parity, v;
+      if (flip != null) {
+        parity = 0;
+        for (i = m = 10; m >= 0; i = --m) {
+          ori = flip % 2;
+          flip = flip / 2 | 0;
+          this.eo[i] = ori;
+          parity += ori;
+        }
+        this.eo[11] = (2 - parity % 2) % 2;
+        return this;
+      } else {
+        v = 0;
+        for (i = o = 0; o <= 10; i = ++o) {
+          v = 2 * v + this.eo[i];
+        }
+        return v;
+      }
+    },
+    // Parity of the corner permutation
+    cornerParity: function() {
+      var i, j, m, o, ref, ref1, ref2, ref3, s;
+      s = 0;
+      for (i = m = ref = DRB, ref1 = URF + 1; (ref <= ref1 ? m <= ref1 : m >= ref1); i = ref <= ref1 ? ++m : --m) {
+        for (j = o = ref2 = i - 1, ref3 = URF; (ref2 <= ref3 ? o <= ref3 : o >= ref3); j = ref2 <= ref3 ? ++o : --o) {
+          if (this.cp[j] > this.cp[i]) {
+            s++;
+          }
+        }
+      }
+      return s % 2;
+    },
+    // Parity of the edges permutation. Parity of corners and edges are
+    // the same if the cube is solvable.
+    edgeParity: function() {
+      var i, j, m, o, ref, ref1, ref2, ref3, s;
+      s = 0;
+      for (i = m = ref = BR, ref1 = UR + 1; (ref <= ref1 ? m <= ref1 : m >= ref1); i = ref <= ref1 ? ++m : --m) {
+        for (j = o = ref2 = i - 1, ref3 = UR; (ref2 <= ref3 ? o <= ref3 : o >= ref3); j = ref2 <= ref3 ? ++o : --o) {
+          if (this.ep[j] > this.ep[i]) {
+            s++;
+          }
+        }
+      }
+      return s % 2;
+    },
+    // Permutation of the six corners URF, UFL, ULB, UBR, DFR, DLF
+    URFtoDLF: permutationIndex('corners', URF, DLF),
+    // Permutation of the three edges UR, UF, UL
+    URtoUL: permutationIndex('edges', UR, UL),
+    // Permutation of the three edges UB, DR, DF
+    UBtoDF: permutationIndex('edges', UB, DF),
+    // Permutation of the six edges UR, UF, UL, UB, DR, DF
+    URtoDF: permutationIndex('edges', UR, DF),
+    // Permutation of the equator slice edges FR, FL, BL and BR
+    FRtoBR: permutationIndex('edges', FR, BR, true)
+  };
+
+  for (key in Include) {
+    value = Include[key];
+    Cube.prototype[key] = value;
+  }
+
+  computeMoveTable = function(context, coord, size) {
+    var apply, cube, i, inner, j, k, m, move, o, p, ref, results;
+    // Loop through all valid values for the coordinate, setting cube's
+    // state in each iteration. Then apply each of the 18 moves to the
+    // cube, and compute the resulting coordinate.
+    apply = context === 'corners' ? 'cornerMultiply' : 'edgeMultiply';
+    cube = new Cube;
+    results = [];
+    for (i = m = 0, ref = size - 1; (0 <= ref ? m <= ref : m >= ref); i = 0 <= ref ? ++m : --m) {
+      cube[coord](i);
+      inner = [];
+      for (j = o = 0; o <= 5; j = ++o) {
+        move = Cube.moves[j];
+        for (k = p = 0; p <= 2; k = ++p) {
+          cube[apply](move);
+          inner.push(cube[coord]());
+        }
+        // 4th face turn restores the cube
+        cube[apply](move);
+      }
+      results.push(inner);
+    }
+    return results;
+  };
+
+  // Because we only have the phase 2 URtoDF coordinates, we need to
+  // merge the URtoUL and UBtoDF coordinates to URtoDF in the beginning
+  // of phase 2.
+  mergeURtoDF = (function() {
+    var a, b;
+    a = new Cube;
+    b = new Cube;
+    return function(URtoUL, UBtoDF) {
+      var i, m;
+      // Collisions can be found because unset are set to -1
+      a.URtoUL(URtoUL);
+      b.UBtoDF(UBtoDF);
+      for (i = m = 0; m <= 7; i = ++m) {
+        if (a.ep[i] !== -1) {
+          if (b.ep[i] !== -1) {
+            return -1; // collision
+          } else {
+            b.ep[i] = a.ep[i];
+          }
+        }
+      }
+      return b.URtoDF();
+    };
+  })();
+
+  N_TWIST = 2187; // 3^7 corner orientations
+
+  N_FLIP = 2048; // 2^11 possible edge flips
+
+  N_PARITY = 2; // 2 possible parities
+
+  N_FRtoBR = 11880; // 12!/(12-4)! permutations of FR..BR edges
+
+  N_SLICE1 = 495; // (12 choose 4) possible positions of FR..BR edges
+
+  N_SLICE2 = 24; // 4! permutations of FR..BR edges in phase 2
+
+  N_URFtoDLF = 20160; // 8!/(8-6)! permutations of URF..DLF corners
+
+  
+  // The URtoDF move table is only computed for phase 2 because the full
+  // table would have >650000 entries
+  N_URtoDF = 20160; // 8!/(8-6)! permutation of UR..DF edges in phase 2
+
+  N_URtoUL = 1320; // 12!/(12-3)! permutations of UR..UL edges
+
+  N_UBtoDF = 1320; // 12!/(12-3)! permutations of UB..DF edges
+
+  
+  // The move table for parity is so small that it's included here
+  Cube.moveTables = {
+    parity: [[1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1], [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]],
+    twist: null,
+    flip: null,
+    FRtoBR: null,
+    URFtoDLF: null,
+    URtoDF: null,
+    URtoUL: null,
+    UBtoDF: null,
+    mergeURtoDF: null
+  };
+
+  // Other move tables are computed on the fly
+  moveTableParams = {
+    // name: [scope, size]
+    twist: ['corners', N_TWIST],
+    flip: ['edges', N_FLIP],
+    FRtoBR: ['edges', N_FRtoBR],
+    URFtoDLF: ['corners', N_URFtoDLF],
+    URtoDF: ['edges', N_URtoDF],
+    URtoUL: ['edges', N_URtoUL],
+    UBtoDF: ['edges', N_UBtoDF],
+    mergeURtoDF: []
+  };
+
+  Cube.computeMoveTables = function(...tables) {
+    var len, m, name, scope, size, tableName;
+    if (tables.length === 0) {
+      tables = (function() {
+        var results;
+        results = [];
+        for (name in moveTableParams) {
+          results.push(name);
+        }
+        return results;
+      })();
+    }
+    for (m = 0, len = tables.length; m < len; m++) {
+      tableName = tables[m];
+      if (this.moveTables[tableName] !== null) {
+        // Already computed
+        continue;
+      }
+      if (tableName === 'mergeURtoDF') {
+        this.moveTables.mergeURtoDF = (function() {
+          var UBtoDF, URtoUL, o, results;
+          results = [];
+          for (URtoUL = o = 0; o <= 335; URtoUL = ++o) {
+            results.push((function() {
+              var p, results1;
+              results1 = [];
+              for (UBtoDF = p = 0; p <= 335; UBtoDF = ++p) {
+                results1.push(mergeURtoDF(URtoUL, UBtoDF));
+              }
+              return results1;
+            })());
+          }
+          return results;
+        })();
+      } else {
+        [scope, size] = moveTableParams[tableName];
+        this.moveTables[tableName] = computeMoveTable(scope, tableName, size);
+      }
+    }
+    return this;
+  };
+
+  // Phase 1: All moves are valid
+  allMoves1 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+
+  // The list of next valid phase 1 moves when the given face was turned
+  // in the last move
+  nextMoves1 = (function() {
+    var face, lastFace, m, next, o, p, power, results;
+    results = [];
+    for (lastFace = m = 0; m <= 5; lastFace = ++m) {
+      next = [];
+// Don't allow commuting moves, e.g. U U'. Also make sure that
+// opposite faces are always moved in the same order, i.e. allow
+// U D but no D U. This avoids sequences like U D U'.
+      for (face = o = 0; o <= 5; face = ++o) {
+        if (face !== lastFace && face !== lastFace - 3) {
+// single, double or inverse move
+          for (power = p = 0; p <= 2; power = ++p) {
+            next.push(face * 3 + power);
+          }
+        }
+      }
+      results.push(next);
+    }
+    return results;
+  })();
+
+  // Phase 2: Double moves of all faces plus quarter moves of U and D
+  allMoves2 = [0, 1, 2, 4, 7, 9, 10, 11, 13, 16];
+
+  nextMoves2 = (function() {
+    var face, lastFace, len, m, next, o, p, power, powers, results;
+    results = [];
+    for (lastFace = m = 0; m <= 5; lastFace = ++m) {
+      next = [];
+      for (face = o = 0; o <= 5; face = ++o) {
+        if (!(face !== lastFace && face !== lastFace - 3)) {
+          continue;
+        }
+        // Allow all moves of U and D and double moves of others
+        powers = face === 0 || face === 3 ? [0, 1, 2] : [1];
+        for (p = 0, len = powers.length; p < len; p++) {
+          power = powers[p];
+          next.push(face * 3 + power);
+        }
+      }
+      results.push(next);
+    }
+    return results;
+  })();
+
+  // 8 values are encoded in one number
+  pruning = function(table, index, value) {
+    var pos, shift, slot;
+    pos = index % 8;
+    slot = index >> 3;
+    shift = pos << 2;
+    if (value != null) {
+      // Set
+      table[slot] &= ~(0xF << shift);
+      table[slot] |= value << shift;
+      return value;
+    } else {
+      // Get
+      return (table[slot] & (0xF << shift)) >>> shift;
+    }
+  };
+
+  computePruningTable = function(phase, size, currentCoords, nextIndex) {
+    var current, depth, done, index, len, m, move, moves, next, o, ref, table, x;
+    // Initialize all values to 0xF
+    table = (function() {
+      var m, ref, results;
+      results = [];
+      for (x = m = 0, ref = Math.ceil(size / 8) - 1; (0 <= ref ? m <= ref : m >= ref); x = 0 <= ref ? ++m : --m) {
+        results.push(0xFFFFFFFF);
+      }
+      return results;
+    })();
+    if (phase === 1) {
+      moves = allMoves1;
+    } else {
+      moves = allMoves2;
+    }
+    depth = 0;
+    pruning(table, 0, depth);
+    done = 1;
+    // In each iteration, take each state found in the previous depth and
+    // compute the next state. Stop when all states have been assigned a
+    // depth.
+    while (done !== size) {
+      for (index = m = 0, ref = size - 1; (0 <= ref ? m <= ref : m >= ref); index = 0 <= ref ? ++m : --m) {
+        if (!(pruning(table, index) === depth)) {
+          continue;
+        }
+        current = currentCoords(index);
+        for (o = 0, len = moves.length; o < len; o++) {
+          move = moves[o];
+          next = nextIndex(current, move);
+          if (pruning(table, next) === 0xF) {
+            pruning(table, next, depth + 1);
+            done++;
+          }
+        }
+      }
+      depth++;
+    }
+    return table;
+  };
+
+  Cube.pruningTables = {
+    sliceTwist: null,
+    sliceFlip: null,
+    sliceURFtoDLFParity: null,
+    sliceURtoDFParity: null
+  };
+
+  pruningTableParams = {
+    // name: [phase, size, currentCoords, nextIndex]
+    sliceTwist: [
+      1,
+      N_SLICE1 * N_TWIST,
+      function(index) {
+        return [index % N_SLICE1,
+      index / N_SLICE1 | 0];
+      },
+      function(current,
+      move) {
+        var newSlice,
+      newTwist,
+      slice,
+      twist;
+        [slice,
+      twist] = current;
+        newSlice = Cube.moveTables.FRtoBR[slice * 24][move] / 24 | 0;
+        newTwist = Cube.moveTables.twist[twist][move];
+        return newTwist * N_SLICE1 + newSlice;
+      }
+    ],
+    sliceFlip: [
+      1,
+      N_SLICE1 * N_FLIP,
+      function(index) {
+        return [index % N_SLICE1,
+      index / N_SLICE1 | 0];
+      },
+      function(current,
+      move) {
+        var flip,
+      newFlip,
+      newSlice,
+      slice;
+        [slice,
+      flip] = current;
+        newSlice = Cube.moveTables.FRtoBR[slice * 24][move] / 24 | 0;
+        newFlip = Cube.moveTables.flip[flip][move];
+        return newFlip * N_SLICE1 + newSlice;
+      }
+    ],
+    sliceURFtoDLFParity: [
+      2,
+      N_SLICE2 * N_URFtoDLF * N_PARITY,
+      function(index) {
+        return [index % 2,
+      (index / 2 | 0) % N_SLICE2,
+      (index / 2 | 0) / N_SLICE2 | 0];
+      },
+      function(current,
+      move) {
+        var URFtoDLF,
+      newParity,
+      newSlice,
+      newURFtoDLF,
+      parity,
+      slice;
+        [parity,
+      slice,
+      URFtoDLF] = current;
+        newParity = Cube.moveTables.parity[parity][move];
+        newSlice = Cube.moveTables.FRtoBR[slice][move];
+        newURFtoDLF = Cube.moveTables.URFtoDLF[URFtoDLF][move];
+        return (newURFtoDLF * N_SLICE2 + newSlice) * 2 + newParity;
+      }
+    ],
+    sliceURtoDFParity: [
+      2,
+      N_SLICE2 * N_URtoDF * N_PARITY,
+      function(index) {
+        return [index % 2,
+      (index / 2 | 0) % N_SLICE2,
+      (index / 2 | 0) / N_SLICE2 | 0];
+      },
+      function(current,
+      move) {
+        var URtoDF,
+      newParity,
+      newSlice,
+      newURtoDF,
+      parity,
+      slice;
+        [parity,
+      slice,
+      URtoDF] = current;
+        newParity = Cube.moveTables.parity[parity][move];
+        newSlice = Cube.moveTables.FRtoBR[slice][move];
+        newURtoDF = Cube.moveTables.URtoDF[URtoDF][move];
+        return (newURtoDF * N_SLICE2 + newSlice) * 2 + newParity;
+      }
+    ]
+  };
+
+  Cube.computePruningTables = function(...tables) {
+    var len, m, name, params, tableName;
+    if (tables.length === 0) {
+      tables = (function() {
+        var results;
+        results = [];
+        for (name in pruningTableParams) {
+          results.push(name);
+        }
+        return results;
+      })();
+    }
+    for (m = 0, len = tables.length; m < len; m++) {
+      tableName = tables[m];
+      if (this.pruningTables[tableName] !== null) {
+        // Already computed
+        continue;
+      }
+      params = pruningTableParams[tableName];
+      this.pruningTables[tableName] = computePruningTable(...params);
+    }
+    return this;
+  };
+
+  Cube.initSolver = function() {
+    Cube.computeMoveTables();
+    return Cube.computePruningTables();
+  };
+
+  Cube.prototype.solveUpright = function(maxDepth = 22) {
+    var State, freeStates, moveNames, phase1, phase1search, phase2, phase2search, solution, state, x;
+    // Names for all moves, i.e. U, U2, U', F, F2, ...
+    moveNames = (function() {
+      var face, faceName, m, o, power, powerName, result;
+      faceName = ['U', 'R', 'F', 'D', 'L', 'B'];
+      powerName = ['', '2', "'"];
+      result = [];
+      for (face = m = 0; m <= 5; face = ++m) {
+        for (power = o = 0; o <= 2; power = ++o) {
+          result.push(faceName[face] + powerName[power]);
+        }
+      }
+      return result;
+    })();
+    State = class State {
+      constructor(cube) {
+        this.parent = null;
+        this.lastMove = null;
+        this.depth = 0;
+        if (cube) {
+          this.init(cube);
+        }
+      }
+
+      init(cube) {
+        // Phase 1 coordinates
+        this.flip = cube.flip();
+        this.twist = cube.twist();
+        this.slice = cube.FRtoBR() / N_SLICE2 | 0;
+        // Phase 2 coordinates
+        this.parity = cube.cornerParity();
+        this.URFtoDLF = cube.URFtoDLF();
+        this.FRtoBR = cube.FRtoBR();
+        // These are later merged to URtoDF when phase 2 begins
+        this.URtoUL = cube.URtoUL();
+        this.UBtoDF = cube.UBtoDF();
+        return this;
+      }
+
+      solution() {
+        if (this.parent) {
+          return this.parent.solution() + moveNames[this.lastMove] + ' ';
+        } else {
+          return '';
+        }
+      }
+
+      //# Helpers
+      move(table, index, move) {
+        return Cube.moveTables[table][index][move];
+      }
+
+      pruning(table, index) {
+        return pruning(Cube.pruningTables[table], index);
+      }
+
+      //# Phase 1
+
+      // Return the next valid phase 1 moves for this state
+      moves1() {
+        if (this.lastMove !== null) {
+          return nextMoves1[this.lastMove / 3 | 0];
+        } else {
+          return allMoves1;
+        }
+      }
+
+      // Compute the minimum number of moves to the end of phase 1
+      minDist1() {
+        var d1, d2;
+        // The maximum number of moves to the end of phase 1 wrt. the
+        // combination flip and slice coordinates only
+        d1 = this.pruning('sliceFlip', N_SLICE1 * this.flip + this.slice);
+        // The combination of twist and slice coordinates
+        d2 = this.pruning('sliceTwist', N_SLICE1 * this.twist + this.slice);
+        // The true minimal distance is the maximum of these two
+        return max(d1, d2);
+      }
+
+      // Compute the next phase 1 state for the given move
+      next1(move) {
+        var next;
+        next = freeStates.pop();
+        next.parent = this;
+        next.lastMove = move;
+        next.depth = this.depth + 1;
+        next.flip = this.move('flip', this.flip, move);
+        next.twist = this.move('twist', this.twist, move);
+        next.slice = this.move('FRtoBR', this.slice * 24, move) / 24 | 0;
+        return next;
+      }
+
+      //# Phase 2
+
+      // Return the next valid phase 2 moves for this state
+      moves2() {
+        if (this.lastMove !== null) {
+          return nextMoves2[this.lastMove / 3 | 0];
+        } else {
+          return allMoves2;
+        }
+      }
+
+      // Compute the minimum number of moves to the solved cube
+      minDist2() {
+        var d1, d2, index1, index2;
+        index1 = (N_SLICE2 * this.URtoDF + this.FRtoBR) * N_PARITY + this.parity;
+        d1 = this.pruning('sliceURtoDFParity', index1);
+        index2 = (N_SLICE2 * this.URFtoDLF + this.FRtoBR) * N_PARITY + this.parity;
+        d2 = this.pruning('sliceURFtoDLFParity', index2);
+        return max(d1, d2);
+      }
+
+      // Initialize phase 2 coordinates
+      init2(top = true) {
+        if (this.parent === null) {
+          return;
+        }
+        // For other states, the phase 2 state is computed based on
+        // parent's state.
+        // Already assigned for the initial state
+        this.parent.init2(false);
+        this.URFtoDLF = this.move('URFtoDLF', this.parent.URFtoDLF, this.lastMove);
+        this.FRtoBR = this.move('FRtoBR', this.parent.FRtoBR, this.lastMove);
+        this.parity = this.move('parity', this.parent.parity, this.lastMove);
+        this.URtoUL = this.move('URtoUL', this.parent.URtoUL, this.lastMove);
+        this.UBtoDF = this.move('UBtoDF', this.parent.UBtoDF, this.lastMove);
+        if (top) {
+          // This is the initial phase 2 state. Get the URtoDF coordinate
+          // by merging URtoUL and UBtoDF
+          return this.URtoDF = this.move('mergeURtoDF', this.URtoUL, this.UBtoDF);
+        }
+      }
+
+      // Compute the next phase 2 state for the given move
+      next2(move) {
+        var next;
+        next = freeStates.pop();
+        next.parent = this;
+        next.lastMove = move;
+        next.depth = this.depth + 1;
+        next.URFtoDLF = this.move('URFtoDLF', this.URFtoDLF, move);
+        next.FRtoBR = this.move('FRtoBR', this.FRtoBR, move);
+        next.parity = this.move('parity', this.parity, move);
+        next.URtoDF = this.move('URtoDF', this.URtoDF, move);
+        return next;
+      }
+
+    };
+    solution = null;
+    phase1search = function(state) {
+      var depth, m, ref, results;
+      depth = 0;
+      results = [];
+      for (depth = m = 1, ref = maxDepth; (1 <= ref ? m <= ref : m >= ref); depth = 1 <= ref ? ++m : --m) {
+        phase1(state, depth);
+        if (solution !== null) {
+          break;
+        }
+        results.push(depth++);
+      }
+      return results;
+    };
+    phase1 = function(state, depth) {
+      var len, m, move, next, ref, ref1, results;
+      if (depth === 0) {
+        if (state.minDist1() === 0) {
+          // Make sure we don't start phase 2 with a phase 2 move as the
+          // last move in phase 1, because phase 2 would then repeat the
+          // same move.
+          if (state.lastMove === null || (ref = state.lastMove, indexOf.call(allMoves2, ref) < 0)) {
+            return phase2search(state);
+          }
+        }
+      } else if (depth > 0) {
+        if (state.minDist1() <= depth) {
+          ref1 = state.moves1();
+          results = [];
+          for (m = 0, len = ref1.length; m < len; m++) {
+            move = ref1[m];
+            next = state.next1(move);
+            phase1(next, depth - 1);
+            freeStates.push(next);
+            if (solution !== null) {
+              break;
+            } else {
+              results.push(void 0);
+            }
+          }
+          return results;
+        }
+      }
+    };
+    phase2search = function(state) {
+      var depth, m, ref, results;
+      // Initialize phase 2 coordinates
+      state.init2();
+      results = [];
+      for (depth = m = 1, ref = maxDepth - state.depth; (1 <= ref ? m <= ref : m >= ref); depth = 1 <= ref ? ++m : --m) {
+        phase2(state, depth);
+        if (solution !== null) {
+          break;
+        }
+        results.push(depth++);
+      }
+      return results;
+    };
+    phase2 = function(state, depth) {
+      var len, m, move, next, ref, results;
+      if (depth === 0) {
+        if (state.minDist2() === 0) {
+          return solution = state.solution();
+        }
+      } else if (depth > 0) {
+        if (state.minDist2() <= depth) {
+          ref = state.moves2();
+          results = [];
+          for (m = 0, len = ref.length; m < len; m++) {
+            move = ref[m];
+            next = state.next2(move);
+            phase2(next, depth - 1);
+            freeStates.push(next);
+            if (solution !== null) {
+              break;
+            } else {
+              results.push(void 0);
+            }
+          }
+          return results;
+        }
+      }
+    };
+    freeStates = (function() {
+      var m, ref, results;
+      results = [];
+      for (x = m = 0, ref = maxDepth + 1; (0 <= ref ? m <= ref : m >= ref); x = 0 <= ref ? ++m : --m) {
+        results.push(new State);
+      }
+      return results;
+    })();
+    state = freeStates.pop().init(this);
+    phase1search(state);
+    freeStates.push(state);
+    // Trim the trailing space
+    if (solution.length > 0) {
+      solution = solution.substring(0, solution.length - 1);
+    }
+    return solution;
+  };
+
+  faceNums = {
+    U: 0,
+    R: 1,
+    F: 2,
+    D: 3,
+    L: 4,
+    B: 5
+  };
+
+  faceNames = {
+    0: 'U',
+    1: 'R',
+    2: 'F',
+    3: 'D',
+    4: 'L',
+    5: 'B'
+  };
+
+  Cube.prototype.solve = function(maxDepth = 22) {
+    var clone, len, m, move, ref, rotation, solution, upright, uprightSolution;
+    clone = this.clone();
+    upright = clone.upright();
+    clone.move(upright);
+    rotation = new Cube().move(upright).center;
+    uprightSolution = clone.solveUpright(maxDepth);
+    solution = [];
+    ref = uprightSolution.split(' ');
+    for (m = 0, len = ref.length; m < len; m++) {
+      move = ref[m];
+      solution.push(faceNames[rotation[faceNums[move[0]]]]);
+      if (move.length > 1) {
+        solution[solution.length - 1] += move[1];
+      }
+    }
+    return solution.join(' ');
+  };
+
+  Cube.scramble = function() {
+    return Cube.inverse(Cube.random().solve());
+  };
+
+}).call(self);
+}).call(self);
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const HEX=['#ffd500','#d3203b','#0b5bd3','#ffffff','#ff7a00','#0a9e4a'],GRAY='#8d95a5',EMPTY='#c3cad6',PINK='#ff2d9b';
+const WORD={R:'Phải lên',"R'":'Phải xuống',L:'Trái xuống',"L'":'Trái lên',U:'Trên sang trái',"U'":'Trên sang phải',D:'Dưới sang phải',"D'":'Dưới sang trái',F:'Trước vặn sang phải',"F'":'Trước vặn sang trái',B:'Sau sang trái',"B'":'Sau sang phải',y:'Quay cả khối sang trái',"y'":'Quay cả khối sang phải',y2:'Quay cả khối nửa vòng'};
+const word=m=>WORD[m]||WORD[m[0]]+', 2 lần';
+const TIP={R:'phải ↑',"R'":'phải ↓',L:'trái ↓',"L'":'trái ↑',U:'trên ←',"U'":'trên →',D:'dưới →',"D'":'dưới ←',F:'trước ↻',"F'":'trước ↺',B:'sau ←',"B'":'sau →',y:'cả khối',"y'":'cả khối',y2:'cả khối'};
+const big=m=>m[0]==='y'?(m==='y'?'←':m==='y2'?'½ vòng':'→'):m,tip=m=>TIP[m]||TIP[m[0]].split(' ')[0]+' ×2';
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let store={done:{},paint:null};try{store={...store,...JSON.parse(localStorage.getItem('rubik-be')||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem('rubik-be',JSON.stringify(store))}catch(e){}};
+
+/* ===== Vẽ khối 3D bằng canvas ===== */
+const ro=new ResizeObserver(es=>es.forEach(e=>e.target._v&&e.target._v.draw()));
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+class View{
+  constructor(cv,o={}){Object.assign(this,{cv,st:SOLVED,keep:null,hi:[],yaw:35,pitch:28,arrow:null,cols:null,anim:null,zoom:1},o);cv._v=this;this.polys=[];ro.observe(cv);if(!o.still)this.bind()}
+  cam(){const y=this.yaw*Math.PI/180,t=this.pitch*Math.PI/180,[S,K,s,k]=[Math.sin(y),Math.cos(y),Math.sin(t),Math.cos(t)];
+    this.R=[K,0,-S];this.U=[-S*s,k,-K*s];this.Z=[S*k,s,K*k]}
+  pr(p){const d=9.5-dot(p,this.Z);return[this.cx+this.f*dot(p,this.R)/d,this.cy-this.f*dot(p,this.U)/d]}
+  color(i){if(this.cols)return this.cols[i]==null?EMPTY:HEX[this.cols[i]];const id=this.st[i];return this.keep&&!this.keep(id)?GRAY:HEX[col(id)]}
+  draw(){const cv=this.cv,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const dpr=Math.min(devicePixelRatio||1,2);
+    if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+    const g=this.g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+    this.cx=w/2;this.cy=h/2;this.f=Math.min(w,h)*1.62*this.zoom;this.cam();this.polys=[];
+    const an=this.anim,q=an?parse(an.m):null,ang=an?-an.a*q.s:0,ax=q?q.ax:1,ca=Math.cos(ang),sa=Math.sin(ang);
+    const rot=v=>{const i=(ax+1)%3,j=(ax+2)%3,o=[...v];o[i]=v[i]*ca-v[j]*sa;o[j]=v[i]*sa+v[j]*ca;return o};
+    const camP=this.Z.map(x=>x*9.5),slabs=camP[ax]>=0?[-1,0,1]:[1,0,-1];
+    const list=[];
+    for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++){if(!x&&!y&&!z)continue;const p=[x,y,z],mvg=q&&(q.all||p[ax]===q.s),t=mvg?rot(p):p;
+      list.push({p,t,mvg,sl:slabs.indexOf(p[ax]),d:Math.hypot(...t.map((v,i)=>v-camP[i]))})}
+    list.sort((a,b)=>(q&&!q.all?a.sl-b.sl:0)||b.d-a.d);
+    const hi=new Set(this.hi);
+    for(const c of list)for(const n of NORM){const R=c.mvg?rot:v=>v,nn=R(n),fc=c.t.map((v,i)=>v+nn[i]*.5);
+      if(dot(nn,camP.map((v,i)=>v-fc[i]))<=0)continue;
+      const u=n[0]?[0,1,0]:[1,0,0],v=n[2]?[0,1,0]:[0,0,1],uu=R(u),vv=R(v);
+      const quad=(s,l)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>this.pr(fc.map((q,i)=>q+(uu[i]*a+vv[i]*b)*s+nn[i]*l)));
+      this.path(quad(.5,0),.12);g.fillStyle='#12151d';g.fill();g.strokeStyle='#12151d';g.lineWidth=1;g.stroke();
+      const i=AT.get(PK(c.p,n));if(i===undefined)continue;
+      const Q=quad(.435,.012);this.path(Q,.22);g.fillStyle=this.color(i);g.fill();
+      const lum=.9+.1*nn[1]-.07*Math.abs(nn[0]);if(lum<1){g.fillStyle=`rgba(10,15,40,${(1-lum)*.9})`;g.fill()}
+      if(hi.has(this.cols?i:this.st[i])){this.path(quad(.40,.02),.2);g.strokeStyle=PINK;g.lineWidth=Math.max(3,this.f*.011);g.stroke()}
+      this.polys.push({i,Q:quad(.5,.012)})}
+    if(this.arrow)this.drawArrow(this.arrow)}
+  path(P,k){const g=this.g;g.beginPath();for(let a=0;a<4;a++){const p=P[a],b=P[(a+3)%4],n=P[(a+1)%4],m=(q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],s=m(b,k),e=m(n,k);a?g.lineTo(...s):g.moveTo(...s);g.quadraticCurveTo(...p,...e)}g.closePath()}
+  drawArrow(m){const g=this.g,q=parse(m),i=(q.ax+1)%3,j=(q.ax+2)%3,rad=q.all?2.75:2.32,mid=Math.atan2(this.Z[j],this.Z[i]);
+    let dir=-q.s*(q.t===3?-1:1);const half=(q.t===2?62:44)*Math.PI/180,P=[];
+    for(let k=0;k<=24;k++){const a=mid+dir*(-half+2*half*k/24),p=[0,0,0];p[q.ax]=q.all?0:q.s;p[i]=rad*Math.cos(a);p[j]=rad*Math.sin(a);P.push(this.pr(p))}
+    const W=Math.max(6,this.f*.017),e=P[24],b=P[21],an=Math.atan2(e[1]-b[1],e[0]-b[0]),H=W*2.7;
+    const tri=x=>{g.beginPath();g.moveTo(e[0]+Math.cos(an)*(H+x),e[1]+Math.sin(an)*(H+x));for(const s of[1,-1])g.lineTo(e[0]-Math.cos(an)*x-Math.sin(an)*s*(H*.85+x),e[1]-Math.sin(an)*x+Math.cos(an)*s*(H*.85+x));g.closePath();g.fill()};
+    g.lineCap='round';g.lineJoin='round';
+    for(const [c,lw,x] of [['#101c38',W+6,4],['#fff',W,0]]){g.strokeStyle=g.fillStyle=c;g.lineWidth=lw;g.beginPath();P.slice(0,24).forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.stroke();tri(x)}
+    if(q.t===2){const c=P[12];g.beginPath();g.arc(c[0],c[1],W*1.9,0,7);g.fillStyle='#101c38';g.fill();g.fillStyle='#fff';g.font=`800 ${W*2.2}px 'Baloo 2',sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('×2',c[0],c[1]+W*.2)}}
+  hit(x,y){for(let k=this.polys.length-1;k>=0;k--){const {i,Q}=this.polys[k];let s=0;for(let a=0;a<4;a++){const p=Q[a],n=Q[(a+1)%4];s+=Math.sign((n[0]-p[0])*(y-p[1])-(n[1]-p[1])*(x-p[0]))}if(Math.abs(s)===4)return i}return-1}
+  tween(ms,fn){const id=this.tw=(this.tw||0)+1;return new Promise(r=>{const t0=performance.now();let end=false;const fin=()=>{if(!end){end=true;r()}};
+    const st=t=>{if(end)return;if(id!==this.tw)return fin();const k=Math.min(1,Math.max(0,(t-t0)/ms));fn(k<.5?2*k*k:1-2*(1-k)**2);this.draw();k<1?requestAnimationFrame(st):fin()};requestAnimationFrame(st)})}
+  async turn(m,ms=450){const q=parse(m),to=(q.t===3?-1:q.t)*Math.PI/2;this.anim={m,a:0};const tk=this.anim;
+    await this.tween(q.t===2?ms*1.6:ms,k=>{if(this.anim===tk)tk.a=to*k});
+    if(this.anim!==tk)return false;this.anim=null;this.st=mv(this.st,m);this.draw();return true}
+  stop(){this.tw=(this.tw||0)+1;this.anim=null}
+  look(yaw,pitch,ms=500){const a=this.yaw,b=this.pitch;let d=((yaw-a+540)%360)-180;return this.tween(ms,k=>{this.yaw=a+d*k;this.pitch=b+(pitch-b)*k})}
+  bind(){const cv=this.cv;let s=null;
+    cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;s={x,y,ox:x,oy:y,i:this.hit(x,y),used:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+    cv.addEventListener('pointermove',e=>{if(!s)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+      if(this.onSwipe&&s.i>=0&&!s.orb){if(s.used)return;const dx=x-s.ox,dy=y-s.oy;if(Math.hypot(dx,dy)<22)return;const m=this.swipe(s.i,dx,dy);if(m){s.used=true;this.onSwipe(m);return}s.orb=true}
+      if(Math.hypot(x-s.ox,y-s.oy)>8)s.moved=true;
+      if(s.moved&&!this.lock&&!(this.anim&&this.lockAnim)){this.yaw-=(x-s.x)*.5;this.pitch=Math.max(-75,Math.min(75,this.pitch+(y-s.y)*.5));this.draw()}s.x=x;s.y=y});
+    cv.addEventListener('pointerup',()=>{if(s&&!s.moved&&!s.used&&s.i>=0&&this.onTap)this.onTap(s.i);s=null});cv.addEventListener('pointercancel',()=>s=null)}
+  swipe(i,dx,dy){const {p,n}=POS[i],c=p.map((v,k)=>v+n[k]*.5),a=this.pr(c);let best=null;
+    for(let ax=0;ax<3;ax++){if(n[ax])continue;const e=[0,0,0];e[ax]=1;const t=[e[1]*c[2]-e[2]*c[1],e[2]*c[0]-e[0]*c[2],e[0]*c[1]-e[1]*c[0]],b=this.pr(c.map((v,k)=>v+t[k]*.2)),l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,d=((b[0]-a[0])*dx+(b[1]-a[1])*dy)/l;
+      if(!best||Math.abs(d)>Math.abs(best.d))best={d,ax,l:p[ax]}}
+    if(!best.l)return null;const f=Object.keys(FACE).find(k=>FACE[k][0]===best.ax&&FACE[k][1]===best.l);return f+((best.d<0)===(best.l>0)?'':"'")}
+}
+
+/* ===== Giọng đọc của máy (không có giọng Việt thì chỉ hiện phụ đề) ===== */
+const synth=window.speechSynthesis;let vi=null,voiceOn=true;
+const findVoice=()=>{try{vi=synth?.getVoices().find(v=>/^vi/i.test(v.lang))||null}catch(e){}document.querySelectorAll('.vo').forEach(voLabel)};
+const voLabel=b=>{b.textContent=vi?(voiceOn?'Tắt tiếng':'Bật tiếng'):'Máy chưa có giọng Việt';b.disabled=!vi};
+const hush=()=>{try{synth?.cancel()}catch(e){}};
+function speak(t){hush();const quiet=1100+t.length*52;if(!vi||!voiceOn)return wait(quiet);
+  return new Promise(r=>{const u=new SpeechSynthesisUtterance(t.replace(/'/g,' phẩy').replace(/–/g,' '));u.voice=vi;u.lang='vi-VN';u.rate=.95;u.onend=u.onerror=()=>r();setTimeout(r,3000+t.length*110);try{synth.speak(u)}catch(e){r()}window._u=u})}
+
+function party(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<44;i++){const d=document.createElement('div');d.className='cf';d.style.cssText=`left:${Math.random()*100}%;background:${HEX[i%6]};animation-delay:${Math.random()*.7}s;box-shadow:0 0 0 2px #12151d`;document.body.append(d);setTimeout(()=>d.remove(),3400)}}
+const chips=(ms,pre=0,on=-1)=>ms.map((m,i)=>`<i class="${i<pre?'pre ':''}${i<on?'ok':i===on?'on':''}">${big(m)}<small>${tip(m)}</small></i>`).join('');
+const padHtml=l=>l.map(m=>`<button data-m="${m}">${m[0]==='y'?(m==='y'?'←':'→'):m}<small>${word(m)}</small></button>`).join('');
+const PAD=['R',"R'",'L',"L'",'U',"U'",'D',"D'",'F',"F'",'B',"B'"];
+const IC={play:'M7 4v16l13-8z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',next:'M5 4v16l9-8zM16 4h4v16h-4z',prev:'M19 4v16l-9-8zM4 4h4v16H4z'};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+
+/* ===== Trình phát bài học: lời giảng + từng nước xoay ===== */
+class Player{
+  constructor(host,o={}){this.o=o;this.el=document.createElement('div');this.el.className='pl';host.append(this.el);
+    this.el.innerHTML=`<canvas aria-label="Khối Rubik 3D minh hoạ"></canvas><div class="now"></div><div class="cap" aria-live="polite"></div><div class="chips"></div>
+    <input type="range" class="sk" min="0" value="0" aria-label="Tua bài">
+    <div class="ctl"><button class="ic" data-a="prev" aria-label="Lùi một nước">${svg('prev')}</button><button class="ic go" data-a="play" aria-label="Phát"></button><button class="ic" data-a="next" aria-label="Tiến một nước">${svg('next')}</button>
+    <button data-a="speed"></button><button data-a="voice" class="vo"></button></div><div class="pad" hidden></div>
+    <div class="row tr" hidden><button data-a="hint">Gợi ý</button><button data-a="again">Làm lại</button><button data-a="quit">Thôi, xem mẫu</button></div>`;
+    const q=s=>this.el.querySelector(s);[this.cap,this.now,this.ch,this.sk,this.ctl,this.pad,this.tr]=['.cap','.now','.chips','.sk','.ctl','.pad','.tr'].map(q);
+    this.v=new View(q('canvas'),{zoom:1.12});this.sp=1;voLabel(q('.vo'));this.speed();
+    this.el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m)return this.input(b.dataset.m);const a=b.dataset.a;
+      if(a==='play')this.playing?this.pause():this.play();else if(a==='next')this.next();else if(a==='prev')this.prev();
+      else if(a==='speed'){this.sp=(this.sp+1)%3;this.speed()}else if(a==='voice'){voiceOn=!voiceOn;if(!voiceOn)hush();document.querySelectorAll('.vo').forEach(voLabel)}
+      else if(a==='hint')this.hint();else if(a==='again')this.practice(this.job);else if(a==='quit'){const j=this.job;this.load(j.start,j.blocks,j)}});
+    this.sk.addEventListener('input',()=>{this.pause();this.goto(+this.sk.value)})}
+  speed(){this.ms=[1000,600,300][this.sp];this.el.querySelector('[data-a=speed]').textContent='Tốc độ: '+['chậm','vừa','nhanh'][this.sp]}
+  load(start,blocks,o={}){this.pause();this.v.stop();this.v.onSwipe=null;this.el.classList.remove('try','no','yes');this.job={start,blocks,...o};
+    this.v.keep=o.keep||null;this.items=[];this.sts=[start];let s=start;
+    blocks.forEach((b,bi)=>{this.items.push({b,bi,say:true});this.sts.push(s);b.moves.forEach((m,k)=>{s=mv(s,m);this.items.push({b,bi,m,k});this.sts.push(s)})});
+    this.sk.max=this.items.length;this.sk.hidden=this.ctl.hidden=false;this.pad.hidden=this.tr.hidden=true;this.v.yaw=blocks[0].view===1?-35:o.yaw??35;this.v.pitch=o.pitch??28;this.goto(0)}
+  // i = số mục đã xong; mục kế tiếp là items[i]
+  goto(i){this.v.stop();this.i=i;this.v.st=this.sts[i];this.show()}
+  show(){const it=this.items[this.i],last=this.items[this.i-1],cur=it||last,b=cur.b;
+    if(!it){this.cap.textContent=this.job.end||'Xong rồi! Bấm nút phát để xem lại.';this.v.arrow=null;this.v.hi=[]}
+    else{this.cap.textContent=b.say;this.v.hi=b.hi||[];const m=it.m||(b.moves[0]&&!this.playing?b.moves[0]:null);this.v.arrow=m||null}
+    const m=it&&this.v.arrow;this.now.innerHTML=m?`<b>${m[0]==='y'?(m==='y'?'←':m==='y2'?'↔':'→'):m}</b><span>${word(m)}</span>`:'';
+    this.ch.innerHTML=chips(b.moves,b.pre||0,it?(it.say?(this.playing?-1:0):it.k):99);
+    this.sk.value=this.i;const p=this.el.querySelector('[data-a=play]');p.innerHTML=svg(this.playing?'pause':'play');p.setAttribute('aria-label',this.playing?'Dừng':'Phát');
+    this.o.on&&this.o.on(b,!it);this.v.draw()}
+  aim(b){const y=b.view===1?-35:this.job.yaw??35;if(Math.abs(((this.v.yaw-y+540)%360)-180)>5&&b.view!==undefined)return this.v.look(y,this.v.pitch,400)}
+  async step(){const it=this.items[this.i];if(it.m){const ok=await this.v.turn(it.m,this.ms);if(!ok)return false}this.i++;return true}
+  async play(){if(this.i>=this.items.length)this.goto(0);const tk=this.playing={};this.show();
+    while(this.playing===tk&&this.i<this.items.length){const it=this.items[this.i];this.show();
+      if(it.say){await this.aim(it.b);if(this.playing!==tk)return;await speak(it.b.say);if(this.playing!==tk)return;this.i++}
+      else{await wait(this.ms*.7);if(this.playing!==tk)return;if(!await this.step())return;await wait(this.ms*.25)}}
+    if(this.playing===tk){this.playing=null;this.show();this.job.onEnd&&this.job.onEnd()}}
+  pause(){if(!this.playing)return;this.playing=null;hush();this.v.stop();if(this.items){this.v.st=this.sts[this.i];this.show()}}
+  async next(){this.pause();if(this.v.anim){this.v.stop();this.v.st=this.sts[this.i]}if(this.i>=this.items.length)return;hush();
+    if(this.items[this.i].say&&this.items[this.i].b.moves.length)this.i++;
+    if(this.items[this.i].say){this.i++}else{const to=this.i+1;this.v.arrow=null;this.sk.value=to;if(!await this.step())return}
+    this.show();const it=this.items[this.i];if(it&&it.say){this.aim(it.b);if(vi&&voiceOn)speak(it.b.say)}else if(!it){if(vi&&voiceOn)speak(this.cap.textContent);this.job.onEnd&&this.job.onEnd()}else if(vi&&voiceOn)speak(word(it.m))}
+  async prev(){this.pause();if(this.v.anim){this.v.stop();this.v.st=this.sts[this.i]}hush();if(!this.i)return;
+    if(this.items[this.i-1].say&&this.i>1)this.i--;const it=this.items[this.i-1];
+    if(it.m){this.i--;this.v.arrow=null;if(!await this.v.turn(inv1(it.m),this.ms*.7))return;this.v.st=this.sts[this.i]}else this.i--;
+    this.goto(this.i)}
+  /* Bé tự làm: chỉ nhận đúng nước tiếp theo */
+  practice(j){this.load(j.start,j.blocks,j);this.el.classList.add('try');this.sk.hidden=this.ctl.hidden=true;this.pad.hidden=this.tr.hidden=false;
+    this.want=j.blocks.flatMap(b=>b.moves.map((m,k)=>({m,k,b})));this.k=0;this.half=null;this.busy=false;
+    const fs=new Set(this.want.map(w=>w.m[0]));this.pad.innerHTML=padHtml([...PAD,'y',"y'"].filter(m=>fs.has(m[0])));this.v.onSwipe=m=>this.input(m);
+    this.tryShow('Đến lượt bé! Vuốt trên khối hoặc bấm nút theo công thức bên dưới.')}
+  tryShow(t,cls){const w=this.want[this.k];this.v.arrow=null;this.v.hi=w?w.b.hi||[]:[];this.now.innerHTML='';this.el.classList.remove('no','yes');cls&&this.el.classList.add(cls);if(t)this.cap.textContent=t;
+    const b=w?w.b:this.want.at(-1).b;this.ch.innerHTML=chips(b.moves,b.pre||0,w?w.k:99);this.v.draw()}
+  hint(){const w=this.want[this.k];if(!w)return;this.tryShow(`Nước này là ${w.m}: ${word(w.m)}.`);this.v.arrow=w.m;this.v.draw()}
+  async input(m){const w=this.want?.[this.k];if(!w||this.busy||this.pad.hidden)return;
+    const okk=w.m[1]==='2'?(this.half?m===this.half:m[0]===w.m[0]):m===w.m;
+    if(!okk){this.tryShow(this.half?'Xoay thêm một lần nữa, cùng chiều nhé.':`Chưa phải. Nước này là ${w.m}: ${word(w.m)}. Nhìn mũi tên nhé!`,'no');this.v.arrow=this.half||w.m;this.v.draw();return}
+    this.busy=true;this.v.arrow=null;this.el.classList.remove('no');await this.v.turn(m,280);this.busy=false;
+    if(w.m[1]==='2'&&!this.half){this.half=m;this.tryShow('Đúng rồi, xoay thêm một lần nữa.');return}
+    this.half=null;this.k++;const n=this.want[this.k];
+    if(n)this.tryShow(n.b!==w.b?n.b.say:`Đúng rồi! Còn ${this.want.length-this.k} nước.`);
+    else{this.tryShow('Giỏi quá! Bé làm đúng hết rồi.','yes');vi&&voiceOn&&speak('Giỏi quá! Bé làm đúng hết rồi.');party();this.job.star&&this.job.star()}}
+}
+
+/* ===== Nội dung bài học ===== */
+const white=id=>HOME[id].some(i=>col(i)===3),yellow=id=>HOME[id].some(i=>col(i)===0),size=id=>HOME[id].length;
+const K1=id=>size(id)===1||white(id)&&size(id)===2,K2=id=>size(id)===1||white(id),K3=id=>!yellow(id)||size(id)===1,K4=id=>K3(id)||size(id)===2;
+const S=s=>run(SOLVED,inv(seq(s)));
+const daisy=run(SOLVED,seq('F2 R2 B2 L2')),wE=f=>HOME[{F:28,L:30,R:32,B:34}[f]];
+const one=(k,start,o={})=>{const r=solve7(start,k,k);return{start,blocks:r.blocks,...o}};
+const mk=(start,ms,say,hi,o={})=>({start,blocks:[{say,moves:seq(ms),hi}],...o});
+const dz=(ms,hi,say)=>mk(run(daisy,inv(seq(ms))),ms,say,wE(hi));
+const DEMO=seq("B2 F2 U2 F L2 B' D2 R2 D2 L' B D' B' D' R2 B2 R' F'");
+const full=solve7(run(SOLVED,DEMO)).blocks,stepAt=k=>{let s=run(SOLVED,DEMO);for(const b of full)if(b.step<k)s=run(s,b.moves);return s};
+const only=k=>full.filter(b=>b.step===k);
+const say=(t,hi=[])=>({say:t,moves:[],hi});
+const EN={R:['Right','mặt phải'],L:['Left','mặt trái'],U:['Up','mặt trên'],D:['Down','mặt dưới'],F:['Front','mặt trước'],B:['Back','mặt sau']};
+const note=m=>({say:`${m} là ${EN[m][1]}. ${m}: ${WORD[m].toLowerCase()}. ${m} có dấu phẩy: ${WORD[m+"'"].toLowerCase()}.`,moves:[m,m+"'"],hi:[],view:m==='L'?1:0});
+const flip=S("U R U' R' U' F' U F U2 U R U' R' U' F' U F");
+const L=[
+{t:'Làm quen',n:'Khởi động',lead:'Biết cách cầm khối và đọc tên các mặt. Học xong phần này là đọc được mọi công thức.',tips:['Luôn cầm vàng ở trên, trắng ở dưới, xanh dương ở trước mặt.','Chữ cái là tên mặt: R phải, U trên, L trái, F trước, D dưới, B sau.','Dấu phẩy là xoay ngược lại. Số 2 là xoay 2 lần.','Học R và U trước. Hai chữ này gặp nhiều nhất.'],
+ gh:'Mảnh cạnh và mảnh góc',gp:'Viền hồng chỉ mảnh cạnh ở hình trái và mảnh góc ở hình phải.',goal:[['Mảnh cạnh có 2 màu',SOLVED,null,28,HOME[7]],['Mảnh góc có 3 màu',SOLVED,null,28,HOME[8]]],
+ demo:{start:SOLVED,blocks:[say('Cầm khối lên nào! Mặt vàng ở trên, mặt trắng ở dưới, xanh dương nhìn về phía bé.'),say('Ô ở giữa mỗi mặt không bao giờ đổi chỗ. Ô giữa màu gì thì mặt đó phải về màu đó.',[4,13,22]),say('Đây là mảnh cạnh, có 2 màu.',HOME[7]),say('Đây là mảnh góc, có 3 màu.',HOME[8]),say('Mỗi chữ cái là tên một mặt. Đứng một mình là xoay xuôi. Có dấu phẩy là xoay ngược lại.'),...['R','U','L','F','D','B'].map(note),{say:'Có số 2 là xoay 2 lần.',moves:['R2','R2'],hi:[]},{say:'Ghép lại thành công thức đầu tiên! Phải lên, trên sang trái, phải xuống, trên sang phải.',moves:seq("R U R' U'"),hi:[]},{say:'Giờ làm ngược lại để khối về như cũ.',moves:seq("U R U' R'"),hi:[]}],end:'Bé biết đọc công thức rồi! Sang bước 1 thôi.'},
+ ch:'Tập từng chữ, rồi ghép thành công thức',cases:[...['R','U','L','F','D','B'].map(m=>({n:`${m} là ${EN[m][1]}`,see:`${m}: ${WORD[m].toLowerCase()}. ${m}': ${WORD[m+"'"].toLowerCase()}.`,arrow:m,...mk(SOLVED,`${m} ${m}'`,`${m}: ${WORD[m].toLowerCase()}. Rồi ${m}': ${WORD[m+"'"].toLowerCase()}.`,[],{yaw:m==='L'?-35:35})})),
+  {n:'Công thức đầu tiên',see:'Phải lên, trên trái, phải xuống, trên phải.',arrow:'R',...mk(SOLVED,"R U R' U'",'Đọc to theo: phải lên, trên trái, phải xuống, trên phải.',[])},
+  {n:'Phép màu 6 lần',see:'Làm công thức đó đủ 6 lần, khối tự về như cũ!',arrow:'R',start:SOLVED,blocks:[1,2,3,4,5,6].map(k=>({say:`Lần ${k}: phải lên, trên trái, phải xuống, trên phải.`+(k===6?' Khối về như cũ rồi!':''),moves:seq("R U R' U'"),hi:[]}))}]},
+{t:'Dấu cộng trắng',n:'Bước 1',lead:'Đầu tiên làm bông hoa: 4 cánh trắng quanh ô giữa vàng. Rồi hạ từng cánh xuống mặt trắng.',tips:['Chỉ tìm mảnh cạnh có màu trắng (2 màu), bỏ qua góc.','Trước khi đưa cánh mới lên, xoay mặt trên để chỗ đó trống, kẻo rơi cánh cũ.','Hạ cánh hoa: màu bên hông phải trùng ô giữa, rồi mới xoay mặt trước 2 lần.'],
+ keep:K1,gh:'Làm xong sẽ thế này',gp:'Dấu cộng trắng ở mặt dưới, và màu bên hông của mỗi cạnh trùng với ô giữa.',goal:[['Phần 1: bông hoa',daisy,K1,38],['Phần 2: dấu cộng trắng (nhìn từ dưới)',SOLVED,K1,-32]],
+ ch:'Cánh trắng đang ở đâu?',cases:[
+ {n:'Ở tầng giữa, bên phải',see:'Mảnh cạnh bên phải, trắng nhìn ra trước.',...dz('R','R','Đẩy mặt phải lên là cánh trắng nằm lên trên.')},
+ {n:'Ở tầng giữa, bên trái',see:'Mảnh cạnh bên trái, trắng nhìn ra trước.',...dz("L'",'L','Đẩy mặt trái lên là cánh trắng nằm lên trên.')},
+ {n:'Ở mặt dưới',see:'Trắng úp xuống đất.',pitch:-22,...dz('F2','F','Xoay mặt trước 2 lần, cánh trắng lật lên trên.')},
+ {n:'Ở trên nhưng quay ngang',see:'Cạnh ở trên, trắng nhìn ra trước.',...dz("F U' R",'F','Đưa cạnh sang bên phải, chừa chỗ trống, rồi đẩy mặt phải lên.')},
+ {n:'Ở dưới nhưng quay ngang',see:'Cạnh ở dưới, trắng nhìn ra trước.',...dz("F' R F",'R',"Đưa cạnh sang phải, đẩy lên, rồi trả mặt trước về.")},
+ {n:'Hạ cánh hoa xuống',see:'Màu bên hông đã trùng ô giữa.',...mk(run(SOLVED,['F2']),'F2','Màu xanh dương trùng ô giữa xanh dương. Xoay mặt trước 2 lần.',wE('F'))}]},
+{t:'Góc trắng',n:'Bước 2',lead:'Đưa 4 góc trắng về nhà. Chỉ cần nhớ một công thức, làm 1 lần hoặc 3 lần tuỳ màu trắng nhìn về đâu.',f:"R U R' U'",f2:"U R U' R'",fl:['Công thức','Công thức ngược'],tips:['Góc phải nằm ngay trên nhà của nó: hai màu còn lại giống ô giữa của hai mặt bên cạnh.','Đưa góc ra phía trước, bên phải, rồi nhìn xem màu trắng quay hướng nào.',"Trắng nhìn ra trước thì dùng công thức ngược. Quên thì làm công thức chính 5 lần cũng được."],
+ keep:K2,gh:'Làm xong sẽ thế này',gp:'Cả mặt trắng đầy đủ, và hàng dưới cùng của 4 mặt bên đều đúng màu.',goal:[['Nhìn từ phía trên',SOLVED,K2,20],['Nhìn từ phía dưới',SOLVED,K2,-32]],
+ ch:'Màu trắng nhìn về đâu?',cases:[
+ {n:'Trắng nhìn sang phải',see:'Làm công thức 1 lần.',...one(2,S("R U R' U'"))},
+ {n:'Trắng nhìn ra trước',see:'Làm công thức ngược 1 lần.',...one(2,S("U R U' R'"))},
+ {n:'Trắng nhìn lên trời',see:'Làm công thức 3 lần.',...one(2,S("R U R' U' R U R' U' R U R' U'"))},
+ {n:'Góc bị kẹt ở dưới',see:'Làm 1 lần để đẩy lên, rồi xem lại màu trắng.',...one(2,S("R U R' U' R U R' U'"))}]},
+{t:'Tầng giữa',n:'Bước 3',lead:'Đưa 4 cạnh không có màu vàng vào tầng giữa. Nhà ở bên phải thì làm công thức phải, ở bên trái thì làm công thức trái.',f:"U R U' R' U' F' U F",f2:"U' L' U L U F U' F'",tips:['Tìm cạnh ở tầng trên không có màu vàng.','Xoay mặt trên đến khi màu phía trước trùng ô giữa, thành chữ T ngược... rồi nhìn màu ở phía trên để biết sang phải hay trái.','Hai công thức là hình soi gương của nhau.'],
+ keep:K3,gh:'Làm xong sẽ thế này',gp:'Hai tầng dưới đúng hết màu. Chỉ còn tầng trên.',goal:[['Hai tầng dưới đã xong',SOLVED,K3,14],['Nhìn từ phía sau',SOLVED,K3,14,[],215]],
+ ch:'Cạnh phải đi về đâu?',cases:[
+ {n:'Sang phải',see:'Màu phía trên giống ô giữa bên phải.',...one(3,S("U R U' R' U' F' U F"))},
+ {n:'Sang trái',see:'Màu phía trên giống ô giữa bên trái.',yaw:-35,...one(3,S("U' L' U L U F U' F'"))},
+ {n:'Đúng chỗ nhưng bị ngược',see:'Đẩy lên bằng công thức phải, rồi đưa vào lại.',...one(3,flip)}]},
+{t:'Dấu cộng vàng',n:'Bước 4',lead:'Làm dấu cộng vàng ở mặt trên. Chỉ nhìn ô giữa và 4 cạnh, chưa cần để ý góc.',f:"F R U R' U' F'",tips:['Thứ tự luôn là: chấm, chữ L, đường thẳng, dấu cộng.','Chữ L để ở phía sau và bên trái, như kim chỉ 9 giờ.','Đường thẳng để nằm ngang trước mặt.'],
+ keep:K4,gh:'Làm xong sẽ thế này',gp:'Dấu cộng vàng ở mặt trên. Màu bên hông có thể chưa khớp, để bước 5 lo.',goal:[['Dấu cộng vàng',SOLVED,K4,40],['Nhìn thẳng từ trên xuống',SOLVED,K4,74,[],0]],
+ ch:'Mặt trên đang giống hình nào?',cases:[
+ {n:'Đường thẳng',see:'Để nằm ngang, làm 1 lần.',pitch:48,yaw:22,...one(4,S("F R U R' U' F'"))},
+ {n:'Chữ L',see:'Để ở phía sau bên trái, làm 2 lần.',pitch:48,yaw:22,...one(4,S("F R U R' U' F' F R U R' U' F'"))},
+ {n:'Chỉ có một chấm',see:'Làm 1 lần sẽ ra chữ L, rồi làm tiếp.',pitch:48,yaw:22,...one(4,S("F R U R' U' F' U2 F R U R' U' F' F R U R' U' F'"))}]},
+{t:'Khớp cạnh vàng',n:'Bước 5',lead:'Dấu cộng vàng có rồi. Giờ làm cho màu bên hông của 4 cạnh vàng trùng với ô giữa.',f:"R U R' U R U2 R' U",tips:['Xoay mặt trên từ từ đến khi có 2 cạnh khớp màu.','Hai cạnh khớp nằm cạnh nhau: để chúng ở mặt sau và mặt phải.','Hai cạnh khớp nằm đối diện: làm công thức 1 lần rồi tìm lại.'],
+ keep:K4,gh:'Làm xong sẽ thế này',gp:'Cả 4 cạnh của tầng trên khớp với ô giữa.',goal:[['4 cạnh đã khớp',SOLVED,K4,24],['Nhìn từ phía sau',SOLVED,K4,24,[],215]],
+ ch:'Hai cạnh khớp nằm thế nào?',cases:[
+ {n:'Nằm cạnh nhau',see:'Để ở mặt sau và mặt phải, làm 1 lần.',...one(5,S("R U R' U R U2 R' U"))},
+ {n:'Nằm đối diện nhau',see:'Làm 1 lần, rồi tìm lại.',opp:1}]},
+{t:'Đặt góc vàng',n:'Bước 6',lead:'Đưa 4 góc vàng về đúng nhà. Màu vàng quay hướng nào cũng được, miễn là đúng 3 màu của nhà đó.',f:"U R U' L' U R' U' L",tips:['Góc đúng nhà là góc có đủ màu của 3 ô giữa quanh nó.','Có 1 góc đúng: cầm khối sao cho góc đó ở phía trước bên phải.','Chưa có góc nào đúng: cứ làm 1 lần, sẽ có.'],
+ gh:'Làm xong sẽ thế này',gp:'Bốn góc đã đúng nhà, nhưng màu vàng có thể chưa hướng lên trên.',goal:[['Đúng nhà, chưa đúng hướng',S("R' D' R D R' D' R D U R' D' R D R' D' R D R' D' R D R' D' R D U'"),null,30],['Khối hoàn chỉnh để so sánh',SOLVED,null,30]],
+ ch:'Có góc nào đúng nhà chưa?',cases:[
+ {n:'Có 1 góc đúng',see:'Để góc đó ở phía trước bên phải, làm công thức.',...one(6,S("U R U' L' U R' U' L"))},
+ {n:'Chưa góc nào đúng',see:'Làm 1 lần, rồi tìm góc đúng.',none:1}]},
+{t:'Xoay góc vàng',n:'Bước 7',lead:'Bước cuối! Lặp một công thức đến khi góc ở phía trước bên phải có màu vàng lên trên, rồi đưa góc tiếp theo ra.',f:"R' D' R D",tips:['Mỗi góc cần lặp 2 lần hoặc 4 lần. Luôn làm hết cả 4 nước rồi mới nhìn.','Phần dưới bị rối là bình thường, cuối cùng nó tự về.','Không quay cả khối. Chỉ xoay mặt trên để đưa góc tiếp theo ra.'],
+ gh:'Làm xong là giải được cả khối!',gp:'Sáu mặt đều cùng màu.',goal:[['Xong!',SOLVED,null,28],['Mặt sau và mặt dưới',SOLVED,null,-28,[],215]],
+ ch:'Mỗi góc lặp mấy lần?',cases:[
+ {n:'Góc đầu 2 lần, góc sau 4 lần',see:'Vàng đang nhìn ra trước hoặc sang phải.',...one(7,S("R' D' R D R' D' R D U R' D' R D R' D' R D R' D' R D R' D' R D U'"))},
+ {n:'Góc đầu 4 lần, góc sau 2 lần',see:'Hai góc cần xoay nằm đối diện nhau.',...one(7,S("R' D' R D R' D' R D R' D' R D R' D' R D U2 R' D' R D R' D' R D U2"))}]}
+];
+// hai ca hiếm: dò một thế khối đúng tình huống
+{const pre=["","U","U2","U'","y","y2","y'"];
+ const E5="R U R' U R U2 R' U",E6="U R U' L' U R' U' L";
+ for(const p of pre){const r=one(5,run(S(E5),inv(seq(E5+' '+p))));if(r.blocks.length&&/đối diện/.test(r.blocks[0].say)&&r.blocks.length<4){Object.assign(L[5].cases[1],r);break}}
+ for(const a of pre)for(const b of ['',E6]){if(L[6].cases[1].blocks)break;const r=one(6,run(S(E6),inv(seq(`${a} ${E6} ${b}`))));if(r.blocks.length&&/Chưa có/.test(r.blocks[0].say)&&r.blocks.length<4)Object.assign(L[6].cases[1],r)}
+ L.forEach((l,i)=>{l.cases=l.cases.filter(c=>c.blocks);l.cases.forEach(c=>c.keep=l.keep);
+  if(i)l.demo={start:stepAt(i),keep:l.keep,blocks:[say(l.lead),...only(i)],end:i<7?`Xong ${l.n.toLowerCase()} rồi! Giờ thử từng tình huống ở bên dưới nhé.`:'Hoan hô! Bé đã giải xong cả khối Rubik!'}})}
+L[3].tips[1]='Xoay mặt trên đến khi màu phía trước trùng ô giữa. Rồi nhìn màu ở phía trên để biết đi sang phải hay trái.';
+
+const FB='https://www.facebook.com/watch/?v=',CLIP=[['972502439064424','Cách cầm khối và ký hiệu, tua tới 0:07'],['2077227299900668','Clip riêng: dấu cộng trắng (2:18)','1:18'],['41169702342643004','Clip riêng: góc trắng (1:07)','3:13'],['1000942989328778','Clip riêng: tầng 2 (3:05)','5:30'],['1523433399642130','Clip riêng: dấu cộng vàng (0:37)','7:09'],['2410133053063275','Clip riêng: tầng 3 (5:33)','7:59'],['2410133053063275','Clip riêng: tầng 3 (5:33)','8:33'],['2410133053063275','Clip riêng: tầng 3 (5:33)','9:07']];
+// video/buoc-0..7.mp4: video của từng bước; video/gvhn.mp4: file riêng của gia đình, có thì tự hiện
+$('mv').onerror=()=>$('mp').hidden=true;
+$('gv').onloadedmetadata=()=>{$('gv').hidden=false};
+if(location.protocol==='file:')$('gv').src='video/gvhn.mp4';
+const START=[7,78,193,330,429,479,513,547];
+// Nhúng bằng trình phát chính thức của Facebook. Trong khung xem của Claude thì bị chặn, nên chỉ hiện link.
+const embed=window.self===window.top,TALL=['2077227299900668','41169702342643004','1523433399642130'];
+const fbFrame=(id,t,name)=>`<iframe class="${TALL.includes(id)?'tall':''}" title="${name}" loading="lazy" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen" src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent('https://www.facebook.com/61593690370986/videos/'+id+'/')}&show_text=false&width=560${t?'&t='+t:''}"></iframe>`;
+let P,cur=0;
+const starKey=(i,k)=>i+'-'+k,starN=i=>L[i].cases.filter((_,k)=>store.done[starKey(i,k)]).length;
+function stepsBar(){$('steps').innerHTML=L.map((l,i)=>`<button data-i="${i}" ${i===cur?'aria-current="step"':''}><small>${l.n}${i?'':''}</small>${l.t}<small>${starN(i)} / ${l.cases.length} sao</small></button>`).join('')}
+function lesson(i){cur=i;const l=L[i];stepsBar();const b=$('steps').children[i];$('steps').scrollLeft=b.offsetLeft-$('steps').offsetLeft-60;
+  $('ltxt').innerHTML=`<h2>${i?l.n+': ':''}${i?l.t.charAt(0).toLowerCase()+l.t.slice(1):l.t}</h2><p class="lead">${l.lead}</p>${l.f?`<div><b>${l.f2?(l.fl||['Sang phải'])[0]:'Công thức'}</b><div class="chips">${chips(seq(l.f))}</div></div>`:''}${l.f2?`<div><b>${(l.fl||['','Sang trái'])[1]}</b><div class="chips">${chips(seq(l.f2))}</div></div>`:''}<ul>${l.tips.map(t=>`<li>${t}</li>`).join('')}</ul><div class="row"><button class="go" id="lv">Xem bài giảng 3D</button>${i<7?`<button id="ln">Sang ${L[i+1].n.toLowerCase()}</button>`:'<button id="ln">Thử với khối của bé</button>'}</div>`;
+  $('lv').onclick=()=>{P.load(l.demo.start,l.demo.blocks,l.demo);P.play();P.el.scrollIntoView({block:'nearest'})};
+  $('ln').onclick=()=>{location.hash=i<7?'buoc-'+(i+1):'to-mau'};
+  $('goalh').textContent=l.gh;$('goalp').textContent=l.gp;
+  $('goal').innerHTML=l.goal.map(g=>`<figure><canvas role="img" aria-label="${g[0]}"></canvas><figcaption>${g[0]}</figcaption></figure>`).join('');
+  l.goal.forEach((g,k)=>new View($('goal').querySelectorAll('canvas')[k],{still:1,st:g[1],keep:g[2],pitch:g[3],hi:g[4]||[],yaw:g[5]??35}));
+  $('caseh').textContent=l.ch;
+  $('cases').innerHTML=l.cases.map((c,k)=>`<article><div class="pic"><canvas role="img" aria-label="Hình khối: ${c.see}"></canvas></div><h3>${c.n}</h3><p>${c.see}</p><div class="chips">${chips(c.blocks.flatMap(b=>b.moves).slice(0,16))}${c.blocks.flatMap(b=>b.moves).length>16?'<span>…</span>':''}</div><div class="row"><button data-k="${k}" data-go="see">Xem</button><button class="blue" data-k="${k}" data-go="try">${store.done[starKey(i,k)]?'Làm lại (đã có sao)':'Bé tự làm'}</button></div></article>`).join('');
+  l.cases.forEach((c,k)=>new View($('cases').querySelectorAll('canvas')[k],{still:1,st:c.start,keep:c.keep,hi:c.blocks[0].hi||[],yaw:c.yaw??(c.blocks[0].view===1?-35:35),pitch:c.pitch??28,arrow:c.arrow||null}));
+  const c=CLIP[i];$('fbn').innerHTML=(i?`${l.n} bắt đầu ở phút ${c[2]} trong video dài. `:'Phần làm quen ở đầu video, từ 0:07. ')+`<a href="${FB}972502439064424" target="_blank" rel="noopener">Mở video đầy đủ (10:30)</a>${i?` hoặc <a href="${FB}${c[0]}" target="_blank" rel="noopener">${c[1]}</a>`:''}`;
+  if(embed)$('fb').innerHTML=`<p>Video đầy đủ, mở sẵn ở ${l.n.toLowerCase()}</p>${fbFrame('972502439064424',START[i],'Video đầy đủ của GVHN')}`,$('fbc').innerHTML=i?`<h3>GVHN: ${c[1].replace('Clip riêng: ','clip ')}</h3>${fbFrame(c[0],0,c[1])}`:'';
+  $('mp').hidden=false;$('mpt').textContent='Video '+l.n.toLowerCase()+': '+l.t.toLowerCase();$('mv').poster=`video/buoc-${i}.jpg`;$('mv').src=`video/buoc-${i}.mp4`;
+  if($('gv').readyState)$('gv').currentTime=START[i];
+  P.load(l.demo.start,l.demo.blocks,l.demo)}
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b)location.hash='buoc-'+b.dataset.i};
+$('cases').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k,i=cur,c=L[i].cases[k],j={...c,end:'Xong rồi! Bấm “Bé tự làm” để thử nhé.',star(){store.done[starKey(i,k)]=1;save();stepsBar();const t=$('cases').querySelector(`[data-k="${k}"][data-go=try]`);if(t&&cur===i)t.textContent='Làm lại (đã có sao)'}};
+  if(b.dataset.go==='see'){P.load(c.start,c.blocks,j);P.play()}else P.practice(j);P.el.scrollIntoView({block:'start'})};
+
+/* ===== Người mới ===== */
+{const kn=[['Cách cầm khối','Vàng ở trên, trắng ở dưới, xanh dương nhìn về phía mình. Ô giữa không bao giờ đổi chỗ, nên nhìn ô giữa để biết mặt đó phải về màu gì.',{hi:[4,13,22]}],['Mỗi chữ là tên một mặt','R là mặt phải. Thấy R thì đẩy mặt phải lên như mũi tên.',{arrow:'R'}],["Có dấu phẩy là làm ngược lại","R' là kéo mặt phải xuống. Còn R2 là xoay 2 lần.",{arrow:"R'"}]];
+ $('know').innerHTML=kn.map(k=>`<div><canvas role="img" aria-label="${k[0]}"></canvas><b>${k[0]}</b><p>${k[1]}</p></div>`).join('');
+ kn.forEach((k,i)=>new View($('know').querySelectorAll('canvas')[i],{still:1,...k[2]}));
+ $('abc').innerHTML=['R','U','L','F','D','B'].map(k=>`<p><b>${k}</b>${EN[k][1]}<br>tiếng Anh: ${EN[k][0]}</p>`).join('');
+ const sy=[['R','Đẩy cột bên phải lên.'],["R'",'Kéo cột bên phải xuống.'],['U','Gạt hàng trên cùng sang trái.'],["U'",'Gạt hàng trên cùng sang phải.'],['L','Kéo cột bên trái xuống.'],["L'",'Đẩy cột bên trái lên.'],['F','Vặn mặt trước sang phải, như vặn vô lăng.'],["F'",'Vặn mặt trước sang trái, như vặn vô lăng.'],['D','Gạt hàng dưới cùng sang phải.'],["D'",'Gạt hàng dưới cùng sang trái.'],['B','Mặt sau: gạt phần trên của nó sang trái.'],["B'",'Mặt sau: gạt phần trên của nó sang phải.'],['R2','Đẩy cột bên phải lên 2 lần.'],['y','Quay cả khối sang trái, không xoay riêng mặt nào. Trong bài ghi là ←.']];
+ $('sym').innerHTML=sy.map(q=>`<div><canvas role="img" aria-label="Mũi tên cho ${q[0]}"></canvas><b>${q[0]}</b><p>${q[1]}</p></div>`).join('');
+ sy.forEach((q,i)=>new View($('sym').querySelectorAll('canvas')[i],{still:1,arrow:q[0],yaw:q[0][0]==='L'?-35:35}));
+ const fx=[["R U R' U'",'Góc trắng','Bước 2','Đưa góc ở phía trên bên phải xuống nhà ngay bên dưới. Trắng nhìn sang phải: 1 lần. Trắng nhìn lên trời: 3 lần.'],["U R U' R'",'Góc trắng, chiều ngược','Bước 2','Dùng khi màu trắng nhìn ra trước. Đây là công thức trên làm ngược từ cuối về đầu, nước nào cũng xoay ngược lại.'],["U R U' R' U' F' U F",'Cạnh sang phải','Bước 3','Đưa cạnh ở phía trên đằng trước vào tầng giữa bên phải.'],["U' L' U L U F U' F'",'Cạnh sang trái','Bước 3','Giống công thức sang phải nhưng soi gương, đưa cạnh vào tầng giữa bên trái.'],["F R U R' U' F'",'Dấu cộng vàng','Bước 4','Đổi mặt trên từ chấm thành chữ L, thành đường thẳng, thành dấu cộng.'],["R U R' U R U2 R' U",'Khớp cạnh vàng','Bước 5','Giữ 2 cạnh đã đúng ở phía sau và bên phải, đổi chỗ 2 cạnh còn lại.'],["U R U' L' U R' U' L",'Đặt góc vàng','Bước 6','Giữ nguyên góc ở phía trước bên phải, đổi chỗ vòng tròn 3 góc còn lại.'],["R' D' R D",'Xoay góc vàng','Bước 7','Xoay góc ở phía trước bên phải tại chỗ. Lặp 2 hoặc 4 lần đến khi vàng lên trên.']];
+ $('fx').innerHTML=fx.map(f=>`<div><div><b>${f[1]}</b> (${f[2].toLowerCase()})<div class="chips">${chips(seq(f[0]))}</div></div><div><p>${f[3]}</p><p style="margin-top:4px"><b>Đọc là:</b> ${seq(f[0]).map(m=>word(m).toLowerCase()).join('; ')}.</p></div></div>`).join('');
+ $('road').innerHTML=L.slice(1).map((l,i)=>`<li><canvas role="img" aria-label="Hình khi xong bước ${i+1}"></canvas><div><b>${l.n}: ${l.t.toLowerCase()}</b><p>${l.gp}</p><div class="chips">${l.f?chips(seq(l.f)):'Không cần nhớ công thức'}</div>${l.f2?`<div class="chips">${chips(seq(l.f2))}</div>`:''}</div><button data-to="buoc-${i+1}">Học bước ${i+1}</button></li>`).join('');
+ L.slice(1).forEach((l,i)=>{const g=l.goal[i===0?1:0];new View($('road').querySelectorAll('canvas')[i],{still:1,st:g[1],keep:g[2],pitch:g[3]})});
+ $('s-nguoi-moi').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)location.hash=b.dataset.to});
+ if(embed){$('nfb').hidden=false;$('nfbv').innerHTML=fbFrame('972502439064424',0,'Video đầy đủ của GVHN')}
+ $('nv').onerror=()=>{$('nv').hidden=true}}
+
+/* ===== Tô màu và giải ===== */
+const ORDER=[2,1,5,4,0,3],LOOK={2:[14,16],1:[104,16],5:[194,16],4:[284,16],0:[0,66],3:[0,-66]};
+const HOW={2:'Cầm khối: ô giữa vàng ở trên, xanh dương nhìn về phía bé.',1:'Quay cả khối sang trái một lần. Vàng vẫn ở trên.',5:'Quay cả khối sang trái thêm một lần. Vàng vẫn ở trên.',4:'Quay cả khối sang trái thêm một lần nữa. Vàng vẫn ở trên.',0:'Quay về mặt xanh dương, rồi ngả mặt trên về phía bé. Xanh dương nằm ở cạnh dưới.',3:'Quay về mặt xanh dương, rồi ngả mặt dưới về phía bé. Xanh dương nằm ở cạnh trên.'};
+const blank=()=>Array.from({length:54},(_,i)=>i%9===4?Math.floor(i/9):null);
+let pcol=Array.isArray(store.paint)&&store.paint.length===54?store.paint:blank(),face=2,pick=0,undo=[],PV,SP,solved=null;
+function paintUI(){const ck=check(pcol),cnt=[0,0,0,0,0,0];pcol.forEach(c=>c!=null&&cnt[c]++);
+  $('pt').textContent='Tô mặt '+VN[face];$('ph').textContent=HOW[face]+' Chọn màu rồi chạm vào từng ô trên khối.';
+  $('pick').innerHTML=HEX.map((h,c)=>`<button data-c="${c}" aria-pressed="${c===pick}" aria-label="Màu ${VN[c]}, còn ${9-cnt[c]} ô" style="background:${h};color:${[0,3,4].includes(c)?'#101c38':'#fff'}">${9-cnt[c]}</button>`).join('');
+  $('net').innerHTML=[0,1,2,3,4,5].map(f=>`<button class="${FN[f]}" data-f="${f}" aria-current="${f===face}" aria-label="Mặt ${VN[f]}">${Array.from({length:9},(_,k)=>{const c=pcol[f*9+k];return`<i style="${c==null?'':'background:'+HEX[c]}"></i>`}).join('')}</button>`).join('');
+  const full=[0,1,2,3,4,5].map(f=>pcol.slice(f*9,f*9+9).every(c=>c!=null));
+  $('pn').className=full[face]&&!full.every(Boolean)?'go':'blue';$('pu').disabled=!undo.length;
+  $('pm').className='msg'+(ck.err?' bad':'');$('pm').textContent=ck.err||(ck.ok?(isSolved(ck.st)?'Khối này đã giải xong rồi!':'Tô xong rồi! Chọn cách giải bên dưới.'):`Còn ${ck.left} ô chưa tô. Số trên mỗi màu là số ô còn lại.`);
+  $('s7').disabled=$('sf').disabled=!ck.ok||isSolved(ck.st);solved=ck.ok?ck.st:null;
+  PV.cols=pcol;PV.hi=ck.bad||[];PV.draw()}
+function setCols(n){undo.push(pcol);if(undo.length>200)undo.shift();pcol=n;store.paint=pcol;save();paintUI()}
+function goFace(f){face=f;paintUI();PV.look(...LOOK[f])}
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.c;paintUI()}};
+$('net').onclick=e=>{const b=e.target.closest('button');if(b)goFace(+b.dataset.f)};
+$('pn').onclick=()=>goFace(ORDER[(ORDER.indexOf(face)+1)%6]);
+$('pu').onclick=()=>{if(undo.length){pcol=undo.pop();store.paint=pcol;save();paintUI()}};
+$('px').onclick=()=>{setCols(blank());goFace(2)};
+$('pe').onclick=()=>setCols(run(SOLVED,scramble(22)).map(col));
+let heads=[];
+function showSol(st,blocks,title,sum){$('paint').hidden=true;$('sol').hidden=false;$('st').textContent=title;$('ss').textContent=sum;
+  blocks=[{step:blocks[0].step,say:'Cầm khối thật cho giống hình: vàng ở trên, xanh dương ở trước, đỏ bên phải. Rồi bấm nút mũi tên phải.',moves:[],hi:[4,13,22]},...blocks];
+  heads=[];blocks.forEach((b,i)=>{if(!i||b.step!==blocks[i-1].step)heads.push({b,name:b.step?'Bước '+b.step:'Phần '+(b.part||1)})});
+  $('toc').innerHTML=heads.length>1?heads.map((h,k)=>`<button data-h="${k}">${h.name}</button>`).join(''):'';
+  SP.load(st,blocks,{end:'Xong! Khối của bé đã đủ 6 mặt cùng màu.',onEnd:party});scrollTo(0,0)}
+$('toc').onclick=e=>{const b=e.target.closest('button');if(!b)return;SP.pause();SP.goto(SP.items.findIndex(x=>x.b===heads[b.dataset.h].b))};
+$('sb').onclick=()=>{SP.pause();$('sol').hidden=true;$('paint').hidden=false;paintUI()};
+const cnt=bs=>bs.reduce((a,b)=>a+b.moves.length,0);
+$('s7').onclick=()=>{const bs=solve7(solved).blocks;showSol(solved,bs,'Giải theo 7 bước',`${cnt(bs)} nước, đúng cách bé đã học, mỗi đoạn có lời giải thích.`)};
+let wk=null;
+$('sf').onclick=async()=>{const st=solved,b=$('sf'),tx=b.textContent;b.disabled=true;b.textContent='Đang tìm cách ngắn, chờ vài giây…';
+  try{const str=st.map(i=>FN[col(i)]).join('');
+    const ms=await new Promise((ok,no)=>{if(!wk)wk=new Worker(URL.createObjectURL(new Blob([$('kociemba').textContent+'\n;let r=0;onmessage=e=>{try{if(!r){self.Cube.initSolver();r=1}postMessage({m:self.Cube.fromString(e.data).solve()})}catch(x){postMessage({err:String(x)})}}'],{type:'text/javascript'})));
+      const t=setTimeout(()=>no('chậm'),60000);wk.onmessage=e=>{clearTimeout(t);e.data.m!=null?ok(seq(e.data.m)):no(e.data.err)};wk.onerror=e=>{clearTimeout(t);no(e.message)};wk.postMessage(str)});
+    if(!isSolved(run(st,ms)))throw'sai';
+    const bs=[];for(let i=0;i<ms.length;i+=5){const m=ms.slice(i,i+5);bs.push({say:`Đoạn ${i/5+1} trong ${Math.ceil(ms.length/5)}: xoay ${m.length} nước. Giữ nguyên cách cầm, không quay cả khối.`,moves:m,hi:[]})}
+    if(st===solved&&!$('paint').hidden)showSol(st,bs,'Giải nhanh',`Chỉ ${ms.length} nước là xong.`)
+  }catch(e){wk?.terminate();wk=null;$('pm').className='msg bad';$('pm').textContent='Máy này không tính được cách ngắn. Bấm “Giải theo 7 bước” nhé.'}
+  b.textContent=tx;b.disabled=!solved};
+
+/* ===== Chơi tự do ===== */
+let FV,hist=[],queue=[],busy=false,t0=0,mixed=false,tick=null;
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const playSave=()=>{store.play=FV.st;save()};
+function clock(on){clearInterval(tick);if(on){t0=Date.now();$('ft').textContent='0:00';tick=setInterval(()=>$('ft').textContent=fmt(Date.now()-t0),500)}}
+async function push(ms,sp=230,user=true){queue.push(...ms.map(m=>({m,sp,user})));if(busy)return;busy=true;
+  while(queue.length){const q=queue.shift();if(q.user){hist.push(q.m);if(mixed&&!t0)clock(true)}await FV.turn(q.m,q.sp);
+    if(q.user&&mixed&&isSolved(FV.st)){const n=hist.length,t=Date.now()-t0;clock(false);mixed=false;t0=0;queue=[];$('ft').textContent='Giải xong trong '+fmt(t)+'!';$('fm').textContent=`Bé dùng ${n} nước xoay. Xáo lại và thử nhanh hơn nhé!`;party();hist=[]}}
+  busy=false;playSave()}
+$('fpad').innerHTML=padHtml(PAD);$('fpad').onclick=e=>{const b=e.target.closest('button');if(b)push([b.dataset.m])};
+$('fs').onclick=()=>{if(busy)return;clock(false);t0=0;hist=[];mixed=true;$('ft').textContent='Khối đã xáo';$('fm').textContent='Đồng hồ chạy khi bé xoay nước đầu tiên.';push(scramble(20),90,false)};
+$('fu').onclick=()=>{if(!busy&&hist.length)push([inv1(hist.pop())],200,false)};
+$('fr').onclick=()=>{queue=[];clock(false);t0=0;mixed=false;hist=[];FV.stop();FV.st=SOLVED;FV.yaw=35;FV.pitch=28;FV.draw();$('ft').textContent='Vuốt lên khối để xoay';$('fm').textContent='Vuốt ra ngoài khối để nhìn từ phía khác.';playSave()};
+$('fh').onclick=()=>{if(busy)return;if(isSolved(FV.st)){$('fm').textContent='Khối đang hoàn chỉnh. Bấm “Xáo khối” trước nhé.';return}setCols(FV.st.map(col));location.hash='to-mau';route();$('s7').click()};
+
+/* ===== Chuyển trang ===== */
+P=new Player($('lp'));SP=new Player($('sp'),{on(b){document.querySelectorAll('#toc button').forEach((x,k)=>{const h=heads[k];x.setAttribute('aria-current',!!h&&h.b.step===b.step)})}});SP.sp=0;SP.speed();
+PV=new View($('pc'),{cols:pcol,yaw:14,pitch:16});PV.onTap=i=>{if(i%9===4){$('pm').className='msg';$('pm').textContent='Ô giữa luôn cố định, không cần tô.';return}const n=[...pcol];n[i]=n[i]===pick?null:pick;setCols(n)};
+FV=new View($('fc'),{st:Array.isArray(store.play)&&store.play.length===54?store.play:SOLVED});FV.onSwipe=m=>push([m]);
+function route(){const h=location.hash.slice(1),m=h.match(/^buoc-([0-7])$/),tab=['to-mau','choi'].includes(h)?h:m?'hoc':'nguoi-moi';
+  P.pause();SP.items&&SP.pause();$('mv').pause();$('nv').pause();document.querySelectorAll('section:not([hidden]) iframe').forEach(f=>f.src=f.src);$('gv').pause();
+  for(const id of ['nguoi-moi','hoc','to-mau','choi'])$('s-'+id).hidden=id!==tab;
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(tab==='hoc'){const i=m?+m[1]:cur;if(!P.items||i!==cur)lesson(i)}else if(tab==='to-mau')paintUI();scrollTo(0,0)}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.tab==='hoc'?'buoc-'+cur:b.dataset.tab};
+addEventListener('hashchange',route);findVoice();try{synth?.addEventListener('voiceschanged',findVoice)}catch(e){}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){P.pause();SP.items&&SP.pause()}});
+route();document.fonts?.ready.then(()=>document.querySelectorAll('canvas').forEach(c=>c._v?.draw()));
+window._app={L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
+}
+</script>
+</body></html>
