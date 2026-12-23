@@ -247,16 +247,17 @@ function s1(st,out){
   const BASE=seq("U U' U2 R R' R2 L L' L2 F F' F2 D D' D2");
   const daisy=s=>W.map(w=>s.indexOf(w)).filter(p=>G.includes(p)).length;
   const crossed=s=>[28,30,32,34].every(p=>C(s,p)===3)&&[[25,22],[16,13],[52,49],[43,40]].every(([a,b])=>C(s,a)===C(s,b));
+  const placed=s=>[[28,25,22],[30,43,40],[34,52,49],[32,16,13]].filter(([w,a,b])=>C(s,w)===3&&C(s,a)===C(s,b)).length;
   if(crossed(st))return st;
   let n;
-  while((n=daisy(st))<4){
+  while((n=daisy(st))+placed(st)<4){
     const cur=W.map(w=>st.indexOf(w));let found=null;
     for(let d=1;d<=7&&!found;d++){const path=[];
       (function go(t,k,last){if(found)return;if(t.filter(p=>p===1||p===3||p===5||p===7).length>n){found=[...path];return}
         if(!k)return;for(const m of BASE){if(m[0]===last)continue;path.push(m);const D=DEST[m];go([D[t[0]],D[t[1]],D[t[2]],D[t[3]]],k-1,m[0]);path.pop();if(found)return}})(cur,d,'')}
     const nx=run(st,found),w=W.find(w=>G.includes(nx.indexOf(w))&&!G.includes(st.indexOf(w)));
     out.push({step:1,say:`Làm bông hoa, cánh thứ ${n+1}: đưa cạnh trắng – ${names(HOME[w])} lên cạnh ô giữa vàng, màu trắng hướng lên trời.`,moves:found,hi:HOME[w]});st=nx}
-  for(let k=0;k<4;k++){
+  for(let k=daisy(st);k>0;k--){
     const ms=bestTurn(st,s=>C(s,7)===3&&C(s,19)===C(s,22));const s2=run(st,ms),p=pc(s2,7);
     out.push({step:1,say:`Hạ cánh hoa trắng – ${names(p)}: ${ms.length?turnWords(ms)+' để ':'nhìn mặt trước, '}màu ${VN[C(s2,19)]} trùng với ô giữa ${VN[C(s2,22)]}. Rồi xoay mặt trước 2 lần.`,moves:[...ms,'F2'],hi:p});
     st=mv(s2,'F2')}
@@ -3136,17 +3137,44 @@ function goal1(it,st){const {m,k,b}=it,x=b.step,p=b.hi||[],pre=b.pre||0,f=m[0],p
   const side=x===7?'D':'U';if(f===side)return x===7?'Mục đích: xoay tầng dưới để góc đang sửa quay dần sang hướng đúng.':x<=3?'Mục đích: xoay tầng trên về chỗ thuận cho nước sau.':'Mục đích: đổi chỗ các mảnh ở tầng trên. Nước này chỉ đụng tầng trên.';
   const seen=b.moves.slice(pre,k).filter(q=>q[0]===f).length;
   return seen%2?`Mục đích: đóng cửa. Nước này trả lại nước ${inv1(m)} lúc nãy.`:`Mục đích: mở cửa. Lát nữa có nước ${inv1(m)} để trả lại.`}
+/* nghĩ trước, đáp án sau: nước nào bé cần nghĩ, hỏi gì, xoay khác thì vì sao */
+const FN={U:'mặt trên',R:'mặt phải',F:'mặt trước',D:'mặt dưới',L:'mặt trái',B:'mặt sau'};
+const isThink=it=>!isY(it)&&(it.b.step===1||it.k<=(it.b.pre||0));
+function qOf(it){const {b,k,st,m}=it,x=b.step,p=b.hi||[],pre=b.pre||0,ask=b.look?b.look.ask:'';
+  if(x===1){if(!b.say.startsWith('Hạ')){const w=p.find(i=>col(i)===3);if(!k)return`Tìm cạnh ${p.map(i=>VN[col(i)]).join(' – ')} viền hồng ở ${locOf(slotOf(st,w))}. Xoay mặt nào để nó lên quanh ô giữa vàng`+([1,3,5,7].some(i=>col(st[i])===3)?', mà không làm rơi cánh hoa đã có?':'?');return`Cạnh viền hồng giờ ở ${locOf(slotOf(st,w))}, màu trắng quay ${TOI[POS[st.indexOf(w)].f]}. Xoay tiếp mặt nào để nó lên quanh ô giữa vàng?`}
+    return m[0]==='F'?'Màu bên hông đã khớp với ô giữa. Làm sao đưa cánh hoa này xuống tận đáy?':ask}
+  if(k<pre){if(x===2)return`Nhà của góc viền hồng ở ${locOf(homeSlot(st,p))}. Xoay mặt trên sang bên nào để góc tới ngay phía trên nhà?`;
+    if(x===3){const c=VN[col(run(st,b.moves.slice(k,pre))[19])];return`Xoay mặt trên sang bên nào để màu ${c} của cạnh viền hồng thẳng hàng với ô giữa ${c}?`}
+    if(x===7&&p.length)return'Còn góc chưa vàng. Xoay mặt trên sang bên nào để đưa nó tới phía trước bên phải?';return ask}
+  if(x===4||x===5&&b.moves.length>2||x===6)return'Khối đã đặt đúng chỗ. Bé đọc công thức ở dưới rồi xoay nước đầu tiên nhé.';
+  return ask}
+/* bé xoay m mà máy định xoay it.m: nói điều thấy được trên đúng khối này */
+function whyNot(it,st,m){const {b,k}=it,x=b.step,pre=b.pre||0,f=m[0],F=it.m[0],top=s=>[1,3,5,7].filter(i=>col(s[i])===3).length;
+  if(f===F)return parse(m).t===2?'Đúng mặt rồi, nhưng bé xoay hơi quá tay.':'Đúng mặt rồi! Nhưng phải xoay theo chiều ngược lại.';
+  if(x===1){const lost=top(st)-top(mv(st,m));if(lost>0)return b.say.startsWith('Hạ')?'Xoay vậy thì một cánh hoa rời mặt trên khi chưa tới lượt.':'Xoay vậy thì cánh hoa đã có bị rơi khỏi mặt trên.';
+    const at=slotOf(st,(b.hi||[])[0]);if(!at.some(i=>POS[i].f===f))return`Cạnh viền hồng không nằm trên ${FN[f]}, nên xoay ${FN[f]} thì nó đứng yên.`;
+    return b.say.startsWith('Hạ')?'Xoay vậy thì cánh hoa chưa xuống đúng chỗ của nó.':'Cạnh viền hồng có đi theo, nhưng cách này chưa đưa nó lên quanh ô giữa vàng.'}
+  if(k<pre||F==='U'&&b.moves.length<3)return`Xoay ${FN[f]} lúc này làm xáo trộn hai tầng dưới. Bé thử cách mà hai tầng dưới đứng yên nhé.`;
+  return`Mảnh đã đặt đúng chỗ, giờ tới công thức. Công thức cho trường hợp này không mở đầu bằng ${FN[f]}.`}
+/* bé xoay cách khác mà vẫn tới đích thì nhận, rồi tính lại đường đi từ khối của bé */
+const flat=(bs,s0,off=0)=>bs.flatMap((b,bi)=>b.moves.map((m,k)=>{const st=s0;s0=mv(s0,m);return{m,k,b,bi:bi+off,st}}));
+const work=(st,x)=>solve7(st,x,x).blocks.reduce((n,b)=>n+b.moves.filter(m=>m[0]!=='y').length,0);
+function altOf(g,m){const it=g.fl[g.i],b=it.b,x=b.step;if(g.need!==parse(it.m).t||x!==1&&!(m[0]==='U'&&it.m[0]==='U'&&it.k<(b.pre||0)))return null;
+  const left=g.fl.slice(g.i).filter(q=>q.b.step===x&&!isY(q)).length,ok=q=>work(mv(it.st,q),x)<left;
+  if(ok(m))return m;const d=m[0]+'2';return m[1]!=='2'&&m[0]!==it.m[0]&&ok(d)?d:null}
+function rePlan(g,M){const i=g.i,it=g.fl[i],b=it.b,k=it.k,nb={...b,moves:[...b.moves.slice(0,k),M]},more=solve7(mv(it.st,M)).blocks;if(b.pre)nb.pre=k+1;
+  g.bs=[...g.bs.slice(0,it.bi),nb,...more];g.fl=[...g.fl.slice(0,i).map(q=>q.bi===it.bi?{...q,b:nb}:q),{...it,m:M,b:nb},...flat(more,mv(it.st,M),it.bi+1)];g.tipAt=null}
 let G=null,gsp=0;
 /* hàng nút sát dưới khối trên điện thoại: đổi theo việc bé đang làm */
-function qaUI(){if(!qaOn)return;const end=H&&H.i>=H.ms.length;$('qa').hidden=!!(C&&!FV.ready)||!!end;$('qh').hidden=!!(H||C&&!FV.ready)||!!C&&isSolved(FV.st);$('qi').hidden=!!C&&!FV.ready;$('qs').hidden=!!H;$('gm').hidden=!(G&&(gTips(G)||G.note));$('qh').className=G&&gTips(G)?'':'go';$('q1').className=H||G?'go':'blue';$('qu').hidden=!!C;
+function qaUI(){if(!qaOn)return;const end=H&&H.i>=H.ms.length;$('qa').hidden=!!(C&&!FV.ready)||!!end;$('qh').hidden=!!(H||C&&!FV.ready)||!!C&&isSolved(FV.st);$('qi').hidden=!!C&&!FV.ready;$('qs').hidden=!!H;$('gm').hidden=!G;$('qh').className=G?gTips(G)?'':'blue':'go';if(G&&!gTips(G))$('qh').hidden=true;$('q1').style.order=G&&!gTips(G)?1:'';$('q1').className=H||G&&gTips(G)?'go':'blue';$('qu').hidden=!!C;
   $('q1').textContent=G?gBtn():H?'Đã xoay, nước tiếp':'Hướng dẫn giải';$('qu').textContent=G||H?'Lùi lại':'Hoàn tác';
-  $('qh').textContent=G&&gTips(G)?'Xem mẫu':'Gợi ý';$('qh').disabled=$('q1').disabled=$('qu').disabled=!!(G&&G.auto)}
+  $('qh').textContent=G?'Xem mẫu':'Gợi ý';$('qh').disabled=$('q1').disabled=$('qu').disabled=!!(G&&G.auto)}
 /* bảng i: logic và công thức của đúng đoạn đang làm */
 function iShow(){if(busy&&!(G&&G.auto))return;if(G&&G.auto)gAuto();let b=null,k=0;
   if(G){b=G.fl[G.i].b;k=G.fl[G.i].k}else if(!H&&!isSolved(FV.st))b=solve7(run(FV.st,upright(FV.st))).blocks.find(x=>x.moves.length);
   const KEY=['R','L','U','D','F','B'].flatMap(m=>[m,m+"'"]).map(m=>`<b>${m}</b><span>${word(m)}</span>`).join('');
   $('iT').textContent=b?`Bước ${b.step}: ${L[b.step].t.toLowerCase()}`:H?'Cách đọc nước xoay':'7 bước giải khối';
-  $('iB').innerHTML=(b?`<h3 style="margin-top:4px">Việc cần làm</h3><p>${b.say}</p><h3>Công thức</h3><div class="chips">${chips(b.moves,b.pre||0,k)}</div><h3>Vì sao làm vậy?</h3><p>${whyOf(b)}</p><h3>Logic của bước ${b.step}</h3><ul>${LOGIC[b.step].map(t=>`<li>${t}</li>`).join('')}</ul>`
+  const hush1=G&&!gFull(G);$('iB').innerHTML=(b?hush1?`<h3 style="margin-top:4px">Bé tự nghĩ trước nhé</h3><p>${qOf(G.fl[G.i])||goalOf(G.fl[G.i],G.fl[G.i].st)}</p><h3>Logic của bước ${b.step}</h3><ul>${LOGIC[b.step].map(t=>`<li>${t}</li>`).join('')}</ul>`:`<h3 style="margin-top:4px">Việc cần làm</h3><p>${b.say}</p><h3>Công thức</h3><div class="chips">${chips(b.moves,b.pre||0,k)}</div><h3>Vì sao làm vậy?</h3><p>${whyOf(b)}</p><h3>Logic của bước ${b.step}</h3><ul>${LOGIC[b.step].map(t=>`<li>${t}</li>`).join('')}</ul>`
     :H?'':`<ul style="list-style:none;padding:0">${[1,2,3,4,5,6,7].map(n=>`<li><b>Bước ${n}.</b> ${L[n].t}</li>`).join('')}</ul>`)
     +`<h3>Cách đọc nước xoay</h3><p>Cầm ${VN[0]} ở trên, ${VN[2]} ở trước. Số 2 là xoay 2 lần.</p><div class="ky">${KEY}</div>`;
   const d=$('im');d.showModal?d.showModal():d.setAttribute('open','');d.scrollTop=0}
@@ -3161,28 +3189,36 @@ const isY=it=>it&&it.m[0]==='y';
 function gShow(note,bad){const g=G;if(!g)return;const it=g.fl[g.i],b=it.b,first=g.bs.findIndex(x=>x.step===b.step),cntB=g.bs.filter(x=>x.step===b.step).length;
   $('gbar').innerHTML=[1,2,3,4,5,6,7].map(k=>`<i class="${k<b.step?'ok':k===b.step?'on':''}">${k}</i>`).join('');
   $('gt').textContent=`Bước ${b.step}: ${L[b.step].t.toLowerCase()}`+(cntB>1?` (${it.bi-first+1}/${cntB})`:'');
-  const show=gTips(g),r=b.look||(b.look=lookAt(b,g.fl[g.i-it.k].st)),half=g.need!==parse(it.m).t;$('gar').textContent=store.arrows===false?'Hiện nước xoay':'Ẩn nước xoay, bé tự nghĩ';
+  const show=gTips(g),r=b.look||(b.look=lookAt(b,g.fl[g.i-it.k].st)),half=g.need!==parse(it.m).t,full=gFull(g),ask=show?'':qOf(it),yes=g.okAt===g.i?g.ok+' ':'',x=b.step,form=x>1&&it.k>=(b.pre||0)&&L[x].f&&b.moves.length>2;$('gar').textContent=store.nghi===false?'Để bé nghĩ trước':'Luôn hiện nước xoay';
   $('gs').textContent=`Cầm khối thật: ${VN[0]} ở trên, ${VN[col(it.st[22])]} ở trước.`;
-  $('gn').innerHTML=`<b>${big(it.m)}</b><span>${half?'Xoay thêm một lần nữa':word(it.m)}</span>`;$('gp').textContent=note||goalOf(it,it.st)+(isY(it)?` Xong thì ${VN[col(mv(it.st,it.m)[22])]} ở trước.`:'');$('gp').classList.toggle('no',!!bad);$('gn').hidden=!show;g.note=!!note;
-  $('gl').innerHTML=r.L.map(t=>`<li>${t}</li>`).join('');$('gk').textContent=r.ask;
-  $('gd1').textContent=b.say;$('gc').innerHTML=chips(b.moves,b.pre||0,it.k);$('gc').hidden=!show;$('gw').textContent=(show?whyOf(b):'Bé thử giữ lớp cần xoay rồi kéo nhé. Bí thì bấm “Gợi ý”.');$('g1').textContent=gBtn();
+  $('gn').innerHTML=`<b>${big(it.m)}</b><span>${half?'Xoay thêm một lần nữa':word(it.m)}</span>`;$('gp').textContent=note||(show?yes+goalOf(it,it.st):yes+ask)+(isY(it)?` Xong thì ${VN[col(mv(it.st,it.m)[22])]} ở trước.`:'');$('gp').classList.toggle('no',!!bad);$('gn').hidden=!show;g.note=!!note;
+  $('gl').innerHTML=r.L.map(t=>`<li>${t}</li>`).join('');$('gk').textContent=r.ask;$('gk').hidden=!show;
+  $('gd1').textContent=full?b.say:show?'Quay cả khối trước đã. Quay xong bé nhìn lại rồi tự nghĩ nước tiếp theo.':form?(L[x].f2?'Có hai công thức. Bé chọn một cái rồi xoay nước đầu tiên.':'Công thức của bước này:'):'Bé trả lời câu hỏi ở phần nước xoay, rồi giữ lớp cần xoay và kéo thử. Đoán sai cũng không sao, khối tự quay về.';
+  $('gc').innerHTML=full?chips(x===1||it.k<(b.pre||0)?b.moves.slice(0,it.k+1):b.moves,b.pre||0,it.k):!show&&form?[[L[x].f,(L[x].fl||['Sang phải'])[0]],[L[x].f2,(L[x].fl||['','Sang trái'])[1]]].filter(q=>q[0]).map(q=>`<div style="flex-basis:100%">${L[x].f2?`<b style="font-size:17px">${q[1]}</b>`:''}<div class="chips">${chips(seq(q[0]))}</div></div>`).join(''):'';$('gc').hidden=!$('gc').innerHTML;
+  $('gw').textContent=full?whyOf(b):show?'':'Bí thì bấm “Cho xem cách xoay”.';$('g1').textContent=gBtn();$('g1').className=show?'go':'blue';
   $('ga').textContent=g.auto?'Dừng lại':'Tự giải và giảng';$('g1').disabled=$('gu').disabled=!!g.auto;
   $('gsp').textContent='Tốc độ: '+['chậm','vừa','nhanh'][gsp];
   FV.hi=b.hi||[];FV.arrow=show?it.m:null;FV.draw();qaUI()}
-/* nước xoay luôn hiện; bé chọn ẩn để tự nghĩ thì chỉ hiện khi bấm Gợi ý hoặc sai 2 lần */
-const gTips=g=>!!(g.auto||store.arrows!==false||g.tipAt===g.i),gBtn=()=>gTips(G)?'Xong, bước tiếp':'Gợi ý nước này';
-async function gHint(){tourOff();const g=G;if(!g||busy||g.auto)return;g.tipAt=g.i;gShow();seeCube();busy=true;await front(300,g.fl[g.i].b.view===1?-35:35);
+/* mặc định: nước cần nghĩ thì hỏi trước, bé bấm “Cho xem cách xoay” mới hiện; nước lặp trong công thức thì hiện luôn */
+const gTips=g=>!!(g.auto||store.nghi===false||g.tipAt===g.i||!isThink(g.fl[g.i])),gFull=g=>gTips(g)&&!(isY(g.fl[g.i])&&!g.auto&&store.nghi!==false),gBtn=()=>gTips(G)?'Xong, bước tiếp':'Cho xem cách xoay';
+const gSay=g=>{const it=g.fl[g.i],b=it.b;if(!b.look)b.look=lookAt(b,g.fl[g.i-it.k].st);return gFull(g)?b.say:gTips(g)?word(it.m):qOf(it)};
+async function gHint(){tourOff();const g=G;if(!g||busy||g.auto)return;g.tipAt=g.i;gShow();seeCube();busy=true;await front(300,yawOf(g.fl[g.i]));
   const q=parse(gRest(g)),an=FV.anim={m:gRest(g),a:0},to=(q.t===3?-1:1)*.5;await FV.tween(900,k=>{an.a=to*Math.sin(Math.PI*k)});if(FV.anim===an)FV.anim=null;busy=false;if(G===g)gShow()}
 async function gTurn(m,ms){busy=true;FV.arrow=null;const ok=await FV.turn(m,ms);busy=false;return ok}
+/* cánh hoa cần tìm nằm bên trái thì nhìn từ bên trái cho bé thấy */
+const yawOf=it=>{const b=it.b;if(b.yaw)return b.yaw;const i=G&&G.fl.find(q=>q.b===b),at=i&&b.step===1&&b.say.startsWith('Làm')&&slotOf(i.st,b.hi[0]).map(q=>POS[q].f);return b.yaw=b.view===1||at&&at.includes(4)&&!at.includes(1)?-35:35};
 async function gInto(g){ // vào đoạn mới: chỉnh góc nhìn; quay cả khối cũng là một nước để bé quay khối thật theo
-  gShow();const b=g.fl[g.i].b;if(g.fl[g.i].k===0){busy=g.into=true;await front(300,b.view===1?-35:35);busy=g.into=false}
+  gShow();const b=g.fl[g.i].b;if(g.fl[g.i].k===0){busy=g.into=true;await front(300,yawOf(g.fl[g.i]));busy=g.into=false}
   if(G!==g)return;gShow();if(g.pend){g.pend=false;gHelp()}} // bé bấm lúc khối đang quay về góc nhìn: nhớ cú bấm, không bỏ
 function gDone(){G.auto=null;gOff();quiet();playSave();tell('Xong cả khối rồi!','Bé vừa đi qua đủ các bước. Xáo lại rồi thử tự làm nhé.');party()}
-async function gNext(g){g.i++;if(g.i>=g.fl.length)return gDone();g.need=parse(g.fl[g.i].m).t;playSave();if(g.auto)gShow();else if(g.fl[g.i].k===0){gInto(g);if(vi&&voiceOn)speak(g.fl[g.i].b.say)}else{gShow();if(vi&&voiceOn&&gTips(g))speak(word(g.fl[g.i].m))}}
+async function gNext(g){g.i++;if(g.i>=g.fl.length)return gDone();g.need=parse(g.fl[g.i].m).t;playSave();if(g.auto)gShow();else if(g.fl[g.i].k===0){gInto(g);if(vi&&voiceOn)speak(gSay(g))}else{gShow();if(vi&&voiceOn)speak(gTips(g)?word(g.fl[g.i].m):qOf(g.fl[g.i]))}}
 async function gMove(m){const g=G,it=g.fl[g.i],t=parse(m).t;if(isY(it)){await gTurn(inv1(m),220);if(G===g)gShow('Nước này là quay cả khối trên tay. Quay xong bé bấm “Xong, bước tiếp”.',true);return}
-  if(m[0]===it.m[0]){const r=(g.need-t+4)%4;if(!r)return gNext(g);if(parse(it.m).t===2){g.need=r;return gShow('Đúng rồi, xoay thêm một lần nữa.')}}
-  if(g.missAt!==g.i){g.missAt=g.i;g.miss=0}if(++g.miss>1)g.tipAt=g.i;
-  await gTurn(inv1(m),220);if(G===g)gShow('Chưa đúng nên khối tự quay về. '+(gTips(g)?`Nước này là ${big(it.m)}: ${word(it.m).toLowerCase()}. Nhìn mũi tên nhé!`:'Bé thử lại, hoặc bấm “Gợi ý” nhé.'),true)}
+  const yes=q=>{g.ok=q+' Bé xoay khối thật y vậy nhé.';g.okAt=g.i+1},think=!gTips(g)||isThink(it);
+  if(m[0]===it.m[0]){const r=(g.need-t+4)%4;if(!r){if(think)yes('Đúng rồi!');return gNext(g)}if(parse(it.m).t===2){g.need=r;return gShow('Đúng rồi! Xoay thêm một lần nữa.')}}
+  const M=altOf(g,m);if(M){rePlan(g,M);if(M===m){g.need=t;yes('Cách này cũng đúng!');return gNext(g)}g.need=(2-t+4)%4;return gShow('Cách này cũng đúng! Xoay thêm một lần nữa.')}
+  if(g.missAt!==g.i){g.missAt=g.i;g.miss=0}g.miss++;
+  const half=g.need!==parse(it.m).t,why=gTips(g)?`Nước này là ${big(it.m)}: ${word(it.m).toLowerCase()}. Nhìn mũi tên nhé!`:half?`Bé xoay tiếp ${FN[it.m[0]]} một lần nữa nhé.`:whyNot(it,it.st,m)+(g.miss>1&&m[0]!==it.m[0]?` Gợi ý nhỏ: thử ${FN[it.m[0]]} xem, bé đoán chiều nào?`:'');
+  await gTurn(inv1(m),220);if(G===g)gShow((gTips(g)?'Chưa đúng nên khối tự quay về. ':'')+why,true)}
 const gRest=g=>{const m=g.fl[g.i].m;return m[0]+['','','2',"'"][g.need]};
 async function gHelp(){const g=G;if(g&&g.into&&!g.auto){g.pend=true;return}if(!g||busy||g.auto)return;if(!gTips(g))return gHint();if(await gTurn(gRest(g),GMS[gsp])&&G===g)await gNext(g)}
 async function gBack(){const g=G;if(!g||busy||g.auto)return;const full=parse(g.fl[g.i].m).t;
@@ -3191,17 +3227,17 @@ async function gBack(){const g=G;if(!g||busy||g.auto)return;const full=parse(g.f
   while(g.i>j){if(!await gTurn(inv1(g.fl[g.i-1].m),250)||G!==g)return;g.i--;g.need=parse(g.fl[g.i].m).t}playSave();gShow()}
 async function gAuto(){const g=G;if(!g)return;if(g.auto){g.auto=null;hush();return gShow()}if(busy)return;const tk=g.auto={},on=()=>G===g&&g.auto===tk;let said=-1;gShow();
   while(on()){const it=g.fl[g.i];gShow();
-    if(it.bi!==said){said=it.bi;busy=true;await front(300,it.b.view===1?-35:35);busy=false;if(!on())return;gsp===2?await wait(900):await speak(it.b.say);if(!on())return}
+    if(it.bi!==said){said=it.bi;busy=true;await front(300,yawOf(it));busy=false;if(!on())return;gsp===2?await wait(900):await speak(it.b.say);if(!on())return}
     await wait(GMS[gsp]*.5);if(!on())return;if(!await gTurn(gRest(g),GMS[gsp])||G!==g)return;await gNext(g)}
   if(G===g&&!g.auto)gShow()}
 function gOff(){G=null;qaUI();hush();FV.arrow=null;FV.hi=[];FV.draw();$('gd').hidden=true;$('play').hidden=false;$('s-choi').classList.remove('guide')}
 $('fh').onclick=async()=>{if(busy||G)return;if(isSolved(FV.st)){tell('Khối đang hoàn chỉnh','Bấm một nút “Tự xáo khối” trước, rồi xem hướng dẫn giải nhé.');return}
   quiet();busy=true;await front();for(const m of upright(FV.st))await FV.turn(m,500);busy=false;playSave();
-  let s0=FV.st;const bs=solve7(s0).blocks,fl=bs.flatMap((b,bi)=>b.moves.map((m,k)=>{const st=s0;s0=mv(s0,m);return{m,k,b,bi,st}}));
+  const s0=FV.st;const bs=solve7(s0).blocks,fl=flat(bs,s0);
   if(!fl.length){tell(...HI);return}
   orbitOff();
-  const g=G={bs,fl,i:0,need:parse(fl[0].m).t,auto:null};$('play').hidden=true;$('gd').hidden=false;$('s-choi').classList.add('guide');voLabel($('gvo'));seeCube();gInto(g);if(vi&&voiceOn)speak(bs[0].say)};
-$('gar').onclick=()=>{store.arrows=store.arrows===false;save();if(G){G.tipAt=null;gShow()}};$('g1').onclick=gHelp;$('gu').onclick=gBack;$('ga').onclick=gAuto;
+  const g=G={bs,fl,i:0,need:parse(fl[0].m).t,auto:null};$('play').hidden=true;$('gd').hidden=false;$('s-choi').classList.add('guide');voLabel($('gvo'));seeCube();gInto(g);if(vi&&voiceOn)speak(gSay(g))};
+$('gar').onclick=()=>{store.nghi=store.nghi===false;save();if(G){G.tipAt=null;gShow()}};$('g1').onclick=gHelp;$('gu').onclick=gBack;$('ga').onclick=gAuto;
 $('gsp').onclick=()=>{gsp=(gsp+1)%3;$('gsp').textContent='Tốc độ: '+['chậm','vừa','nhanh'][gsp]};
 $('gvo').onclick=()=>{voiceOn=!voiceOn;if(!voiceOn)hush();document.querySelectorAll('.vo').forEach(voLabel)};
 $('gx').onclick=()=>{if(busy)return;gOff();quiet();tell('Bé tự làm tiếp nhé','Cần giúp thì bấm “Gợi ý”, máy sẽ tính tiếp từ chỗ này.')};
@@ -3233,7 +3269,7 @@ $('gf').onsubmit=async e=>{e.preventDefault();const inp=$('gi'),bt=$('gf').query
   bt.disabled=false};
 qaOn=true;qaUI();
 try{const q=sessionStorage.getItem('rb_scan');sessionStorage.removeItem('rb_scan');if(q&&!document.documentElement.classList.contains('lock')){turnFor=pcol;turnMsg=q;cStart()}}catch(e){}
-window._app={findFace,qDone,joinFaces,lab,get Q(){return Q},SCH,tr,get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get ready(){return FV.ready},get touring(){return fT.on||pT.on},get busy(){return busy},mv,run,solve7,upright,whyOf,lookAt,goalOf,smartCheck,turnFaces,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
+window._app={findFace,qDone,joinFaces,lab,get Q(){return Q},SCH,tr,get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get ready(){return FV.ready},get touring(){return fT.on||pT.on},get busy(){return busy},mv,run,solve7,upright,whyOf,lookAt,goalOf,qOf,whyNot,isThink,altOf,work,flat,smartCheck,turnFaces,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
 }
 try{const m=sessionStorage.getItem('rb_mid');sessionStorage.removeItem('rb_mid');if(m&&!document.documentElement.classList.contains('lock')){if(m==='choi')cStart();midUI(true)}}catch(e){}
 </script>
