@@ -130,13 +130,13 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 </div></div></section>
 
 <section id="s-choi" hidden><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w two">
-<div class="big"><canvas id="fc" aria-label="Khối Rubik ảo" style="touch-action:none"></canvas>
-<div class="row" id="qa" hidden><button class="go" id="qh">Gợi ý</button><button class="blue" id="q1"></button><button id="qu"></button></div>
+<div class="big"><div id="fcw"><canvas id="fc" aria-label="Khối Rubik ảo" style="touch-action:none"></canvas><button id="qi" aria-label="Giải thích logic và công thức" aria-haspopup="dialog">i</button><button class="go" id="qh">Gợi ý</button></div>
+<div class="row" id="qa" hidden><button class="blue" id="q1"></button><button id="qu"></button></div>
 <div class="row" style="justify-content:center;margin-top:8px"><button id="fo" aria-pressed="false">Quay cả khối</button><button id="fv">Nhìn thẳng lại</button><button class="blue" id="fw">Quay xem 360°</button><button id="fk"></button></div><p class="around" id="fz" role="status" hidden></p></div>
 <div class="txt"><div id="play" class="txt"><h2 id="ft"></h2><p class="lead" id="fm" role="status"></p>
 <div><b>Tự xáo khối</b><div class="row" id="mix" style="margin-top:4px"><button class="go" data-n="3">Dễ, 3 nước</button><button class="go" data-n="8">Vừa, 8 nước</button><button class="go" data-n="20">Khó, 20 nước</button><button class="blue" id="hs">Xáo theo trên tay</button></div></div>
 <div><b>Khối thật của bé đang rối?</b><div class="row" style="margin-top:4px"><button class="go" id="cs">Tô màu khối của bé</button></div></div>
-<div class="row"><button class="blue" id="fg">Gợi ý</button><button class="blue" id="fh">Hướng dẫn giải</button><button id="fu">Hoàn tác</button><button id="fr">Về ban đầu</button></div>
+<div class="row"><button class="blue" id="fh">Hướng dẫn giải</button><button id="fu">Hoàn tác</button><button id="fr">Về ban đầu</button></div>
 <div class="pad" id="fpad"></div></div>
 <div id="cp" class="txt" hidden><div class="pick" id="ck" role="group" aria-label="Chọn màu"></div>
 <h2 id="ct"></h2><p class="lead" id="ch"></p>
@@ -154,7 +154,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 <div id="gd" class="txt" hidden>
 <div class="gbar" id="gbar"></div><h2 id="gt"></h2>
 <p class="msg" id="gs" role="status"></p>
-<div class="row"><button class="go" id="gh">Gợi ý</button><button class="blue" id="g1">Làm giúp 1 nước</button><button class="blue" id="ga"></button><button id="gu">Lùi 1 nước</button></div>
+<div class="row"><button class="blue" id="g1">Làm giúp 1 nước</button><button class="blue" id="ga"></button><button id="gu">Lùi 1 nước</button></div>
 <div id="gb"><div class="now" id="gn"></div><div class="chips" id="gc" style="margin-top:12px"></div></div>
 <div class="gwhy"><b>Vì sao làm vậy?</b><p id="gw"></p></div>
 <div class="gwhy"><b id="glh"></b><ul id="gl"></ul></div>
@@ -171,14 +171,17 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 .gwhy{background:#fff;border-radius:12px;padding:12px 16px}.gwhy b{font:800 20px/1.2 'Baloo 2',sans-serif}
 #s-choi .big,#s-choi canvas,#s-choi button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#s-choi button{touch-action:manipulation}
 #s-choi #qa{justify-content:center;flex-wrap:nowrap;gap:6px;margin-top:4px}#s-choi #qa button{white-space:nowrap;padding-inline:14px}
+#fcw{position:relative}#s-choi #qi,#s-choi #qh{position:absolute;right:2px;z-index:2}#s-choi #qi{top:4px;width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;font:800 26px/1 'Baloo 2',sans-serif}#s-choi #qh{bottom:4px;min-height:50px;padding:4px 14px}
+#im{border:0;padding:0;border-radius:18px;width:min(94vw,560px);max-height:86vh;max-height:86dvh;background:#fff;color:var(--ink);overscroll-behavior:contain}#im::backdrop{background:rgba(16,28,56,.6)}#im .hd{position:sticky;top:0;background:#fff;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px 10px;z-index:1}#im h2{font-size:26px;margin:0}#im h3{font:800 20px/1.2 'Baloo 2',sans-serif;margin:18px 0 6px}#im .bd{padding:0 18px 20px}#im .bd p{margin:0 0 6px}#im ul{margin:0;padding-left:20px}#im li{margin:4px 0}#im .ky{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 10px;align-items:center}#im .ky b{font:800 19px/1 'Baloo 2',sans-serif}
 @media(min-width:900px){#qa{display:none!important}}
 /* điện thoại: khối và nút Gợi ý luôn ở trên cùng, chữ cuộn bên dưới */
 @media(max-width:899px){#s-choi .two{align-items:start}#s-choi:not(.paint) .big{position:sticky;top:0;z-index:3;background:var(--y);padding-block:4px 10px;margin-inline:-4px}#s-choi:not(.paint) .big canvas{height:clamp(210px,42vh,400px)}
 #s-choi .big .row{flex-wrap:nowrap;gap:6px}#s-choi .big .row:not(#qa) button{padding:4px 10px;font-size:15px;min-height:44px}#s-choi #fk{display:none}
-#fg,#fh,#fu,#gh,#g1,#gu,#hr{display:none}}
+#fh,#fu,#g1,#gu,#hr,#gd .gwhy{display:none}}
 @media(min-width:900px){#s-choi.guide .two{align-items:start}#s-choi.guide .big{position:sticky;top:12px}}
 </style>
 </main>
+<dialog id="im" aria-labelledby="iT"><div class="hd"><h2 id="iT"></h2><button id="ix">Đóng</button></div><div class="bd" id="iB"></div></dialog>
 <style>.cf{position:fixed;top:-20px;width:16px;height:16px;border-radius:4px;animation:cf 2.4s ease-in forwards;pointer-events:none;z-index:9}@keyframes cf{to{transform:translateY(108vh) rotate(700deg)}}</style>
 <script>
 // ===== Lõi khối Rubik: vị trí ô, nước xoay, kiểm tra màu, giải 7 bước =====
@@ -2958,12 +2961,22 @@ async function tipNow(){if(busy||G)return;if(isSolved(FV.st)){tell('Khối đang
   let h=find();while(h&&h.m[0]==='y'){await FV.turn(h.m,450);spun.push(h.m);h=tips.get(FV.st.join())||null;if(!h)break}
   busy=false;hist.push(...spun);playSave();if(!h)return;
   FV.hi=h.b.hi||[];FV.arrow=h.m;FV.draw();tell(`Gợi ý: ${h.m}, ${word(h.m).toLowerCase()}`,`Bước ${h.b.step}, ${L[h.b.step].t.toLowerCase()}. ${h.b.say}`)}
-$('fg').onclick=tipNow;
 let G=null,gsp=0;
 /* hàng nút sát dưới khối trên điện thoại: đổi theo việc bé đang làm */
-function qaUI(){if(!qaOn)return;const end=H&&H.i>=H.ms.length;$('qa').hidden=!!(C&&!FV.ready)||!!end;$('qh').hidden=!!(H||C);$('qu').hidden=!!C;
+function qaUI(){if(!qaOn)return;const end=H&&H.i>=H.ms.length;$('qa').hidden=!!(C&&!FV.ready)||!!end;$('qh').hidden=!!(H||C);$('qi').hidden=!!C;$('q1').className=H?'go':'blue';$('qu').hidden=!!C;
   $('q1').textContent=G?'Làm giúp':H?'Đã xoay, nước tiếp':'Hướng dẫn giải';$('qu').textContent=G||H?'Lùi lại':'Hoàn tác';
   $('qh').disabled=$('q1').disabled=$('qu').disabled=!!(G&&G.auto)}
+/* bảng i: logic và công thức của đúng đoạn đang làm */
+function iShow(){if(busy&&!(G&&G.auto))return;if(G&&G.auto)gAuto();let b=null,k=0;
+  if(G){b=G.fl[G.i].b;k=G.fl[G.i].k}else if(!H&&!isSolved(FV.st))b=solve7(run(FV.st,upright(FV.st))).blocks.find(x=>x.moves.length);
+  const KEY=['R','L','U','D','F','B'].flatMap(m=>[m,m+"'"]).map(m=>`<b>${m}</b><span>${word(m)}</span>`).join('');
+  $('iT').textContent=b?`Bước ${b.step}: ${L[b.step].t.toLowerCase()}`:H?'Cách đọc nước xoay':'7 bước giải khối';
+  $('iB').innerHTML=(b?`<h3 style="margin-top:4px">Việc cần làm</h3><p>${b.say}</p><h3>Công thức</h3><div class="chips">${chips(b.moves,b.pre||0,k)}</div><h3>Vì sao làm vậy?</h3><p>${whyOf(b)}</p><h3>Logic của bước ${b.step}</h3><ul>${LOGIC[b.step].map(t=>`<li>${t}</li>`).join('')}</ul>`
+    :H?'':`<ul style="list-style:none;padding:0">${[1,2,3,4,5,6,7].map(n=>`<li><b>Bước ${n}.</b> ${L[n].t}</li>`).join('')}</ul>`)
+    +`<h3>Cách đọc nước xoay</h3><p>Cầm ${VN[0]} ở trên, ${VN[2]} ở trước. Số 2 là xoay 2 lần.</p><div class="ky">${KEY}</div>`;
+  const d=$('im');d.showModal?d.showModal():d.setAttribute('open','');d.scrollTop=0}
+const iHide=()=>{const d=$('im');d.close?d.close():d.removeAttribute('open')};
+$('qi').onclick=iShow;$('ix').onclick=iHide;$('im').onclick=e=>{if(e.target===$('im'))iHide()};
 $('qh').onclick=()=>G?gHint():(seeCube(),tipNow());$('q1').onclick=()=>G?gHelp():H?hGo():C?$('c2').onclick():$('fh').onclick();$('qu').onclick=()=>G?gBack():H?hBack():$('fu').onclick();
 const GMS=[700,450,220],ROT=['x','y','z'].flatMap(r=>[r,r+'2',r+"'"]);
 const centered=s=>[4,13,22,31,40,49].every(i=>s[i]===i);
@@ -2973,7 +2986,7 @@ const isY=it=>it&&it.m[0]==='y';
 function gShow(note,bad){const g=G;if(!g)return;const it=g.fl[g.i],b=it.b,first=g.bs.findIndex(x=>x.step===b.step),cntB=g.bs.filter(x=>x.step===b.step).length,l=LOGIC[b.step];
   $('gbar').innerHTML=[1,2,3,4,5,6,7].map(k=>`<i class="${k<b.step?'ok':k===b.step?'on':''}">${k}</i>`).join('');
   $('gt').textContent=`Bước ${b.step}: ${L[b.step].t.toLowerCase()}`+(cntB>1?` (${it.bi-first+1}/${cntB})`:'');
-  const show=gTips(g);$('gb').hidden=!show;$('gh').disabled=!!g.auto;$('gar').textContent=store.arrows?'Ẩn mũi tên, bé tự làm':'Luôn hiện mũi tên';
+  const show=gTips(g);$('gb').hidden=!show;$('gar').textContent=store.arrows?'Ẩn mũi tên, bé tự làm':'Luôn hiện mũi tên';
   $('gs').textContent=note||b.say+(show?'':' Bé giữ lớp cần xoay rồi kéo nhé. Bí thì bấm “Gợi ý”.');$('gs').classList.toggle('no',!!bad);
   $('gn').innerHTML=`<b>${big(it.m)}</b><span>${g.need!==parse(it.m).t?'Xoay thêm cho đủ 2 lần':word(it.m)}</span>`;
   $('gc').innerHTML=chips(b.moves,b.pre||0,it.k);$('gw').textContent=whyOf(b);
@@ -3014,7 +3027,7 @@ $('fh').onclick=async()=>{if(busy||G)return;if(isSolved(FV.st)){tell('Khối đa
   if(!fl.length){tell(...HI);return}
   orbitOff();
   const g=G={bs,fl,i:0,need:parse(fl[0].m).t,auto:null};$('play').hidden=true;$('gd').hidden=false;$('s-choi').classList.add('guide');voLabel($('gvo'));seeCube();gInto(g);if(vi&&voiceOn)speak(bs[0].say)};
-$('gh').onclick=gHint;$('gar').onclick=()=>{store.arrows=!store.arrows;save();if(G){G.tipAt=null;gShow()}};$('g1').onclick=gHelp;$('gu').onclick=gBack;$('ga').onclick=gAuto;
+$('gar').onclick=()=>{store.arrows=!store.arrows;save();if(G){G.tipAt=null;gShow()}};$('g1').onclick=gHelp;$('gu').onclick=gBack;$('ga').onclick=gAuto;
 $('gsp').onclick=()=>{gsp=(gsp+1)%3;$('gsp').textContent='Tốc độ: '+['chậm','vừa','nhanh'][gsp]};
 $('gvo').onclick=()=>{voiceOn=!voiceOn;if(!voiceOn)hush();document.querySelectorAll('.vo').forEach(voLabel)};
 $('gx').onclick=()=>{if(busy)return;gOff();quiet();tell('Bé tự làm tiếp nhé','Cần giúp thì bấm “Hướng dẫn giải”, máy sẽ tính tiếp từ chỗ này.')};
