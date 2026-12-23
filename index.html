@@ -37,7 +37,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 @media(max-width:560px){nav{width:100%}nav button{flex:1}h1{padding:0}}
 </style>
 <header class="top"><div class="w"><h1>Rubik cho bé</h1><nav aria-label="Các phần">
-<button data-tab="nguoi-moi" aria-current="page">Người mới</button><button data-tab="hoc">7 bước</button><button data-tab="to-mau">Tô màu</button><button data-tab="choi">Chơi</button></nav></div></header>
+<button data-tab="nguoi-moi" aria-current="page">Người mới</button><button data-tab="hoc">7 bước</button><button data-tab="to-mau">Tô màu</button><button data-tab="choi">Chơi</button><button data-tab="video">Video</button></nav></div></header>
 
 <style>
 .stage{background:var(--y);padding-block:16px 26px}
@@ -110,6 +110,12 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 .big canvas{height:clamp(300px,52vh,480px)}.msg{background:#fff;border-radius:12px;padding:12px 16px;font-weight:600}.msg.bad{background:var(--r);color:#fff}
 .toc{display:flex;flex-wrap:wrap;gap:6px}.toc button{min-height:44px;padding:2px 12px;font-size:16px}.toc [aria-current=true]{background:var(--ink);color:#fff}
 </style>
+<style>
+.yl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,215px),1fr));gap:16px;margin-top:20px}.yl button{display:block;padding:0;overflow:hidden;text-align:left;font-size:17px;line-height:1.3}.yl img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--ink)}.yl span{display:block;padding:8px 12px 10px}.yl small{display:block;font-size:14px;font-weight:600;opacity:.75}.yl [aria-current=true]{outline:5px solid var(--r);outline-offset:2px}
+#yp{max-width:min(100%,calc(62vh*16/9));margin:0 auto}
+</style>
+<section id="s-video" hidden data-raw><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w"><div id="yp"></div><h2 id="yt" style="margin-top:14px"></h2><p class="vnote" id="yn" data-raw hidden></p><div class="yl" id="yl"></div><p style="margin-top:18px">Video của kênh GigiLalab trên YouTube, cần có mạng. <a href="https://www.youtube.com/playlist?list=PLzVJyMtGTcjsV6flp3QjjKulgMmJmQvN_" target="_blank" rel="noopener">Mở cả danh sách trên YouTube</a></p></div></div></section>
+
 <section id="s-to-mau" hidden><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w">
 <div id="paint" class="two"><div class="big"><canvas id="pc" aria-label="Khối Rubik để tô màu" style="touch-action:none"></canvas>
 <div class="row" style="justify-content:center;margin-top:8px"><button class="blue" id="pw">Quay xem 360°</button><button id="pv">Về mặt đang tô</button></div><p class="around" id="pz" role="status" hidden></p></div>
@@ -2959,11 +2965,18 @@ $('gx').onclick=()=>{if(busy)return;gOff();quiet();tell('Bé tự làm tiếp nh
 P=new Player($('lp'));SP=new Player($('sp'),{on(b){document.querySelectorAll('#toc button').forEach((x,k)=>{const h=heads[k];x.setAttribute('aria-current',!!h&&h.b.step===b.step)})}});SP.sp=0;SP.speed();
 PV=new View($('pc'),{free:true,cols:pcol,yaw:14,pitch:16});PV.onTap=i=>{if(i%9===4){$('pm').className='msg';$('pm').textContent='Ô giữa luôn cố định, không cần tô.';return}const n=[...pcol];n[i]=n[i]===pick?null:pick;setCols(n)};
 FV=new View($('fc'),{st:Array.isArray(store.play)&&store.play.length===54?store.play:SOLVED});FV.touch=null;FV.onClick=tock;FV.onTap=about;FV.canDrag=()=>!busy&&!C&&!(G&&G.auto);FV.onDrag=m=>{if(H){m?hMove(m):hShow();return}if(G){m?gMove(m):gShow();return}if(m){counted(m);won();playSave()}};
-function route(){if(document.documentElement.classList.contains('lock'))return;const h=location.hash.slice(1),m=h.match(/^buoc-([0-7])$/),tab=['to-mau','choi'].includes(h)?h:m?'hoc':'nguoi-moi';
+/* Playlist YouTube, xếp theo thứ tự học. Số 1 ở cuối: chủ kênh không cho nhúng, phải mở bên YouTube. Rời tab là gỡ khung phát để tắt tiếng. */
+const YT=[['oliXCDC1Fp0','Người mới nên chọn khối nào?','12:43'],['5U6tDl-s1-c','10 mẹo chọn và giữ gìn khối Rubik','12:02'],['9_9jjcrUYvk','Học nhanh các ký hiệu xoay','10:26'],['iYAWgzxRRc4','Giải tầng 1: dấu cộng hay bông hoa?','15:44'],['Zx5Ng5lyaf0','Giải tầng 2','9:26'],['xsMV2FVYg_8','Giải tầng cuối','12:32'],['dnVtMBv_1hI','Các kỷ lục gia Rubik người Việt','9:53'],['xV2MABMk_Dw','40 năm khối Rubik','8:20',1]];
+let yi=3; /* mở sẵn bài tầng 1 */
+function ytShow(i,play){yi=i;const ids=YT.filter(v=>!v[3]).map(v=>v[0]);$('yt').textContent=YT[i][1];$('yn').hidden=SCH[3]===3||i<3||i>5;
+  $('yp').innerHTML=`<iframe title="${YT[i][1]}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" src="https://www.youtube-nocookie.com/embed/${ids[i]}?rel=0&playsinline=1&hl=vi${play?'&autoplay=1':''}&playlist=${ids.slice(i).join(',')}"></iframe>`;
+  $('yl').innerHTML=YT.map((v,k)=>`<button data-i="${k}" aria-current="${k===i}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg"><span>${k+1}. ${v[1]}<small>${v[2]}${v[3]?' · mở bên YouTube':''}</small></span></button>`).join('')}
+$('yl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=YT[b.dataset.i];if(v[3])return void open('https://www.youtube.com/watch?v='+v[0],'_blank','noopener');ytShow(+b.dataset.i,true);scrollTo(0,0)};
+function route(){if(document.documentElement.classList.contains('lock'))return;const h=location.hash.slice(1),m=h.match(/^buoc-([0-7])$/),tab=['to-mau','choi','video'].includes(h)?h:m?'hoc':'nguoi-moi';
   P.pause();SP.items&&SP.pause();tourOff();pT.off();if(G&&G.auto)gAuto();$('mv').pause();$('nv').pause();document.querySelectorAll('section:not([hidden]) iframe').forEach(f=>f.src=f.src);$('gv').pause();
-  for(const id of ['nguoi-moi','hoc','to-mau','choi'])$('s-'+id).hidden=id!==tab;
+  $('yp').innerHTML='';for(const id of ['nguoi-moi','hoc','to-mau','choi','video'])$('s-'+id).hidden=id!==tab;
   document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  if(tab==='hoc'){const i=m?+m[1]:cur;if(!P.items||i!==cur)lesson(i)}else if(tab==='to-mau')paintUI();else if(C)cUI();scrollTo(0,0)}
+  if(tab==='hoc'){const i=m?+m[1]:cur;if(!P.items||i!==cur)lesson(i)}else if(tab==='to-mau')paintUI();else if(tab==='video')ytShow(yi);else if(C)cUI();scrollTo(0,0)}
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.tab==='hoc'?'buoc-'+cur:b.dataset.tab};
 addEventListener('hashchange',route);findVoice();try{synth?.addEventListener('voiceschanged',findVoice)}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){P.pause();SP.items&&SP.pause();if(G&&G.auto)gAuto()}});
