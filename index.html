@@ -2760,7 +2760,7 @@ function about(i){if(busy||G)return;const id=FV.st[i],h=HOME[id],n=h.length,c=h.
 /* gợi ý một nước khi đang tự chơi; nhớ cả đường đi để các gợi ý nối tiếp nhau */
 let tips=new Map();
 async function tipNow(){if(busy||G)return;if(isSolved(FV.st)){tell('Khối đang hoàn chỉnh','Bấm một nút “Tự xáo khối” để bắt đầu chơi nhé.');return}
-  busy=true;await front();const spun=[];for(const m of upright(FV.st)){await FV.turn(m,450);spun.push(m)}
+  busy=true;await front();const spun=[];if(!tips.has(FV.st.join()))for(const m of upright(FV.st)){await FV.turn(m,450);spun.push(m)}
   const find=()=>{let h=tips.get(FV.st.join());if(!h){tips=new Map();let s=FV.st;for(const b of solve7(s).blocks)b.moves.forEach((m,k)=>{tips.set(s.join(),{m,b,k});if(m[1]==='2')for(const h of [m[0],m[0]+"'"]){const x=mv(s,h).join();tips.has(x)||tips.set(x,{m:h,b,k})}s=mv(s,m)});h=tips.get(FV.st.join())}return h};
   let h=find();while(h&&h.m[0]==='y'){await FV.turn(h.m,450);spun.push(h.m);h=tips.get(FV.st.join())||null;if(!h)break}
   busy=false;hist.push(...spun);playSave();if(!h)return;
