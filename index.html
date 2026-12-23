@@ -2,6 +2,8 @@
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rubik cho bé</title>
+<script>/* Khoá nhẹ bằng mã, chỉ để người lạ khỏi vào nhầm; mở file ngay trên máy thì không hỏi mã */
+(()=>{let ok=location.protocol==='file:';try{ok=ok||localStorage.getItem('rb_gate')==='ok'}catch(e){}if(!ok)document.documentElement.classList.add('lock')})()</script>
 <meta name="claude:search" content="Ứng dụng tiếng Việt dạy bé giải Rubik 3x3 theo 7 bước: bài học có hình minh hoạ, video 3D có giọng đọc và phụ đề, phần bé tự làm, phần tô màu khối của mình để được chỉ cách giải, và khối Rubik ảo để chơi. Rubik's cube tutorial and solver for kids in Vietnamese.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600&display=swap">
 <style>
@@ -18,6 +20,15 @@ a{color:var(--b)}.w{max-width:1200px;margin:auto;padding-inline:16px}.row{displa
 canvas{display:block;width:100%;cursor:grab}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
+<style>
+#gate{display:none}.lock,.lock body{overflow:hidden;height:100%}.lock body>*:not(#gate){visibility:hidden}
+.lock #gate{display:grid;place-items:center;position:fixed;inset:0;z-index:99;background:var(--y);padding:16px;overflow:auto}
+#gate form{display:grid;gap:14px;width:min(360px,100%);text-align:center}#gate p{font-size:18px}
+#gate input{font:800 30px/1 'Baloo 2',sans-serif;text-align:center;letter-spacing:.25em;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px;width:100%}
+#gate button{background:var(--r);color:#fff;min-height:54px;font-size:20px}#gate #ge{background:#fff;border-radius:10px;padding:8px;font-weight:600}
+</style>
+<div id="gate"><form id="gf"><h1>Rubik cho bé</h1><p><label for="gi">Nhập mật khẩu để vào học nhé</label></p><input id="gi" type="password" inputmode="numeric" autocomplete="off"><button>Vào học</button><p id="ge" role="alert" hidden></p></form></div>
+
 <style>
 .top{background:var(--b);color:#fff}.top .w{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:end;justify-content:space-between;padding-top:10px}
 h1{font-size:27px;font-weight:800;padding-bottom:6px}nav{display:flex;gap:4px}
@@ -2870,7 +2881,7 @@ $('gx').onclick=()=>{if(busy)return;gOff();quiet();tell('Bé tự làm tiếp nh
 P=new Player($('lp'));SP=new Player($('sp'),{on(b){document.querySelectorAll('#toc button').forEach((x,k)=>{const h=heads[k];x.setAttribute('aria-current',!!h&&h.b.step===b.step)})}});SP.sp=0;SP.speed();
 PV=new View($('pc'),{cols:pcol,yaw:14,pitch:16});PV.onTap=i=>{if(i%9===4){$('pm').className='msg';$('pm').textContent='Ô giữa luôn cố định, không cần tô.';return}const n=[...pcol];n[i]=n[i]===pick?null:pick;setCols(n)};
 FV=new View($('fc'),{st:Array.isArray(store.play)&&store.play.length===54?store.play:SOLVED});FV.touch=null;FV.onClick=tock;FV.onTap=about;FV.canDrag=()=>!busy&&!(G&&G.auto);FV.onDrag=m=>{if(H){m?hMove(m):hShow();return}if(G){m?gMove(m):gShow();return}if(m){counted(m);won();playSave()}};
-function route(){const h=location.hash.slice(1),m=h.match(/^buoc-([0-7])$/),tab=['to-mau','choi'].includes(h)?h:m?'hoc':'nguoi-moi';
+function route(){if(document.documentElement.classList.contains('lock'))return;const h=location.hash.slice(1),m=h.match(/^buoc-([0-7])$/),tab=['to-mau','choi'].includes(h)?h:m?'hoc':'nguoi-moi';
   P.pause();SP.items&&SP.pause();tourOff();if(G&&G.auto)gAuto();$('mv').pause();$('nv').pause();document.querySelectorAll('section:not([hidden]) iframe').forEach(f=>f.src=f.src);$('gv').pause();
   for(const id of ['nguoi-moi','hoc','to-mau','choi'])$('s-'+id).hidden=id!==tab;
   document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -2879,6 +2890,11 @@ document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(
 addEventListener('hashchange',route);findVoice();try{synth?.addEventListener('voiceschanged',findVoice)}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){P.pause();SP.items&&SP.pause();if(G&&G.auto)gAuto()}});
 route();document.fonts?.ready.then(()=>document.querySelectorAll('canvas').forEach(c=>c._v?.draw()));
+$('gf').onsubmit=async e=>{e.preventDefault();const inp=$('gi'),bt=$('gf').querySelector('button'),err=t=>{$('ge').textContent=t;$('ge').hidden=false};if(bt.disabled||!inp.value.trim())return;bt.disabled=true;$('ge').hidden=true;
+  try{const en=new TextEncoder(),k=await crypto.subtle.importKey('raw',en.encode(inp.value.trim()),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:Uint8Array.from('f5f36ed489b7c35f38248aa2e0a658d6'.match(/../g),x=>parseInt(x,16)),iterations:300000},k,256);
+    if([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')==='5bef5c8d38c00400a1acc8b228307ae6d734275b15f793ca89b738a27fafb87d'){try{localStorage.setItem('rb_gate','ok')}catch(e){}inp.blur();document.documentElement.classList.remove('lock');route()}
+    else{inp.value='';inp.focus();err('Sai mật khẩu, thử lại nhé!')}}catch(e){err('Trình duyệt này không mở khoá được. Thử Safari hoặc Chrome mới hơn nhé.')}
+  bt.disabled=false};
 window._app={get G(){return G},get H(){return H},get touring(){return !!tourTk},get busy(){return busy},mv,run,solve7,upright,whyOf,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
 }
 </script>
