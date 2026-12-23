@@ -367,9 +367,10 @@ function slotTab(){const hit=new Map(),key=(n,c)=>n+':'+c.map(x=>x??'-').join(''
   let id=0;for(const L of [CORN,EDGE])for(const h of L){id++;const n=h.length,v=h.map(col);
     for(let r=0;r<n;r++)for(let m=0;m<1<<n;m++){const c=v.map((_,j)=>v[(j+r)%n]).map((x,j)=>m>>j&1?null:x);hit.set(key(n,c),m?0:id)}}
   return(n,c)=>hit.get(key(n,c))??-1}
-function smartCheck(cols){
-  const k0=cols.join();if(lastCk[0]===k0)return lastCk[1];
-  const done=r=>(lastCk=[k0,r],r),raw=check(cols);if(!raw.err)return done(raw);
+/* any=true: các mặt chụp theo hướng bất kỳ nên phải xét hết mọi cách xoay, không tin ngay cách đang có */
+function smartCheck(cols,any){
+  const k0=cols.join()+(any?'*':'');if(lastCk[0]===k0)return lastCk[1];
+  const done=r=>(lastCk=[k0,r],r),raw=check(cols);if(!raw.err&&!any)return done(raw);
   SLOTS=SLOTS||slotTab();
   const at=[0,1,2,3].map(r=>cols.map((_,i)=>cols[(i-i%9)+TURN4[r][i%9]]));
   // mỗi nhóm 2-3 ô chỉ phụ thuộc hướng của 2-3 mặt: tính sẵn rồi cộng lại cho 4096 cách
@@ -385,7 +386,7 @@ function smartCheck(cols){
       const old=sols.get(k);if(old?old.n>turned:check(c).ok)sols.set(k,{c,rs,n:turned})}}
   if(sols.size===1){const[x]=sols.values();return done({left:0,soft:true,fix:x.c,turned:[0,1,2,3,4,5].filter(f=>x.rs[f])})}
   if(sols.size>1){const v=[...sols.values()],diff=[0,1,2,3,4,5].filter(f=>new Set(v.map(x=>x.c.slice(f*9,f*9+9).join(''))).size>1);
-    return done({err:`Màu tô đủ rồi, nhưng có ${v.length} cách xoay đều hợp lệ nên trang không đoán chắc được. Cầm khối đúng như hướng dẫn rồi tô lại mặt ${diff.map(f=>VN[f]).join(', ')} nhé.`,bad:[]})}
+    return done({many:v[0].c,diff,err:`Màu tô đủ rồi, nhưng có ${v.length} cách xoay đều hợp lệ nên trang không đoán chắc được. Cầm khối đúng như hướng dẫn rồi tô lại mặt ${diff.map(f=>VN[f]).join(', ')} nhé.`,bad:[]})}
   const rs=turnsOf(bm),ck=check(turnFaces(cols,rs));
   if(!ck.err)return done({left:ck.left,soft:true,hint:raw.bad});
   return done({...ck,bad:ck.bad.map(i=>(i-i%9)+TURN4[rs[(i-i%9)/9]][i%9])})}
@@ -2908,7 +2909,7 @@ let C=null;
 function cUI(){const ck=smartCheck(pcol),done=ck.ok&&isSolved(ck.st);
   $('ct').textContent=ck.ok?'Tô xong rồi!':'Tô mặt '+VN[face];$('ch').textContent=ck.ok?'Giữ một lớp trên khối rồi kéo là chơi được luôn, hoặc chọn một nút bên dưới. Khối thật thì cầm vàng ở trên, xanh dương ở trước. Muốn sửa ô nào thì chọn màu rồi chạm ô đó.':HOW[face]+' Chọn màu rồi chạm hoặc vuốt qua các ô. Đủ 9 ô thì khối tự quay sang mặt sau.';
   $('ck').innerHTML=pickHtml();$('cn').innerHTML=netHtml(ck.bad||ck.hint);
-  $('cm').className='msg'+(ck.err?' bad':'');$('cm').textContent=ck.err||(ck.ok?(done?'Khối này đã giải xong rồi!':turnNote()+'Màu hợp lệ, giải được.'):leftMsg(ck));
+  $('cm').className='msg'+(ck.err?' bad':'');$('cm').textContent=ck.err||(ck.ok?(done?'Khối này đã giải xong rồi!':turnNote()+'Màu hợp lệ, giải được.'):turnNote()+leftMsg(ck));
   $('ce').hidden=!ck.ok||done;$('cu').disabled=!undo.length;C.st=ck.ok?ck.st:null;
   badBtn('cb',ck);FV.ready=!!C.st&&!C.edit;if(FV.ready){FV.st=C.st;FV.cols=null}else FV.cols=pcol;FV.hi=ck.bad||ck.hint||[];FV.arrow=null;FV.draw();qaUI()}
 const cFace=f=>{orbitOff();face=f;cUI();FV.look(...LOOK[f],450)};
@@ -2967,25 +2968,26 @@ function hung(A){const n=A.length,u=new Float64Array(n+1),v=new Float64Array(n+1
 /* ô giữa của các mặt đã chụp là mặt nào: chọn cách gán khớp màu nhất cho cả nhóm */
 function nameFaces(cs){const ref=HEX.map(h=>lab(...[1,3,5].map(k=>parseInt(h.slice(k,k+2),16))));let best=1e18,out=[];const cur=[];
   (function go(i,used,sum){if(sum>=best)return;if(i===cs.length){best=sum;out=[...cur];return}for(let f=0;f<6;f++)if(!(used>>f&1)){cur[i]=f;go(i+1,used|1<<f,sum+dE(cs[i],ref[f])**2)}})(0,0,0);return out}
-/* 6 mặt (mỗi mặt 9 màu Lab) -> 54 ô màu */
+/* 6 mặt (mỗi mặt 9 màu Lab, hướng cầm bất kỳ) -> 54 ô màu đã xoay đúng hướng; diff = mặt có nhiều cách xoay, phải nhờ bé tô */
 function joinFaces(F){const nm=nameFaces(F.map(f=>f[4])),cols=blank(),cells=[];F.forEach((f,k)=>f.forEach((c,j)=>{if(j!==4)cells.push({i:nm[k]*9+j,c})}));
   const base=[];F.forEach((f,k)=>base[nm[k]]=f[4]);let ref=base,asg;
   for(let t=0;t<3;t++){asg=hung(cells.map(x=>Array.from({length:48},(_,j)=>dE(x.c,ref[j>>3])**2))).map(j=>j>>3);
     ref=base.map((b,f)=>{const v=[b,b,...cells.filter((_,k)=>asg[k]===f).map(x=>x.c)];return[0,1,2].map(q=>v.reduce((a,c)=>a+c[q],0)/v.length)})}
-  cells.forEach((x,k)=>cols[x.i]=asg[k]);let ck=smartCheck(cols);if(ck.ok||ck.fix)return cols;
+  cells.forEach((x,k)=>cols[x.i]=asg[k]);let ck=smartCheck(cols,true);if(ck.fix)return{cols:ck.fix,ok:true};if(ck.many)return{cols:ck.many.map((c,i)=>i%9!==4&&ck.diff.includes((i-i%9)/9)?null:c),diff:ck.diff};
   // chưa hợp lệ: thử đổi một cặp ô mà màu đang lưng chừng (đỏ với cam, trắng với vàng); chỉ nhận khi đúng một cách khớp
   const T=[];for(let a=0;a<48;a++)for(let b=0;b<a;b++)if(asg[a]!==asg[b]){const g=dE(cells[a].c,ref[asg[b]])+dE(cells[b].c,ref[asg[a]])-dE(cells[a].c,ref[asg[a]])-dE(cells[b].c,ref[asg[b]]);if(g<26)T.push([g,a,b])}
-  const ok=[];for(const [,a,b] of T.sort((x,y)=>x[0]-y[0]).slice(0,60)){const n=[...cols];n[cells[a].i]=asg[b];n[cells[b].i]=asg[a];const k=smartCheck(n);if(k.ok||k.fix)ok.push(n)}
-  return ok.length===1?ok[0]:cols}
+  const ok=[];for(const [,a,b] of T.sort((x,y)=>x[0]-y[0]).slice(0,60)){const n=[...cols];n[cells[a].i]=asg[b];n[cells[b].i]=asg[a];const k=smartCheck(n,true);if(k.fix)ok.push(k.fix);else if(k.many)return{cols}}
+  return ok.length===1?{cols:ok[0],ok:true}:{cols}}
 
 let Q=null;const qcv=document.createElement('canvas');
-const near=(a,b)=>dE(a[4],b[4])<13;
+/* hai mặt giống nhau dù xoay hướng nào: cả 9 ô gần màu nhau */
+const twin=(a,b)=>dE(a[4],b[4])<34&&[0,1,2,3].some(r=>a.reduce((s,c,i)=>s+dE(c,b[TURN4[r][i]]),0)<9*17);
 function qSay(t,bad,talk){$('qt').textContent=t;$('qt').classList.toggle('no',!!bad);if(talk&&vi&&voiceOn)speak(t)}
 function qNext(){const nm=nameFaces(Q.F.map(f=>f.lab[4])),f=ORDER.find(x=>!nm.includes(x));return f==null?'':Q.F.length?`Xoay sang mặt khác, ví dụ mặt ${VN[f]}.`:'Đưa một mặt bất kỳ vào khung, giữ yên là máy tự chụp.'}
 function qUI(){const nm=nameFaces(Q.F.map(f=>f.lab[4]));$('qn').textContent=`${Q.F.length}/6 mặt`;
   $('ql').innerHTML=ORDER.map(f=>{const k=nm.indexOf(f);return`<button data-k="${k}" ${k<0?'disabled':''} aria-label="Mặt ${VN[f]} ${k<0?'chưa chụp':'đã chụp, bấm để chụp lại'}">${Array.from({length:9},(_,j)=>`<i style="background:${k<0?(j===4?HEX[f]:'#5b6478'):`rgb(${Q.F[k].rgb[j].join()})`}"></i>`).join('')}</button>`}).join('')}
 function qOff(){if(!Q)return;Q.on=false;Q.s&&Q.s.getTracks().forEach(t=>t.stop());$('qv').srcObject=null;Q=null;$('scan').hidden=true;document.documentElement.style.overflow='';hush()}
-async function qStart(){if(busy||Q)return;tourOff();wake();const me=Q={on:true,F:[],last:null,n:0};$('scan').hidden=false;document.documentElement.style.overflow='hidden';qUI();$('qf').hidden=true;qSay('Đang mở camera, bấm “Cho phép” nếu máy hỏi nhé.');await qCam(me)}
+async function qStart(){if(busy||Q)return;tourOff();wake();const me=Q={on:true,F:[],last:null,n:0};$('scan').hidden=false;document.documentElement.style.overflow='hidden';qUI();$('qf').hidden=true;qSay('Đang mở camera, bấm “Cho phép” nếu máy hỏi nhé.',false,true);await qCam(me)}
 async function qCam(me){try{if(!navigator.mediaDevices?.getUserMedia)throw{name:'none'};
     const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
     if(Q!==me||!me.on){s.getTracks().forEach(t=>t.stop());return}me.s=s;const v=$('qv');v.srcObject=s;await v.play();if(Q!==me)return;qSay(qNext());qLoop(me)}
@@ -2998,22 +3000,30 @@ function qBox(im){const s=Math.min(im.width,im.height)*.66/3,P=[];for(let r=-1;r
 function qDraw(f,z,st){const c=$('qo'),v=$('qv'),r=Math.min(devicePixelRatio||1,2);c.width=v.clientWidth*r;c.height=v.clientHeight*r;const g=c.getContext('2d');g.scale(r,r);const W=v.clientWidth,H=v.clientHeight;
   if(!f){const s=Math.min(W,H)*.66,x=W/2-s/2,y=H*.44-s/2,l=s*.14;g.strokeStyle='#fff';g.lineWidth=5;g.lineCap='round';g.beginPath();for(const [a,b,p,q] of [[x,y,1,1],[x+s,y,-1,1],[x,y+s,1,-1],[x+s,y+s,-1,-1]]){g.moveTo(a+p*l,b);g.lineTo(a,b);g.lineTo(a,b+q*l)}g.stroke();return}
   const [a,b]=[f.P[3],f.P[5]],an=Math.atan2(b[1]-a[1],b[0]-a[0]),s=f.s/z*.96;g.lineWidth=4;g.strokeStyle=st;for(const p of f.P){g.save();g.translate(p[0]/z,p[1]/z);g.rotate(an);g.strokeRect(-s/2,-s/2,s,s);g.restore()}}
-const qSame=f=>Q.F.findIndex(x=>near(x.lab,f.lab));
-function qTake(f,force){const k=qSame(f);if(k>=0&&!force)return;if(k>=0)Q.F[k]=f;else if(Q.F.length<6)Q.F.push(f);Q.n=0;Q.seen=f;tock();$('scan').classList.remove('fl');void $('scan').offsetWidth;$('scan').classList.add('fl');qUI();
+/* mặt đã chụp chưa: sure = trùng cả 9 ô; không sure = chỉ ô giữa giống màu */
+function qSame(f){let k=Q.F.findIndex(x=>twin(x.lab,f.lab));if(k>=0)return{k,sure:true};k=Q.F.findIndex(x=>dE(x.lab[4],f.lab[4])<16);return{k,sure:false}}
+const qDup=k=>`Mặt ${VN[nameFaces(Q.F.map(x=>x.lab[4]))[k]]} chụp rồi. ${qNext()}`;
+const qAsk=w=>{Q.ask=w;$('qs2').textContent=w?'Vẫn chụp':'Chụp'};
+function qTake(f){Q.F.push(f);Q.n=0;Q.seen=f;qAsk('');tock();$('scan').classList.remove('fl');void $('scan').offsetWidth;$('scan').classList.add('fl');qUI();
   if(Q.F.length===6)return qDone();qSay('Chụp được rồi! '+qNext(),false,true)}
-function qLoop(me){if(Q!==me||!me.on)return;const a=performance.now(),g=qGrab();
-  if(g&&!me.done){const f=findFace(g.im);me.g=g;me.f=f;
+/* bé tự bấm Chụp: mặt cũ thì báo, chưa thấy khối thì nhắc, bấm lần nữa mới chụp theo khung */
+function qPress(){if(!Q||Q.done||!Q.g)return;const f=Q.f||qBox(Q.g.im),{k,sure}=qSame(f);
+  if(k>=0&&sure){qAsk('');return qSay(qDup(k),true,true)}
+  if(!Q.f&&Q.ask!=='box'){qAsk('box');return qSay('Máy chưa thấy rõ khối. Đưa một mặt vừa khít khung trắng rồi bấm “Vẫn chụp”.',true,true)}
+  if(k>=0&&Q.ask!=='dup'){qAsk('dup');return qSay(`${qDup(k)} Nếu đây là mặt khác thì bấm “Vẫn chụp”.`,true,true)}
+  qTake(f)}
+function qLoop(me){if(Q!==me||!me.on||me.done)return;const a=performance.now(),g=me.off?null:qGrab();
+  if(g){const f=findFace(g.im);me.g=g;me.f=f;
     if(!f){me.n=0;me.last=null;qDraw(null)}
-    else{const k=qSame(f),L=me.last,still=L&&f.P.every((p,i)=>Math.hypot(p[0]-L.P[i][0],p[1]-L.P[i][1])<f.s*.22)&&f.lab.every((c,i)=>dE(c,L.lab[i])<12);me.n=still?me.n+1:0;me.last=f;
+    else{const {k}=qSame(f),L=me.last,still=L&&f.P.every((p,i)=>Math.hypot(p[0]-L.P[i][0],p[1]-L.P[i][1])<f.s*.22)&&f.lab.every((c,i)=>dE(c,L.lab[i])<12);me.n=still?me.n+1:0;me.last=f;if(me.ask==='box')qAsk('');
       qDraw(f,g.z,k>=0?'#ffd500':'#3dff8b');
       if(k<0&&me.n>=3)qTake(f);
-      else if(k>=0&&me.n===6&&me.seen!==me.F[k]){me.seen=me.F[k];qSay(`Mặt ${VN[nameFaces(me.F.map(x=>x.lab[4]))[k]]} chụp rồi. ${qNext()}`,true,true)}
-      else if(k>=0&&me.n===22)qSay(`Mặt này chụp rồi. ${qNext()}`,true)}
-    $('qs2').textContent=f&&qSame(f)>=0?'Chụp lại mặt này':'Chụp'}
+      else if(k>=0&&(me.n===6&&me.seen!==me.F[k]||me.n===24)){me.seen=me.F[k];qSay(qDup(k),true,true)}}}
   if(Q===me)setTimeout(()=>qLoop(me),Math.max(30,110-(performance.now()-a)))}
-function qDone(){Q.done=true;const n=joinFaces(Q.F.map(f=>f.lab));qSay('Đủ 6 mặt, đang ghép thành khối…');const me=Q;
-  setTimeout(()=>{if(Q!==me)return;qOff();if(G)gOff();if(H)hOff();undo.push(pcol);pcol=n;cSave();if(location.hash!=='#choi')location.hash='choi';cStart()},650)}
-$('qs2').onclick=()=>{if(!Q||Q.done||!Q.g)return;qTake(Q.f||qBox(Q.g.im),true)};
+function qDone(){Q.done=true;const j=joinFaces(Q.F.map(f=>f.lab));qSay('Đủ 6 mặt, đang ghép thành khối…');const me=Q;
+  setTimeout(()=>{if(Q!==me)return;qOff();if(G)gOff();if(H)hOff();undo.push(pcol);pcol=j.cols;cSave();if(j.diff){turnFor=pcol;turnMsg=`Đã ghép gần xong. Khối này có nhiều cách ghép đều hợp lý, nên bé cầm đúng như hướng dẫn rồi tô tay mặt ${j.diff.map(f=>VN[f]).join(', ')} nhé. `}else if(j.ok){turnFor=pcol;turnMsg='Máy đã ghép 6 mặt thành khối. Bé so lại với khối thật nhé. '}
+    if(location.hash!=='#choi'){location.hash='choi';route()}cStart();seeCube()},650)}
+$('qs2').onclick=qPress;addEventListener('keydown',e=>{if(e.key==='Escape')qOff()});
 $('ql').onclick=e=>{const b=e.target.closest('button');if(!b||!Q||Q.done||b.disabled)return;Q.F.splice(+b.dataset.k,1);Q.seen=null;Q.n=0;qUI();qSay('Đã bỏ mặt đó, đưa lại vào khung để chụp nhé.')};
 $('qx').onclick=qOff;$('qf').onclick=()=>{qOff();if(location.hash!=='#choi')location.hash='choi';if(!C)cStart()};
 for(const k of ['qs','cs2','ps'])$(k).onclick=qStart;
