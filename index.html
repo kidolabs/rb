@@ -93,12 +93,12 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 .cases article{display:grid;gap:8px;align-content:start}.cases .pic{background:var(--soft);border-radius:12px}.cases canvas{height:190px;cursor:default}.cases .chips i{min-width:56px;padding-inline:4px}
 .band{padding-block:34px}.goal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.goal canvas{height:clamp(170px,24vw,250px);cursor:default}.goal figure{margin:0;background:var(--soft);border-radius:12px;padding-bottom:10px;text-align:center}
 .vid{background:var(--ink);color:#fff}.vid a{color:var(--y)}.vid .two{align-items:start}iframe{border:0;display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}iframe.tall{width:min(100%,300px);aspect-ratio:9/16}.vid iframe{margin:6px 0 18px}
-.vid video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;margin-bottom:26px;display:block}.vid ul{list-style:none;margin:10px 0 0;padding:0;columns:2 240px}.vid li{padding:3px 0}
+.vid video.vu{aspect-ratio:1;max-width:520px}.vid video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;margin-bottom:26px;display:block}.vid ul{list-style:none;margin:10px 0 0;padding:0;columns:2 240px}.vid li{padding:3px 0}
 </style>
 <div class="w band"><h3 id="goalh"></h3><p id="goalp" style="margin:4px 0 14px;max-width:62ch"></p><div class="goal" id="goal"></div></div>
 <div class="w band" style="padding-top:0"><h3 id="caseh"></h3><p>Bấm <b>Xem</b> để xem mẫu, rồi <b>Bé tự làm</b> để tự xoay và nhận sao.</p><div class="cases" id="cases"></div></div>
-<p class="vnote" data-raw hidden></p><div class="vid"><div class="w band two"><div><div id="mp"><h3 id="mpt"></h3><p style="margin:6px 0 12px">Có giọng đọc, xem được cả khi không có mạng.</p><video id="mv" controls playsinline preload="metadata"></video></div>
-<h3 id="gvh">Video gốc của trang GVHN</h3><p style="margin:6px 0 12px" id="fbn"></p><video id="gv" controls playsinline preload="metadata" hidden></video><div id="fb"></div></div>
+<p class="vnote" id="vnh" data-raw hidden></p><div class="vid"><div class="w band two"><div><div id="mp"><h3 id="mpt"></h3><p style="margin:6px 0 12px">Có giọng đọc, xem được cả khi không có mạng.</p><video id="mv" controls playsinline preload="metadata"></video></div>
+<h3 id="gvh">Video gốc của trang GVHN</h3><p style="margin:6px 0 12px" id="fbn"></p><p style="margin:0 0 12px" id="fbt" data-raw hidden></p><video id="gv" controls playsinline preload="metadata" hidden></video><div id="fb"></div></div>
 <div><h3>Dành cho bố mẹ</h3><ul style="columns:1;list-style:disc;padding-left:20px"><li>Mỗi ngày một bước là đủ. Làm chắc bước này rồi mới sang bước sau.</li><li>Cho bé cầm khối thật, bấm dừng sau mỗi nước và làm theo.</li><li>Ô màu xám trong bài nghĩa là chưa cần để ý mảnh đó.</li><li>Khối rối quá thì sang phần “Tô màu, giải giúp”.</li><li>Giọng đọc trong video: VAIS-1000, giấy phép CC BY 4.0.</li></ul><div id="fbc" style="margin-top:26px"></div></div></div></div>
 </section>
 
@@ -2730,7 +2730,10 @@ L[3].tips[1]='Xoay mặt trên đến khi màu phía trước trùng ô giữa. 
 
 const FB='https://www.facebook.com/watch/?v=',CLIP=[['972502439064424','Cách cầm khối và ký hiệu, tua tới 0:07'],['2077227299900668','Clip riêng: dấu cộng trắng (2:18)','1:18'],['41169702342643004','Clip riêng: góc trắng (1:07)','3:13'],['1000942989328778','Clip riêng: tầng 2 (3:05)','5:30'],['1523433399642130','Clip riêng: dấu cộng vàng (0:37)','7:09'],['2410133053063275','Clip riêng: tầng 3 (5:33)','7:59'],['2410133053063275','Clip riêng: tầng 3 (5:33)','8:33'],['2410133053063275','Clip riêng: tầng 3 (5:33)','9:07']];
 // video/buoc-0..7.mp4: video của từng bước; video/gvhn.mp4: file riêng của gia đình, có thì tự hiện
-$('mv').onerror=()=>$('mp').hidden=true;
+// video/be: video dựng theo màu khối của bé; thiếu thì về video cũ (kèm lời nhắc đổi màu), thiếu nữa mới ẩn
+const SCH_VID='0,1,2,5,3,4';
+function mvSrc(i,be){const v=$('mv'),d=be?'video/be':'video';v.dataset.be=be?1:'';v.dataset.i=i;v.classList.toggle('vu',be);$('vnh').hidden=be||SCH[3]===3;$('fbt').hidden=!be;$('fbt').textContent=`Video gốc nói “trắng” thì bé tìm màu ${VN[SCH[3]]}. Cách xoay giống hệt.`;v.poster=`${d}/buoc-${i}.jpg`;v.src=`${d}/buoc-${i}.mp4`}
+$('mv').onerror=()=>{const v=$('mv');if(v.dataset.be)mvSrc(v.dataset.i,false);else{$('mp').hidden=true;$('vnh').hidden=true}};
 $('gv').onloadedmetadata=()=>{$('gv').hidden=false};
 if(location.protocol==='file:')$('gv').src='video/gvhn.mp4';
 const START=[7,78,193,330,429,479,513,547];
@@ -2752,7 +2755,7 @@ function lesson(i){cur=i;const l=L[i];stepsBar();const b=$('steps').children[i];
   l.cases.forEach((c,k)=>new View($('cases').querySelectorAll('canvas')[k],{still:1,st:c.start,keep:c.keep,hi:c.blocks[0].hi||[],yaw:c.yaw??(c.blocks[0].view===1?-35:35),pitch:c.pitch??28,arrow:c.arrow||null}));
   const c=CLIP[i];$('fbn').innerHTML=(i?`${l.n} bắt đầu ở phút ${c[2]} trong video dài. `:'Phần làm quen ở đầu video, từ 0:07. ')+`<a href="${FB}972502439064424" target="_blank" rel="noopener">Mở video đầy đủ (10:30)</a>${i?` hoặc <a href="${FB}${c[0]}" target="_blank" rel="noopener">${c[1]}</a>`:''}`;
   if(embed)$('fb').innerHTML=`<p>Video đầy đủ, mở sẵn ở ${l.n.toLowerCase()}</p>${fbFrame('972502439064424',START[i],'Video đầy đủ của GVHN')}`,$('fbc').innerHTML=i?`<h3>GVHN: ${c[1].replace('Clip riêng: ','clip ')}</h3>${fbFrame(c[0],0,c[1])}`:'';
-  $('mp').hidden=false;$('mpt').textContent='Video '+l.n.toLowerCase()+': '+l.t.toLowerCase();$('mv').poster=`video/buoc-${i}.jpg`;$('mv').src=`video/buoc-${i}.mp4`;
+  $('mp').hidden=false;$('mpt').textContent='Video '+l.n.toLowerCase()+': '+l.t.toLowerCase();mvSrc(i,SCH.join()===SCH_VID);
   if($('gv').readyState)$('gv').currentTime=START[i];
   P.load(l.demo.start,l.demo.blocks,l.demo)}
 $('steps').onclick=e=>{const b=e.target.closest('button');if(b)location.hash='buoc-'+b.dataset.i};
@@ -2804,7 +2807,7 @@ function setSch(n){if(n.join()===SCH.join())return;store.paint=recolor(pcol,SCH,
 document.addEventListener('click',e=>{const b=e.target.closest('.mid button');if(!b)return;if(b.dataset.s)return setSch([...(b.dataset.s==='be'?SCH_BE:SCH_STD)]);
   const f=+b.dataset.f;if(midA<0){midA=f;return midUI()}if(midA===f){midA=-1;return midUI()}const n=[...SCH];[n[f],n[midA]]=[n[midA],n[f]];midA=-1;setSch(n)});
 midUI(false);
-if(SCH[3]!==3)document.querySelectorAll('.vnote').forEach(e=>{e.hidden=false;e.textContent=`Video giải mặt trắng trước. Khối của bé giải mặt ${VN[SCH[3]]} trước: video nói “trắng” thì bé tìm màu ${VN[SCH[3]]}. Cách xoay giống hệt.`});
+if(SCH[3]!==3)document.querySelectorAll('.vnote').forEach(e=>{if(e.id!=='vnh')e.hidden=false;e.textContent=`Video giải mặt trắng trước. Khối của bé giải mặt ${VN[SCH[3]]} trước: video nói “trắng” thì bé tìm màu ${VN[SCH[3]]}. Cách xoay giống hệt.`});
 function setCols(n){undo.push(pcol);if(undo.length>200)undo.shift();pcol=n;store.paint=pcol;save();autoTurn();paintUI()}
 function goFace(f){pT.off();face=f;paintUI();PV.look(...LOOK[f])}
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.c;paintUI()}};
