@@ -114,7 +114,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 .yl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,215px),1fr));gap:16px;margin-top:20px}.yl button{display:block;padding:0;overflow:hidden;text-align:left;font-size:17px;line-height:1.3}.yl img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--ink)}.yl span{display:block;padding:8px 12px 10px}.yl small{display:block;font-size:14px;font-weight:600;opacity:.75}.yl [aria-current=true]{outline:5px solid var(--r);outline-offset:2px}
 #yp{max-width:min(100%,calc(62vh*16/9));margin:0 auto}
 </style>
-<section id="s-video" hidden data-raw><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w"><div id="yp"></div><h2 id="yt" style="margin-top:14px"></h2><p class="vnote" id="yn" data-raw hidden></p><div class="yl" id="yl"></div><p style="margin-top:18px">Video của kênh GigiLalab trên YouTube, cần có mạng. <a href="https://www.youtube.com/playlist?list=PLzVJyMtGTcjsV6flp3QjjKulgMmJmQvN_" target="_blank" rel="noopener">Mở cả danh sách trên YouTube</a></p></div></div></section>
+<section id="s-video" hidden data-raw><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w"><div id="yp"></div><h2 id="yt" style="margin-top:14px"></h2><p class="vnote" id="yn" data-raw hidden></p><div class="yl" id="yl"></div><p style="margin-top:18px">Video 1 của kênh Rubik Cube, các video còn lại của kênh GigiLalab trên YouTube. Cần có mạng. <a href="https://www.youtube.com/playlist?list=PLzVJyMtGTcjsV6flp3QjjKulgMmJmQvN_" target="_blank" rel="noopener">Mở danh sách GigiLalab trên YouTube</a></p></div></div></section>
 
 <section id="s-to-mau" hidden><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w">
 <div id="paint" class="two"><div class="big"><canvas id="pc" aria-label="Khối Rubik để tô màu" style="touch-action:none"></canvas>
@@ -2745,7 +2745,7 @@ function setSch(n){if(n.join()===SCH.join())return;store.paint=recolor(pcol,SCH,
 document.addEventListener('click',e=>{const b=e.target.closest('.mid button');if(!b)return;if(b.dataset.s)return setSch([...(b.dataset.s==='be'?SCH_BE:SCH_STD)]);
   const f=+b.dataset.f;if(midA<0){midA=f;return midUI()}if(midA===f){midA=-1;return midUI()}const n=[...SCH];[n[f],n[midA]]=[n[midA],n[f]];midA=-1;setSch(n)});
 midUI(false);
-if(SCH[3]!==3)document.querySelectorAll('.vnote').forEach(e=>{e.hidden=false;e.textContent=`Video quay bằng khối có mặt dưới màu trắng. Khối của bé có mặt dưới màu ${VN[SCH[3]]}: video nói “trắng” thì bé tìm màu ${VN[SCH[3]]}. Cách xoay giống hệt.`});
+if(SCH[3]!==3)document.querySelectorAll('.vnote').forEach(e=>{e.hidden=false;e.textContent=`Video giải mặt trắng trước. Khối của bé giải mặt ${VN[SCH[3]]} trước: video nói “trắng” thì bé tìm màu ${VN[SCH[3]]}. Cách xoay giống hệt.`});
 function setCols(n){undo.push(pcol);if(undo.length>200)undo.shift();pcol=n;store.paint=pcol;save();paintUI()}
 function goFace(f){pT.off();face=f;paintUI();PV.look(...LOOK[f])}
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.c;paintUI()}};
@@ -2966,9 +2966,9 @@ P=new Player($('lp'));SP=new Player($('sp'),{on(b){document.querySelectorAll('#t
 PV=new View($('pc'),{free:true,cols:pcol,yaw:14,pitch:16});PV.onTap=i=>{if(i%9===4){$('pm').className='msg';$('pm').textContent='Ô giữa luôn cố định, không cần tô.';return}const n=[...pcol];n[i]=n[i]===pick?null:pick;setCols(n)};
 FV=new View($('fc'),{st:Array.isArray(store.play)&&store.play.length===54?store.play:SOLVED});FV.touch=null;FV.onClick=tock;FV.onTap=about;FV.canDrag=()=>!busy&&!C&&!(G&&G.auto);FV.onDrag=m=>{if(H){m?hMove(m):hShow();return}if(G){m?gMove(m):gShow();return}if(m){counted(m);won();playSave()}};
 /* Playlist YouTube, xếp theo thứ tự học. Số 1 ở cuối: chủ kênh không cho nhúng, phải mở bên YouTube. Rời tab là gỡ khung phát để tắt tiếng. */
-const YT=[['oliXCDC1Fp0','Người mới nên chọn khối nào?','12:43'],['5U6tDl-s1-c','10 mẹo chọn và giữ gìn khối Rubik','12:02'],['9_9jjcrUYvk','Học nhanh các ký hiệu xoay','10:26'],['iYAWgzxRRc4','Giải tầng 1: dấu cộng hay bông hoa?','15:44'],['Zx5Ng5lyaf0','Giải tầng 2','9:26'],['xsMV2FVYg_8','Giải tầng cuối','12:32'],['dnVtMBv_1hI','Các kỷ lục gia Rubik người Việt','9:53'],['xV2MABMk_Dw','40 năm khối Rubik','8:20',1]];
-let yi=3; /* mở sẵn bài tầng 1 */
-function ytShow(i,play){yi=i;const ids=YT.filter(v=>!v[3]).map(v=>v[0]);$('yt').textContent=YT[i][1];$('yn').hidden=SCH[3]===3||i<3||i>5;
+const YT=[['q_ZAmUVX8vM','Giải trọn khối 3x3 cho người mới','18:07'],['oliXCDC1Fp0','Người mới nên chọn khối nào?','12:43'],['5U6tDl-s1-c','10 mẹo chọn và giữ gìn khối Rubik','12:02'],['9_9jjcrUYvk','Học nhanh các ký hiệu xoay','10:26'],['iYAWgzxRRc4','Giải tầng 1: dấu cộng hay bông hoa?','15:44'],['Zx5Ng5lyaf0','Giải tầng 2','9:26'],['xsMV2FVYg_8','Giải tầng cuối','12:32'],['dnVtMBv_1hI','Các kỷ lục gia Rubik người Việt','9:53'],['xV2MABMk_Dw','40 năm khối Rubik','8:20',1]];
+let yi=4; /* mở sẵn bài tầng 1 */
+function ytShow(i,play){yi=i;const ids=YT.filter(v=>!v[3]).map(v=>v[0]);$('yt').textContent=YT[i][1];$('yn').hidden=SCH[3]===3||![0,4,5,6].includes(i);
   $('yp').innerHTML=`<iframe title="${YT[i][1]}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" src="https://www.youtube-nocookie.com/embed/${ids[i]}?rel=0&playsinline=1&hl=vi${play?'&autoplay=1':''}&playlist=${ids.slice(i).join(',')}"></iframe>`;
   $('yl').innerHTML=YT.map((v,k)=>`<button data-i="${k}" aria-current="${k===i}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg"><span>${k+1}. ${v[1]}<small>${v[2]}${v[3]?' · mở bên YouTube':''}</small></span></button>`).join('')}
 $('yl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=YT[b.dataset.i];if(v[3])return void open('https://www.youtube.com/watch?v='+v[0],'_blank','noopener');ytShow(+b.dataset.i,true);scrollTo(0,0)};
