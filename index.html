@@ -105,7 +105,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 <style>
 .pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.pick button{padding:0;min-height:62px;border:3px solid var(--ink);border-radius:12px;font-weight:800;font-size:19px}
 .pick button[aria-pressed=true]{outline:5px solid var(--ink);outline-offset:3px}
-.net{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:350px}.net button{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;aspect-ratio:1;min-height:0;background:var(--ink);border-radius:8px}.net button[aria-current=true]{outline:4px solid var(--r);outline-offset:1px}.net i{border-radius:3px;background:#c3cad6}.net i.x{box-shadow:0 0 0 3px #ff2d9b;position:relative;z-index:1}.pick small{font-size:14px;white-space:nowrap}
+.net{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:350px}.net button{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;aspect-ratio:1;min-height:0;background:var(--ink);border-radius:8px}.net button[aria-current=true]{outline:4px solid var(--r);outline-offset:1px}.mid{margin:10px 0}.mid summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}.mid .six{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:460px;margin:8px 0}.mid .six button{padding:6px 2px;min-height:58px;font-size:14px;line-height:1.2}.mid .six button[aria-pressed=true]{outline:4px solid #ff2d9b;outline-offset:2px}.net i{border-radius:3px;background:#c3cad6}.net i.x{box-shadow:0 0 0 3px #ff2d9b;position:relative;z-index:1}.pick small{font-size:14px;white-space:nowrap}
 .net .U{grid-column:2}.net .L{grid-column:1;grid-row:2}.net .F{grid-row:2;grid-column:2}.net .R{grid-row:2;grid-column:3}.net .B{grid-row:2;grid-column:4}.net .D{grid-row:3;grid-column:2}
 .big canvas{height:clamp(300px,52vh,480px)}.msg{background:#fff;border-radius:12px;padding:12px 16px;font-weight:600}.msg.bad{background:var(--r);color:#fff}
 .toc{display:flex;flex-wrap:wrap;gap:6px}.toc button{min-height:44px;padding:2px 12px;font-size:16px}.toc [aria-current=true]{background:var(--ink);color:#fff}
@@ -115,7 +115,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 <div class="txt"><h2 id="pt"></h2><p class="lead" id="ph"></p>
 <div class="pick" id="pick" role="group" aria-label="Chọn màu"></div>
 <div class="row"><button class="blue" id="pn">Mặt tiếp theo</button><button id="pu">Hoàn tác</button><button id="px">Xoá hết</button><button id="pe">Tô thử khối mẫu</button></div>
-<div class="net" id="net"></div>
+<div class="net" id="net"></div><details class="mid" data-raw></details>
 <p class="msg" id="pm" role="status"></p><button id="pb" hidden>Tới ô nhầm</button>
 <div class="row"><button class="go" id="s7">Giải theo 7 bước</button><button class="blue" id="sf">Giải nhanh, khoảng 20 nước</button></div></div></div>
 <div id="sol" hidden><div class="row" style="margin-bottom:12px"><button id="sb">Quay lại tô màu</button><div class="toc" id="toc"></div></div>
@@ -134,7 +134,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 <h2 id="ct"></h2><p class="lead" id="ch"></p>
 <p class="msg" id="cm" role="status"></p><button id="cb" hidden>Tới ô nhầm</button>
 <div class="row" id="ce"><button class="go" id="c1">Chơi khối này</button><button class="blue" id="c2">Hướng dẫn giải</button><button class="blue" id="c3">Giải nhanh, khoảng 20 nước</button></div>
-<div class="net" id="cn"></div>
+<div class="net" id="cn"></div><details class="mid" data-raw></details>
 <div class="row"><button id="cu">Hoàn tác</button><button id="cx">Xoá hết</button><button id="cq">Thôi tô màu</button></div></div>
 <div id="hp" class="txt" hidden><h2 id="ht"></h2><p class="msg" id="hm" role="status"></p>
 <div class="now" id="hn"></div>
@@ -2398,13 +2398,27 @@ THE SOFTWARE.
 <script>
 {
 const $=i=>document.getElementById(i);
-const HEX=['#ffd500','#d3203b','#0b5bd3','#ffffff','#ff7a00','#0a9e4a'],GRAY='#8d95a5',EMPTY='#c3cad6',PINK='#ff2d9b';
+const STD=['#ffd500','#d3203b','#0b5bd3','#ffffff','#ff7a00','#0a9e4a'],HEX=[...STD],GRAY='#8d95a5',EMPTY='#c3cad6',PINK='#ff2d9b';
 const WORD={R:'Phải lên',"R'":'Phải xuống',L:'Trái xuống',"L'":'Trái lên',U:'Trên sang trái',"U'":'Trên sang phải',D:'Dưới sang phải',"D'":'Dưới sang trái',F:'Trước vặn sang phải',"F'":'Trước vặn sang trái',B:'Sau sang trái',"B'":'Sau sang phải',y:'Quay cả khối sang trái',"y'":'Quay cả khối sang phải',y2:'Quay cả khối nửa vòng'};
 const word=m=>WORD[m]||WORD[m[0]]+', 2 lần';
 const TIP={R:'phải ↑',"R'":'phải ↓',L:'trái ↓',"L'":'trái ↑',U:'trên ←',"U'":'trên →',D:'dưới →',"D'":'dưới ←',F:'trước ↻',"F'":'trước ↺',B:'sau ←',"B'":'sau →',y:'cả khối',"y'":'cả khối',y2:'cả khối'};
 const big=m=>m[0]==='y'?(m==='y'?'←':m==='y2'?'½ vòng':'→'):m,tip=m=>TIP[m]||TIP[m[0]].split(' ')[0]+' ×2';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let store={done:{},paint:null};try{store={...store,...JSON.parse(localStorage.getItem('rubik-be')||'{}')}}catch(e){}
+/* Màu 6 ô giữa: SCH[mặt] = màu thật của ô giữa mặt đó (trên, phải, trước, dưới, trái, sau; số theo VN).
+   Lõi vẫn tính theo mặt; chỉ màu hiện ra và tên màu trong chữ, giọng đọc đổi theo SCH. */
+const SCH_BE=[0,1,2,5,3,4],SCH_STD=[0,1,2,3,4,5],okSch=v=>Array.isArray(v)&&v.length===6&&[...v].sort().join()==='0,1,2,3,4,5';
+const recolor=(p,from,to)=>p.map((c,i)=>c==null||i%9===4?c:to.indexOf(from[c]));
+const goodPaint=p=>Array.isArray(p)&&p.length===54;
+if(!okSch(store.sch)){if(goodPaint(store.paint))store.paint=recolor(store.paint,SCH_STD,SCH_BE);store.sch=SCH_BE;try{localStorage.setItem('rubik-be',JSON.stringify(store))}catch(e){}}
+const SCH=store.sch;SCH.forEach((c,f)=>HEX[f]=STD[c]);
+const tr=t=>t.replace(/(xanh dương|xanh lá|trắng|vàng|cam|đỏ)(?!\p{L})/giu,(w,_,at)=>{const pre=t.slice(Math.max(0,at-4),at).toLowerCase();if(/\p{L}$/u.test(pre)||pre==='nút '||pre==='nền ')return w;
+  const o=VN[SCH[VN.indexOf(w.toLowerCase())]];return w[0]===w[0].toLowerCase()?o:o[0].toUpperCase()+o.slice(1)});
+{const last=new WeakMap(),AT_=['aria-label','alt','title'];
+ const txt=n=>{if(/^(SCRIPT|STYLE)$/.test(n.parentNode?.nodeName)||n.parentElement?.closest('[data-raw]')||last.get(n)===n.nodeValue)return;const v=tr(n.nodeValue);last.set(n,v);if(v!==n.nodeValue)n.nodeValue=v};
+ const att=e=>{if(e.closest('[data-raw]'))return;const m=last.get(e)||{};AT_.forEach(a=>{const v=e.getAttribute(a);if(v==null||m[a]===v)return;m[a]=tr(v);if(m[a]!==v)e.setAttribute(a,m[a])});last.set(e,m)};
+ const walk=n=>{if(n.nodeType===3)return txt(n);if(n.nodeType!==1)return;att(n);const w=document.createTreeWalker(n,5);while(w.nextNode())w.currentNode.nodeType===3?txt(w.currentNode):att(w.currentNode)};
+ if(SCH.some((c,f)=>c!==f)){walk(document.body);new MutationObserver(l=>l.forEach(r=>r.type==='childList'?r.addedNodes.forEach(walk):r.type==='attributes'?att(r.target):txt(r.target))).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT_})}}
 const save=()=>{try{localStorage.setItem('rubik-be',JSON.stringify(store))}catch(e){}};
 
 /* ===== Vẽ khối 3D bằng canvas ===== */
@@ -2504,7 +2518,7 @@ const synth=window.speechSynthesis;let vi=null,voiceOn=true;
 const findVoice=()=>{try{vi=synth?.getVoices().find(v=>/^vi/i.test(v.lang))||null}catch(e){}document.querySelectorAll('.vo').forEach(voLabel)};
 const voLabel=b=>{b.textContent=vi?(voiceOn?'Tắt tiếng':'Bật tiếng'):'Máy chưa có giọng Việt';b.disabled=!vi};
 const hush=()=>{try{synth?.cancel()}catch(e){}};
-function speak(t){hush();const quiet=1100+t.length*52;if(!vi||!voiceOn)return wait(quiet);
+function speak(t){t=tr(t);hush();const quiet=1100+t.length*52;if(!vi||!voiceOn)return wait(quiet);
   return new Promise(r=>{const u=new SpeechSynthesisUtterance(t.replace(/'/g,' phẩy').replace(/–/g,' '));u.voice=vi;u.lang='vi-VN';u.rate=.95;u.onend=u.onerror=()=>r();setTimeout(r,3000+t.length*110);try{synth.speak(u)}catch(e){r()}window._u=u})}
 
 function party(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<44;i++){const d=document.createElement('div');d.className='cf';d.style.cssText=`left:${Math.random()*100}%;background:${HEX[i%6]};animation-delay:${Math.random()*.7}s;box-shadow:0 0 0 2px #12151d`;document.body.append(d);setTimeout(()=>d.remove(),3400)}}
@@ -2704,7 +2718,7 @@ const ORDER=[2,1,5,4,0,3],LOOK={2:[14,16],1:[104,16],5:[194,16],4:[284,16],0:[0,
 const HOW={2:'Cầm khối: ô giữa vàng ở trên, xanh dương nhìn về phía bé.',1:'Quay cả khối sang trái một lần. Vàng vẫn ở trên.',5:'Quay cả khối sang trái thêm một lần. Vàng vẫn ở trên.',4:'Quay cả khối sang trái thêm một lần nữa. Vàng vẫn ở trên.',0:'Quay về mặt xanh dương, rồi ngả mặt trên về phía bé. Xanh dương nằm ở cạnh dưới.',3:'Quay về mặt xanh dương, rồi ngả mặt dưới về phía bé. Xanh dương nằm ở cạnh trên.'};
 const blank=()=>Array.from({length:54},(_,i)=>i%9===4?Math.floor(i/9):null);
 let pcol=Array.isArray(store.paint)&&store.paint.length===54?store.paint:blank(),face=2,pick=0,undo=[],PV,SP,solved=null;
-const pickHtml=()=>{const cnt=[0,0,0,0,0,0];pcol.forEach(c=>c!=null&&cnt[c]++);return HEX.map((h,c)=>`<button data-c="${c}" aria-pressed="${c===pick}" aria-label="Màu ${VN[c]}, ${cnt[c]>9?'thừa '+(cnt[c]-9):'còn '+(9-cnt[c])} ô" style="background:${h};color:${[0,3,4].includes(c)?'#101c38':'#fff'}">${cnt[c]>9?`<small>thừa ${cnt[c]-9}</small>`:9-cnt[c]}</button>`).join('')};
+const pickHtml=()=>{const cnt=[0,0,0,0,0,0];pcol.forEach(c=>c!=null&&cnt[c]++);return HEX.map((h,c)=>`<button data-c="${c}" aria-pressed="${c===pick}" aria-label="Màu ${VN[c]}, ${cnt[c]>9?'thừa '+(cnt[c]-9):'còn '+(9-cnt[c])} ô" style="background:${h};color:${[0,3,4].includes(SCH[c])?'#101c38':'#fff'}">${cnt[c]>9?`<small>thừa ${cnt[c]-9}</small>`:9-cnt[c]}</button>`).join('')};
 const netHtml=(bad=[])=>[0,1,2,3,4,5].map(f=>`<button class="${FN[f]}" data-f="${f}" aria-current="${f===face}" aria-label="Mặt ${VN[f]}">${Array.from({length:9},(_,k)=>{const c=pcol[f*9+k];return`<i${bad.includes(f*9+k)?' class="x"':''} style="${c==null?'':'background:'+HEX[c]}"></i>`}).join('')}</button>`).join('');
 const faceFull=f=>pcol.slice(f*9,f*9+9).every(c=>c!=null);
 function paintUI(){const ck=check(pcol);
@@ -2718,6 +2732,12 @@ function paintUI(){const ck=check(pcol);
 const badFaces=()=>ORDER.filter(f=>(check(pcol).bad||[]).some(i=>Math.floor(i/9)===f)),nextBad=()=>{const v=badFaces();return v[(v.indexOf(face)+1)%v.length]};
 const badBtn=(id,ck)=>{$(id).hidden=!(ck.bad||[]).length||!badFaces().some(f=>f!==face)};
 $('pb').onclick=()=>goFace(nextBad());
+const MIDN=['Trên','Phải','Trước','Dưới','Trái','Sau'];let midA=-1;
+function midUI(open){document.querySelectorAll('.mid').forEach(d=>{const o=open??d.open;d.innerHTML=`<summary>Ô giữa khác khối của bé?</summary><p>Cầm khối thật, ô giữa ${VN[SCH[0]]} ở trên, ${VN[SCH[2]]} nhìn về phía bé. Màu ô giữa nào khác hình thì chạm hai ô bên dưới để đổi chỗ cho nhau.</p><div class="six">${SCH.map((c,f)=>`<button data-f="${f}" aria-pressed="${f===midA}" style="background:${STD[c]};color:${[0,3,4].includes(c)?'#101c38':'#fff'}">${MIDN[f]}<br>${VN[c]}</button>`).join('')}</div><div class="row"><button data-s="be"${SCH.join()===SCH_BE.join()?' disabled':''}>Khối của bé</button><button data-s="std"${SCH.join()===SCH_STD.join()?' disabled':''}>Khối kiểu chuẩn</button></div>`;d.open=o})}
+function setSch(n){if(n.join()===SCH.join())return;store.paint=recolor(pcol,SCH,n);store.sch=n;save();try{sessionStorage.setItem('rb_mid',$('cp').hidden?'to-mau':'choi')}catch(e){}location.reload()}
+document.addEventListener('click',e=>{const b=e.target.closest('.mid button');if(!b)return;if(b.dataset.s)return setSch([...(b.dataset.s==='be'?SCH_BE:SCH_STD)]);
+  const f=+b.dataset.f;if(midA<0){midA=f;return midUI()}if(midA===f){midA=-1;return midUI()}const n=[...SCH];[n[f],n[midA]]=[n[midA],n[f]];midA=-1;setSch(n)});
+midUI(false);
 function setCols(n){undo.push(pcol);if(undo.length>200)undo.shift();pcol=n;store.paint=pcol;save();paintUI()}
 function goFace(f){face=f;paintUI();PV.look(...LOOK[f])}
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.c;paintUI()}};
@@ -2947,7 +2967,8 @@ $('gf').onsubmit=async e=>{e.preventDefault();const inp=$('gi'),bt=$('gf').query
     if([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')==='5bef5c8d38c00400a1acc8b228307ae6d734275b15f793ca89b738a27fafb87d'){try{localStorage.setItem('rb_gate','ok')}catch(e){}inp.blur();document.documentElement.classList.remove('lock');route()}
     else{inp.value='';inp.focus();err('Sai mật khẩu, thử lại nhé!')}}catch(e){err('Trình duyệt này không mở khoá được. Thử Safari hoặc Chrome mới hơn nhé.')}
   bt.disabled=false};
-window._app={get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get touring(){return !!tourTk},get busy(){return busy},mv,run,solve7,upright,whyOf,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
+window._app={SCH,tr,get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get touring(){return !!tourTk},get busy(){return busy},mv,run,solve7,upright,whyOf,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
 }
+try{const m=sessionStorage.getItem('rb_mid');sessionStorage.removeItem('rb_mid');if(m&&!document.documentElement.classList.contains('lock')){if(m==='choi')cStart();midUI(true)}}catch(e){}
 </script>
 </body></html>
