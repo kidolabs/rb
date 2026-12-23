@@ -105,7 +105,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 <style>
 .pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.pick button{padding:0;min-height:62px;border:3px solid var(--ink);border-radius:12px;font-weight:800;font-size:19px}
 .pick button[aria-pressed=true]{outline:5px solid var(--ink);outline-offset:3px}
-.net{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:350px}.net button{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;aspect-ratio:1;min-height:0;background:var(--ink);border-radius:8px}.net button[aria-current=true]{outline:4px solid var(--r);outline-offset:1px}.net i{border-radius:3px;background:#c3cad6}
+.net{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:350px}.net button{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;aspect-ratio:1;min-height:0;background:var(--ink);border-radius:8px}.net button[aria-current=true]{outline:4px solid var(--r);outline-offset:1px}.net i{border-radius:3px;background:#c3cad6}.net i.x{box-shadow:0 0 0 3px #ff2d9b;position:relative;z-index:1}.pick small{font-size:14px;white-space:nowrap}
 .net .U{grid-column:2}.net .L{grid-column:1;grid-row:2}.net .F{grid-row:2;grid-column:2}.net .R{grid-row:2;grid-column:3}.net .B{grid-row:2;grid-column:4}.net .D{grid-row:3;grid-column:2}
 .big canvas{height:clamp(300px,52vh,480px)}.msg{background:#fff;border-radius:12px;padding:12px 16px;font-weight:600}.msg.bad{background:var(--r);color:#fff}
 .toc{display:flex;flex-wrap:wrap;gap:6px}.toc button{min-height:44px;padding:2px 12px;font-size:16px}.toc [aria-current=true]{background:var(--ink);color:#fff}
@@ -116,7 +116,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 <div class="pick" id="pick" role="group" aria-label="Chọn màu"></div>
 <div class="row"><button class="blue" id="pn">Mặt tiếp theo</button><button id="pu">Hoàn tác</button><button id="px">Xoá hết</button><button id="pe">Tô thử khối mẫu</button></div>
 <div class="net" id="net"></div>
-<p class="msg" id="pm" role="status"></p>
+<p class="msg" id="pm" role="status"></p><button id="pb" hidden>Tới ô nhầm</button>
 <div class="row"><button class="go" id="s7">Giải theo 7 bước</button><button class="blue" id="sf">Giải nhanh, khoảng 20 nước</button></div></div></div>
 <div id="sol" hidden><div class="row" style="margin-bottom:12px"><button id="sb">Quay lại tô màu</button><div class="toc" id="toc"></div></div>
 <div class="two"><div id="sp"></div><div class="txt"><h2 id="st"></h2><p class="lead" id="ss"></p><p>Cầm khối thật giống hệt hình: <b>vàng ở trên, xanh dương ở trước, đỏ bên phải</b>. Bấm nút mũi tên phải để đi từng nước, làm xong trên khối thật rồi mới bấm tiếp.</p><p>Lỡ tay xoay sai? Bấm mũi tên trái để xem lại nước trước, hoặc tô lại từ đầu.</p></div></div></div>
@@ -127,8 +127,15 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 <div class="row" style="justify-content:center;margin-top:8px"><button id="fo" aria-pressed="false">Quay cả khối</button><button id="fv">Nhìn thẳng lại</button><button class="blue" id="fw">Quay xem xung quanh</button><button id="fk"></button></div><p class="around" id="fz" role="status" hidden></p></div>
 <div class="txt"><div id="play" class="txt"><h2 id="ft"></h2><p class="lead" id="fm" role="status"></p>
 <div><b>Tự xáo khối</b><div class="row" id="mix" style="margin-top:4px"><button class="go" data-n="3">Dễ, 3 nước</button><button class="go" data-n="8">Vừa, 8 nước</button><button class="go" data-n="20">Khó, 20 nước</button><button class="blue" id="hs">Xáo theo trên tay</button></div></div>
+<div><b>Khối thật của bé đang rối?</b><div class="row" style="margin-top:4px"><button class="go" id="cs">Tô màu khối của bé</button></div></div>
 <div class="row"><button class="blue" id="fg">Gợi ý</button><button class="blue" id="fh">Hướng dẫn giải</button><button id="fu">Hoàn tác</button><button id="fr">Về ban đầu</button></div>
 <div class="pad" id="fpad"></div></div>
+<div id="cp" class="txt" hidden><div class="pick" id="ck" role="group" aria-label="Chọn màu"></div>
+<h2 id="ct"></h2><p class="lead" id="ch"></p>
+<p class="msg" id="cm" role="status"></p><button id="cb" hidden>Tới ô nhầm</button>
+<div class="row" id="ce"><button class="go" id="c1">Chơi khối này</button><button class="blue" id="c2">Hướng dẫn giải</button><button class="blue" id="c3">Giải nhanh, khoảng 20 nước</button></div>
+<div class="net" id="cn"></div>
+<div class="row"><button id="cu">Hoàn tác</button><button id="cx">Xoá hết</button><button id="cq">Thôi tô màu</button></div></div>
 <div id="hp" class="txt" hidden><h2 id="ht"></h2><p class="msg" id="hm" role="status"></p>
 <div class="now" id="hn"></div>
 <div class="row" id="hr"><button class="go" id="h1">Đã xoay trên tay, nước tiếp</button><button id="hu">Lùi 1 nước</button></div>
@@ -146,10 +153,10 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 <div class="row"><button id="gsp"></button><button id="gvo" class="vo"></button><button id="gx">Tắt hướng dẫn</button></div>
 </div></div></div></div></section>
 <style>
-.around{margin:10px auto 0;text-align:center;font-weight:700;font-size:18px}
+#s-choi.paint .big .row{display:none}.around{margin:10px auto 0;text-align:center;font-weight:700;font-size:18px}
 .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:340px;margin-top:8px}.mini>div{text-align:center;font:600 14px/1.3 'Be Vietnam Pro',sans-serif}.mini>div>div{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;background:var(--ink);border-radius:7px;aspect-ratio:1}.mini i{border-radius:3px}
 .mini .U{grid-column:2}.mini .L{grid-row:2;grid-column:1}.mini .F{grid-row:2;grid-column:2}.mini .R{grid-row:2;grid-column:3}.mini .B{grid-row:2;grid-column:4}.mini .D{grid-row:3;grid-column:2}
-#hp h2{font-size:clamp(28px,4vw,38px)}#hm{font-size:18px}#hm.no{background:var(--r);color:#fff}
+#cp h2,#hp h2{font-size:clamp(28px,4vw,38px)}#hm{font-size:18px}#hm.no{background:var(--r);color:#fff}
 #fo[aria-pressed=true]{background:var(--ink);color:#fff}
 .gbar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.gbar i{font:800 16px/1 'Baloo 2',sans-serif;text-align:center;padding:8px 0 6px;border-radius:8px;background:#fff}.gbar i.ok{background:var(--b);color:#fff}.gbar i.on{background:var(--r);color:#fff}
 #gd h2{font-size:clamp(28px,4vw,38px)}#gs.no{background:var(--r);color:#fff}#gs{font-size:18px}
@@ -292,8 +299,18 @@ const CORN=PIECES.filter(p=>p.length===3).map(cw),EDGE=PIECES.filter(p=>p.length
 function check(cols){
   const cnt=[0,0,0,0,0,0];cols.forEach(c=>c!=null&&cnt[c]++);
   const left=54-cnt.reduce((a,b)=>a+b);
+  // soát ngay khi đang tô: nhóm ô không khớp mảnh nào trên khối thật, hoặc một mảnh xuất hiện hai lần
+  const wrong=[],seen=new Map(),twice=[];
+  for(const L of [CORN,EDGE])for(const slot of L){const c=slot.map(i=>cols[i]),n=slot.length;if(c.every(x=>x==null))continue;
+    const h=L.find(h=>slot.some((_,r)=>slot.every((_,j)=>{const x=c[(j+r)%n];return x==null||x===col(h[j])})));
+    if(!h)wrong.push(slot);else if(!c.includes(null)){if(seen.has(h))twice.push([seen.get(h),slot]);else seen.set(h,slot)}}
+  const nm=v=>(v.length===3?'Góc ':'Cạnh ')+v.filter(i=>cols[i]!=null).map(i=>VN[cols[i]]).join(' – ');
+  const ov=cnt.findIndex(n=>n>9),more=ov<0?'':` Màu ${VN[ov]} cũng đang thừa ${cnt[ov]-9} ô.`;
+  if(wrong.length)return{err:(wrong.length===1?nm(wrong[0])+' không có trên khối Rubik.':`Có ${wrong.length} chỗ tô nhầm, ví dụ ${nm(wrong[0]).toLowerCase()} không có trên khối Rubik.`)+' So các ô viền hồng với khối thật nhé.'+more,bad:wrong.flat().filter(i=>cols[i]!=null)};
+  if(twice.length)return{err:`${nm(twice[0][0])} bị tô ở hai chỗ, mà khối chỉ có một. Một trong hai chỗ viền hồng bị nhầm.`,bad:twice.flat(2)};
   const over=cnt.findIndex(n=>n>9);
-  if(over>=0)return{err:`Màu ${VN[over]} đang có ${cnt[over]} ô, nhưng mỗi màu chỉ có đúng 9 ô. Tìm ô tô nhầm nhé.`,bad:[]};
+  if(over>=0){const of=L=>L.flat().filter(i=>cols[i]===over),bad=[CORN,EDGE].map(of).filter(v=>v.length>4).flat();
+    return{err:`Màu ${VN[over]} đang có ${cnt[over]} ô, thừa ${cnt[over]-9} ô. Ô nhầm nằm trong các ô viền hồng.`,bad}}
   if(left)return{left};
   const st=new Array(54),used=new Map();
   for(let f=0;f<6;f++)st[f*9+4]=f*9+4;
@@ -2442,8 +2459,10 @@ class View{
   bind(){const cv=this.cv;let s=null;
     const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
     cv.addEventListener('pointerdown',e=>{if(s)return;this.snap&&this.snap();this.glide=null;const [x,y]=at(e);s={id:e.pointerId,x,y,ox:x,oy:y,i:this.hit(x,y),used:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}
+      if(this.onPaint&&s.i>=0){s.used=true;s.last=s.i;this.onPaint(s.i,true);return}
       if(this.onDrag&&s.i>=0&&!this.orbit&&this.canDrag()){this.touch=s.i;this.draw()}});
     cv.addEventListener('pointermove',e=>{if(!s||e.pointerId!==s.id)return;const [x,y]=at(e);
+      if(this.onPaint&&s.i>=0){const k=this.hit(x,y);if(k>=0&&k!==s.last&&Math.floor(k/9)===Math.floor(s.i/9)){s.last=k;this.onPaint(k,false)}return}
       if(this.onDrag&&s.i>=0&&!this.orbit){this.drag(s,x-s.ox,y-s.oy);return}
       if(this.onSwipe&&s.i>=0&&!s.orb){if(s.used)return;const dx=x-s.ox,dy=y-s.oy;if(Math.hypot(dx,dy)<22)return;const m=this.swipe(s.i,dx,dy);if(m){s.used=true;this.onSwipe(m);return}s.orb=true}
       if(Math.hypot(x-s.ox,y-s.oy)>8)s.moved=true;
@@ -2452,6 +2471,7 @@ class View{
         else{this.yaw-=(x-s.x)*.5;this.pitch=Math.max(-75,Math.min(75,this.pitch+(y-s.y)*.5))}
         this.draw()}s.x=x;s.y=y});
     const end=(e,cancel)=>{if(!s||e.pointerId!==s.id)return;const d=s;s=null;if(this.touch!=null){this.touch=null;this.draw()}
+      if(d.last!=null){this.onPaintEnd&&this.onPaintEnd();return}
       if(d.d){this.drop(d.d,cancel);return}
       if(this.onDrag&&d.moved&&!cancel&&performance.now()-d.t<60&&Math.hypot(d.vx,d.vy)>.08)this.coast(d.vx,d.vy);
       if(!cancel&&!d.moved&&!d.used&&!d.dead&&d.i>=0&&this.onTap)this.onTap(d.i)};
@@ -2684,15 +2704,20 @@ const ORDER=[2,1,5,4,0,3],LOOK={2:[14,16],1:[104,16],5:[194,16],4:[284,16],0:[0,
 const HOW={2:'Cầm khối: ô giữa vàng ở trên, xanh dương nhìn về phía bé.',1:'Quay cả khối sang trái một lần. Vàng vẫn ở trên.',5:'Quay cả khối sang trái thêm một lần. Vàng vẫn ở trên.',4:'Quay cả khối sang trái thêm một lần nữa. Vàng vẫn ở trên.',0:'Quay về mặt xanh dương, rồi ngả mặt trên về phía bé. Xanh dương nằm ở cạnh dưới.',3:'Quay về mặt xanh dương, rồi ngả mặt dưới về phía bé. Xanh dương nằm ở cạnh trên.'};
 const blank=()=>Array.from({length:54},(_,i)=>i%9===4?Math.floor(i/9):null);
 let pcol=Array.isArray(store.paint)&&store.paint.length===54?store.paint:blank(),face=2,pick=0,undo=[],PV,SP,solved=null;
-function paintUI(){const ck=check(pcol),cnt=[0,0,0,0,0,0];pcol.forEach(c=>c!=null&&cnt[c]++);
+const pickHtml=()=>{const cnt=[0,0,0,0,0,0];pcol.forEach(c=>c!=null&&cnt[c]++);return HEX.map((h,c)=>`<button data-c="${c}" aria-pressed="${c===pick}" aria-label="Màu ${VN[c]}, ${cnt[c]>9?'thừa '+(cnt[c]-9):'còn '+(9-cnt[c])} ô" style="background:${h};color:${[0,3,4].includes(c)?'#101c38':'#fff'}">${cnt[c]>9?`<small>thừa ${cnt[c]-9}</small>`:9-cnt[c]}</button>`).join('')};
+const netHtml=(bad=[])=>[0,1,2,3,4,5].map(f=>`<button class="${FN[f]}" data-f="${f}" aria-current="${f===face}" aria-label="Mặt ${VN[f]}">${Array.from({length:9},(_,k)=>{const c=pcol[f*9+k];return`<i${bad.includes(f*9+k)?' class="x"':''} style="${c==null?'':'background:'+HEX[c]}"></i>`}).join('')}</button>`).join('');
+const faceFull=f=>pcol.slice(f*9,f*9+9).every(c=>c!=null);
+function paintUI(){const ck=check(pcol);
   $('pt').textContent='Tô mặt '+VN[face];$('ph').textContent=HOW[face]+' Chọn màu rồi chạm vào từng ô trên khối.';
-  $('pick').innerHTML=HEX.map((h,c)=>`<button data-c="${c}" aria-pressed="${c===pick}" aria-label="Màu ${VN[c]}, còn ${9-cnt[c]} ô" style="background:${h};color:${[0,3,4].includes(c)?'#101c38':'#fff'}">${9-cnt[c]}</button>`).join('');
-  $('net').innerHTML=[0,1,2,3,4,5].map(f=>`<button class="${FN[f]}" data-f="${f}" aria-current="${f===face}" aria-label="Mặt ${VN[f]}">${Array.from({length:9},(_,k)=>{const c=pcol[f*9+k];return`<i style="${c==null?'':'background:'+HEX[c]}"></i>`}).join('')}</button>`).join('');
+  $('pick').innerHTML=pickHtml();$('net').innerHTML=netHtml(ck.bad);
   const full=[0,1,2,3,4,5].map(f=>pcol.slice(f*9,f*9+9).every(c=>c!=null));
   $('pn').className=full[face]&&!full.every(Boolean)?'go':'blue';$('pu').disabled=!undo.length;
   $('pm').className='msg'+(ck.err?' bad':'');$('pm').textContent=ck.err||(ck.ok?(isSolved(ck.st)?'Khối này đã giải xong rồi!':'Tô xong rồi! Chọn cách giải bên dưới.'):`Còn ${ck.left} ô chưa tô. Số trên mỗi màu là số ô còn lại.`);
   $('s7').disabled=$('sf').disabled=!ck.ok||isSolved(ck.st);solved=ck.ok?ck.st:null;
-  PV.cols=pcol;PV.hi=ck.bad||[];PV.draw()}
+  badBtn('pb',ck);PV.cols=pcol;PV.hi=ck.bad||[];PV.draw()}
+const badFaces=()=>ORDER.filter(f=>(check(pcol).bad||[]).some(i=>Math.floor(i/9)===f)),nextBad=()=>{const v=badFaces();return v[(v.indexOf(face)+1)%v.length]};
+const badBtn=(id,ck)=>{$(id).hidden=!(ck.bad||[]).length||!badFaces().some(f=>f!==face)};
+$('pb').onclick=()=>goFace(nextBad());
 function setCols(n){undo.push(pcol);if(undo.length>200)undo.shift();pcol=n;store.paint=pcol;save();paintUI()}
 function goFace(f){face=f;paintUI();PV.look(...LOOK[f])}
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.c;paintUI()}};
@@ -2718,7 +2743,7 @@ $('sf').onclick=async()=>{const st=solved,b=$('sf'),tx=b.textContent;b.disabled=
       const t=setTimeout(()=>no('chậm'),60000);wk.onmessage=e=>{clearTimeout(t);e.data.m!=null?ok(seq(e.data.m)):no(e.data.err)};wk.onerror=e=>{clearTimeout(t);no(e.message)};wk.postMessage(str)});
     if(!isSolved(run(st,ms)))throw'sai';
     const bs=[];for(let i=0;i<ms.length;i+=5){const m=ms.slice(i,i+5);bs.push({say:`Đoạn ${i/5+1} trong ${Math.ceil(ms.length/5)}: xoay ${m.length} nước. Giữ nguyên cách cầm, không quay cả khối.`,moves:m,hi:[]})}
-    if(st===solved&&!$('paint').hidden)showSol(st,bs,'Giải nhanh',`Chỉ ${ms.length} nước là xong.`)
+    if(solved&&st.join()===solved.join()&&!$('paint').hidden)showSol(st,bs,'Giải nhanh',`Chỉ ${ms.length} nước là xong.`)
   }catch(e){wk?.terminate();wk=null;$('pm').className='msg bad';$('pm').textContent='Máy này không tính được cách ngắn. Bấm “Giải theo 7 bước” nhé.'}
   b.textContent=tx;b.disabled=!solved};
 
@@ -2787,6 +2812,34 @@ $('h2').onclick=()=>{tourOff();if(busy)return;hOff();quiet();mixed=true;front();
 $('h3').onclick=()=>{tourOff();if(busy)return;hOff();$('fh').onclick()};
 $('hx').onclick=()=>{tourOff();if(busy)return;hOff();quiet();mixed=!isSolved(FV.st);tell(...HI)};
 
+/* ===== Tô màu khối thật ngay trong tab Chơi (chung dữ liệu với tab Tô màu) ===== */
+const same=(a,b)=>a.join()===b.join();
+let C=null;
+function cUI(){const ck=check(pcol),done=ck.ok&&isSolved(ck.st);
+  $('ct').textContent=ck.ok?'Tô xong rồi!':'Tô mặt '+VN[face];$('ch').textContent=ck.ok?'Cầm khối thật vàng ở trên, xanh dương ở trước, rồi chọn một nút bên dưới.':HOW[face]+' Chọn màu rồi chạm hoặc vuốt qua các ô. Đủ 9 ô thì khối tự quay sang mặt sau.';
+  $('ck').innerHTML=pickHtml();$('cn').innerHTML=netHtml(ck.bad);
+  $('cm').className='msg'+(ck.err?' bad':'');$('cm').textContent=ck.err||(ck.ok?(done?'Khối này đã giải xong rồi!':'Màu hợp lệ, giải được.'):`Còn ${ck.left} ô chưa tô. Số trên mỗi màu là số ô còn lại.`);
+  $('ce').hidden=!ck.ok||done;$('cu').disabled=!undo.length;C.st=ck.ok?ck.st:null;
+  badBtn('cb',ck);FV.cols=pcol;FV.hi=ck.bad||[];FV.arrow=null;FV.draw()}
+const cFace=f=>{face=f;cUI();FV.look(...LOOK[f],450)};
+const cSave=()=>{store.paint=pcol;save()};
+function cStart(){tourOff();if(busy||G||H)return;FV.stop();quiet();C={};FV.orbit=false;$('fo').setAttribute('aria-pressed',false);
+  FV.onPaint=(i,first)=>{if(i%9===4){if(first){pick=Math.floor(i/9);C.val=pick;undo.push(pcol);cUI()}return}
+    if(first){undo.push(pcol);if(undo.length>200)undo.shift();C.val=pcol[i]===pick?null:pick;face=Math.floor(i/9)}
+    if(pcol[i]===C.val)return;pcol=[...pcol];pcol[i]=C.val;cUI()};
+  FV.onPaintEnd=()=>{if(undo.length&&same(undo[undo.length-1].map(String),pcol.map(String)))undo.pop();cSave();cUI();
+    if(C.val!=null&&faceFull(face)&&!badFaces().includes(face)){const k=ORDER.indexOf(face),n=[1,2,3,4,5].map(d=>ORDER[(k+d)%6]).find(f=>!faceFull(f));if(n!=null)cFace(n)}};
+  $('play').hidden=true;$('cp').hidden=false;$('s-choi').classList.add('guide','paint');cFace(ORDER.find(f=>!faceFull(f))??2);seeCube()}
+function cOff(){C=null;FV.onPaint=FV.onPaintEnd=null;FV.cols=null;clean();$('cp').hidden=true;$('play').hidden=false;$('s-choi').classList.remove('guide','paint');front()}
+function cTake(){tourOff();const st=C&&C.st;if(!st)return false;cOff();quiet();FV.st=st;mixed=true;FV.draw();playSave();return true}
+$('cs').onclick=cStart;$('cb').onclick=()=>{tourOff();cFace(nextBad())};$('ck').onclick=e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.c;cUI()}};
+$('cn').onclick=e=>{const b=e.target.closest('button');if(b){tourOff();cFace(+b.dataset.f)}};
+$('cu').onclick=()=>{if(undo.length){pcol=undo.pop();cSave();cUI()}};$('cx').onclick=()=>{undo.push(pcol);pcol=blank();cSave();tourOff();cFace(2)};
+$('cq').onclick=()=>{tourOff();cOff();tell(...HI)};
+$('c1').onclick=()=>{if(cTake())tell('Khối của bé đây','Kéo từng lớp để giải, đồng hồ chạy từ nước đầu tiên. Bí thì bấm “Gợi ý” hoặc “Hướng dẫn giải”.')};
+$('c2').onclick=()=>{if(cTake())$('fh').onclick()};
+$('c3').onclick=()=>{if(!cTake())return;SP.items&&SP.pause();$('sol').hidden=true;$('paint').hidden=false;paintUI();location.hash='to-mau';$('sf').onclick()};
+
 /* ===== Hướng dẫn giải ngay trên khối đang chơi ===== */
 const LOGIC=[null,
 ['Tầng dưới là nền nhà nên làm trước. Bốn cạnh trắng tạo khung cho bốn góc sau này.','Gom cánh trắng lên quanh ô vàng trước (bông hoa) vì ở đó dễ nhìn và chưa phải khớp màu.','Ô giữa không bao giờ đổi chỗ, nên màu bên hông phải khớp ô giữa rồi mới hạ cánh xuống.'],
@@ -2796,7 +2849,6 @@ const LOGIC=[null,
 ['Bốn cạnh đã vàng, giờ xếp chúng về đúng mặt. Mỗi cạnh phải trùng màu với ô giữa bên dưới.','Xoay mặt trên không làm hỏng gì, nên cứ xoay để tìm 2 cạnh khớp.','Công thức giữ 2 cạnh khớp và đổi chỗ 2 cạnh còn lại.'],
 ['Đưa góc về đúng nhà trước, sửa hướng vàng sau. Tách làm hai việc thì dễ hơn.','Góc đúng nhà khi có đủ 3 màu của 3 ô giữa quanh nó, dù màu vàng đang quay đi đâu.','Công thức giữ yên 1 góc và chuyển vòng 3 góc còn lại, nên cần 1 góc đúng để làm mốc.'],
 ['Mọi mảnh đã đúng nhà, chỉ còn các góc quay sai hướng.','Sửa từng góc ở cùng một chỗ: phía trước bên phải. Xong góc này thì xoay mặt trên đưa góc khác tới.','Hai tầng dưới sẽ rối tạm thời. Tổng số lần làm công thức luôn chia hết cho 6, nên cuối cùng chúng tự về như cũ.']];
-const same=(a,b)=>a.join()===b.join();
 function whyOf(b){const a=b.moves.slice(b.pre||0),x=b.step;
   if(x===1)return b.say.startsWith('Hạ')?'Xoay mặt trước 2 lần là đi nửa vòng, nên cánh hoa từ trên xuống thẳng bên dưới, màu trắng úp xuống. Phải khớp màu bên hông trước, vì hạ xuống rồi thì cánh nằm đúng dưới ô giữa đó.':'Máy tìm đường ngắn nhất đưa cánh trắng này lên. Nếu có nước xoay mặt trên, đó là để chừa chỗ trống, không làm rơi những cánh đã có.';
   if(x===2){if(b.say.includes('bị kẹt'))return'Góc đang ở tầng dưới nhưng sai chỗ hoặc sai hướng, nên không sửa tại chỗ được. Công thức đổi chỗ nó với góc nằm phía trên, rồi mình đưa nó về nhà như bình thường.';
@@ -2815,7 +2867,7 @@ const wake=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)(
 $('s-choi').addEventListener('pointerup',wake);$('s-choi').addEventListener('click',wake);
 function tock(){if(!click||!ac||ac.state!=='running')return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(140,t+.05);g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.08)}
 /* chạm một ô: cho biết đó là mảnh gì và nhà ở đâu */
-function about(i){if(busy||G||H)return;const id=FV.st[i],h=HOME[id],n=h.length,c=h.map(x=>VN[col(x)]),mid=h.map(x=>col(x)*9+4);FV.arrow=null;FV.hi=n>1?[...h,...mid]:h;FV.draw();
+function about(i){if(busy||G||H||C)return;const id=FV.st[i],h=HOME[id],n=h.length,c=h.map(x=>VN[col(x)]),mid=h.map(x=>col(x)*9+4);FV.arrow=null;FV.hi=n>1?[...h,...mid]:h;FV.draw();
   if(n===1)return tell('Ô giữa màu '+c[0],'Ô giữa không đổi chỗ so với các ô giữa khác. Nó cho biết cả mặt này phải về màu '+c[0]+'.');
   const where=FV.st.indexOf(id),pos=PIECES.find(v=>v.includes(where)),cen=pos.map(p=>col(FV.st[POS[p].f*9+4])),home=c.every(x=>cen.some(k=>VN[k]===x)),ok=home&&pos.every(p=>col(FV.st[p])===col(FV.st[POS[p].f*9+4]));
   tell((n===3?'Mảnh góc ':'Mảnh cạnh ')+c.join(' – '),`Nhà của nó nằm giữa các ô giữa màu ${c.join(', ')}. `+(ok?'Nó đang ở đúng nhà rồi!':home?'Nó đã ở đúng nhà nhưng còn quay sai hướng.':'Nó chưa về nhà.'))}
@@ -2880,12 +2932,12 @@ $('gx').onclick=()=>{if(busy)return;gOff();quiet();tell('Bé tự làm tiếp nh
 /* ===== Chuyển trang ===== */
 P=new Player($('lp'));SP=new Player($('sp'),{on(b){document.querySelectorAll('#toc button').forEach((x,k)=>{const h=heads[k];x.setAttribute('aria-current',!!h&&h.b.step===b.step)})}});SP.sp=0;SP.speed();
 PV=new View($('pc'),{cols:pcol,yaw:14,pitch:16});PV.onTap=i=>{if(i%9===4){$('pm').className='msg';$('pm').textContent='Ô giữa luôn cố định, không cần tô.';return}const n=[...pcol];n[i]=n[i]===pick?null:pick;setCols(n)};
-FV=new View($('fc'),{st:Array.isArray(store.play)&&store.play.length===54?store.play:SOLVED});FV.touch=null;FV.onClick=tock;FV.onTap=about;FV.canDrag=()=>!busy&&!(G&&G.auto);FV.onDrag=m=>{if(H){m?hMove(m):hShow();return}if(G){m?gMove(m):gShow();return}if(m){counted(m);won();playSave()}};
+FV=new View($('fc'),{st:Array.isArray(store.play)&&store.play.length===54?store.play:SOLVED});FV.touch=null;FV.onClick=tock;FV.onTap=about;FV.canDrag=()=>!busy&&!C&&!(G&&G.auto);FV.onDrag=m=>{if(H){m?hMove(m):hShow();return}if(G){m?gMove(m):gShow();return}if(m){counted(m);won();playSave()}};
 function route(){if(document.documentElement.classList.contains('lock'))return;const h=location.hash.slice(1),m=h.match(/^buoc-([0-7])$/),tab=['to-mau','choi'].includes(h)?h:m?'hoc':'nguoi-moi';
   P.pause();SP.items&&SP.pause();tourOff();if(G&&G.auto)gAuto();$('mv').pause();$('nv').pause();document.querySelectorAll('section:not([hidden]) iframe').forEach(f=>f.src=f.src);$('gv').pause();
   for(const id of ['nguoi-moi','hoc','to-mau','choi'])$('s-'+id).hidden=id!==tab;
   document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  if(tab==='hoc'){const i=m?+m[1]:cur;if(!P.items||i!==cur)lesson(i)}else if(tab==='to-mau')paintUI();scrollTo(0,0)}
+  if(tab==='hoc'){const i=m?+m[1]:cur;if(!P.items||i!==cur)lesson(i)}else if(tab==='to-mau')paintUI();else if(C)cUI();scrollTo(0,0)}
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.tab==='hoc'?'buoc-'+cur:b.dataset.tab};
 addEventListener('hashchange',route);findVoice();try{synth?.addEventListener('voiceschanged',findVoice)}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){P.pause();SP.items&&SP.pause();if(G&&G.auto)gAuto()}});
@@ -2895,7 +2947,7 @@ $('gf').onsubmit=async e=>{e.preventDefault();const inp=$('gi'),bt=$('gf').query
     if([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')==='5bef5c8d38c00400a1acc8b228307ae6d734275b15f793ca89b738a27fafb87d'){try{localStorage.setItem('rb_gate','ok')}catch(e){}inp.blur();document.documentElement.classList.remove('lock');route()}
     else{inp.value='';inp.focus();err('Sai mật khẩu, thử lại nhé!')}}catch(e){err('Trình duyệt này không mở khoá được. Thử Safari hoặc Chrome mới hơn nhé.')}
   bt.disabled=false};
-window._app={get G(){return G},get H(){return H},get touring(){return !!tourTk},get busy(){return busy},mv,run,solve7,upright,whyOf,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
+window._app={get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get touring(){return !!tourTk},get busy(){return busy},mv,run,solve7,upright,whyOf,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
 }
 </script>
 </body></html>
