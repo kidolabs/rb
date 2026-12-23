@@ -131,6 +131,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 
 <section id="s-choi" hidden><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w two">
 <div class="big"><div id="fcw"><canvas id="fc" aria-label="Khối Rubik ảo" style="touch-action:none"></canvas><button id="qi" aria-label="Giải thích logic và công thức" aria-haspopup="dialog">i</button><button class="go" id="qh">Gợi ý</button><button class="blue" id="qs"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="vertical-align:-5px;margin-right:6px"><path fill="currentColor" d="M9 4 7.5 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.500L15 4zm3 4.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9m0 2a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5"/></svg>Quét</button></div>
+<div id="gm" hidden><div class="now" id="gn"></div><p id="gp" role="status"></p></div>
 <div class="row" id="qa" hidden><button class="blue" id="q1"></button><button id="qu"></button></div>
 <div class="row" style="justify-content:center;margin-top:8px"><button id="fo" aria-pressed="false">Quay cả khối</button><button id="fv">Nhìn thẳng lại</button><button class="blue" id="fw">Quay xem 360°</button><button id="fk"></button></div><p class="around" id="fz" role="status" hidden></p></div>
 <div class="txt"><div id="play" class="txt"><h2 id="ft"></h2><p class="lead" id="fm" role="status"></p>
@@ -153,12 +154,11 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 <div class="row"><button id="h0">Làm lại từ đầu</button><button id="hx">Thôi xáo theo</button></div></div>
 <div id="gd" class="txt" hidden>
 <div class="gbar" id="gbar"></div><h2 id="gt"></h2>
-<p class="msg" id="gs" role="status"></p>
-<div class="row"><button class="blue" id="g1">Làm giúp 1 nước</button><button class="blue" id="ga"></button><button id="gu">Lùi 1 nước</button></div>
-<div id="gb"><div class="now" id="gn"></div><div class="chips" id="gc" style="margin-top:12px"></div></div>
-<div class="gwhy"><b>Vì sao làm vậy?</b><p id="gw"></p></div>
-<div class="gwhy"><b id="glh"></b><ul id="gl"></ul></div>
-<div class="row"><button id="gar"></button><button id="gsp"></button><button id="gvo" class="vo"></button><button id="gx">Tắt hướng dẫn</button></div>
+<p id="gs"></p>
+<div class="row"><button class="go" id="g1"></button><button id="gu">Lùi 1 nước</button></div>
+<div class="gwhy"><b>1. Phân tích</b><ul id="gl"></ul><p class="ask" id="gk"></p></div>
+<div class="gwhy"><b>2. Hướng giải</b><p id="gd1"></p><div class="chips" id="gc" style="margin:10px 0"></div><p id="gw"></p></div>
+<div class="row"><button id="gar"></button><button id="ga"></button><button id="gsp"></button><button id="gvo" class="vo"></button><button id="gx">Bé tự giải tiếp</button></div>
 </div></div></div></div></section>
 <style>
 #s-choi.paint #fk{display:none}#s-choi.paint .big .row{flex-wrap:nowrap;gap:6px}#s-choi.paint .big .row button{padding:4px 10px;font-size:15px;min-height:44px}.around{margin:10px auto 0;text-align:center;font-weight:700;font-size:18px}
@@ -167,7 +167,8 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 #cp h2,#hp h2{font-size:clamp(28px,4vw,38px)}#hm{font-size:18px}#hm.no{background:var(--r);color:#fff}
 #fo[aria-pressed=true]{background:var(--ink);color:#fff}
 .gbar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.gbar i{font:800 16px/1 'Baloo 2',sans-serif;text-align:center;padding:8px 0 6px;border-radius:8px;background:#fff}.gbar i.ok{background:var(--b);color:#fff}.gbar i.on{background:var(--r);color:#fff}
-#gd h2{font-size:clamp(28px,4vw,38px)}#gs.no{background:var(--r);color:#fff}#gs{font-size:18px}
+#gm{background:#fff;border-radius:12px;padding:8px 12px;margin-top:6px}#gm .now{min-height:0}#gm .now b{font-size:26px;padding:8px 8px 4px}#gp{font-size:16px;line-height:1.35;margin:6px 0 0}.gwhy ul{margin:6px 0 0;padding-left:20px}.gwhy li{margin:4px 0}.gwhy .ask{margin-top:10px;padding:8px 12px;border-left:5px solid var(--r);background:#fff6d6;border-radius:6px;font-weight:600}
+#gd h2{font-size:clamp(28px,4vw,38px)}#gs{font-size:17px;margin:0}#gp.no{color:var(--r);font-weight:700}#gn[hidden]{display:none}
 .gwhy{background:#fff;border-radius:12px;padding:12px 16px}.gwhy b{font:800 20px/1.2 'Baloo 2',sans-serif}
 #s-choi .big,#s-choi canvas,#s-choi button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#s-choi button{touch-action:manipulation}
 #s-choi #qa{justify-content:center;flex-wrap:nowrap;gap:6px;margin-top:4px}#s-choi #qa button{white-space:nowrap;padding-inline:14px}
@@ -184,7 +185,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 /* điện thoại: khối và nút Gợi ý luôn ở trên cùng, chữ cuộn bên dưới */
 @media(max-width:899px){#s-choi .two{align-items:start}#s-choi:not(.paint) .big{position:sticky;top:0;z-index:3;background:var(--y);padding-block:4px 10px;margin-inline:-4px}#s-choi:not(.paint) .big canvas{height:clamp(210px,42vh,400px)}
 #s-choi .big .row{flex-wrap:nowrap;gap:6px}#s-choi .big .row:not(#qa) button{padding:4px 10px;font-size:15px;min-height:44px}#s-choi #fk{display:none}
-#fh,#fu,#g1,#gu,#hr,#gd .gwhy{display:none}}
+#fh,#fu,#g1,#gu,#hr{display:none}#s-choi.guide .big .row:not(#qa){display:none}#gd h2{font-size:23px;margin:0}#gd{gap:10px}#s-choi.guide:not(.paint) .big canvas{height:clamp(190px,34vh,340px)}}
 @media(min-width:900px){#s-choi.guide .two{align-items:start}#s-choi.guide .big{position:sticky;top:12px}}
 </style>
 </main>
@@ -3077,19 +3078,55 @@ function about(i){if(busy||G||H||C)return;const id=FV.st[i],h=HOME[id],n=h.lengt
   if(n===1)return tell('Ô giữa màu '+c[0],'Ô giữa không đổi chỗ so với các ô giữa khác. Nó cho biết cả mặt này phải về màu '+c[0]+'.');
   const where=FV.st.indexOf(id),pos=PIECES.find(v=>v.includes(where)),cen=pos.map(p=>col(FV.st[POS[p].f*9+4])),home=c.every(x=>cen.some(k=>VN[k]===x)),ok=home&&pos.every(p=>col(FV.st[p])===col(FV.st[POS[p].f*9+4]));
   tell((n===3?'Mảnh góc ':'Mảnh cạnh ')+c.join(' – '),`Nhà của nó nằm giữa các ô giữa màu ${c.join(', ')}. `+(ok?'Nó đang ở đúng nhà rồi!':home?'Nó đã ở đúng nhà nhưng còn quay sai hướng.':'Nó chưa về nhà.'))}
-/* gợi ý một nước khi đang tự chơi; nhớ cả đường đi để các gợi ý nối tiếp nhau */
-let tips=new Map();
-async function tipNow(){if(busy||G)return;if(isSolved(FV.st)){tell('Khối đang hoàn chỉnh','Bấm một nút “Tự xáo khối” để bắt đầu chơi nhé.');return}
-  busy=true;await front();const spun=[];if(!tips.has(FV.st.join()))for(const m of upright(FV.st)){await FV.turn(m,450);spun.push(m)}
-  const find=()=>{let h=tips.get(FV.st.join());if(!h){tips=new Map();let s=FV.st;for(const b of solve7(s).blocks)b.moves.forEach((m,k)=>{tips.set(s.join(),{m,b,k});if(m[1]==='2')for(const h of [m[0],m[0]+"'"])tips.set(mv(s,h).join(),{m:h,b,k});s=mv(s,m)});h=tips.get(FV.st.join())}return h};
-  let h=find();while(h&&h.m[0]==='y'){await FV.turn(h.m,450);spun.push(h.m);h=tips.get(FV.st.join())||null;if(!h)break}
-  busy=false;hist.push(...spun);playSave();if(!h)return;
-  FV.hi=h.b.hi||[];FV.arrow=h.m;FV.draw();tell(`Gợi ý: ${h.m}, ${word(h.m).toLowerCase()}`,`Bước ${h.b.step}, ${L[h.b.step].t.toLowerCase()}. ${h.b.say}`)}
+/* Phân tích đúng khối của bé: mảnh ở đâu, nhà ở đâu, câu hỏi để bé tự nghĩ */
+const DIR=['trên','phải','trước','dưới','trái','sau'],TOI=['lên trời','sang phải','ra trước','xuống dưới','sang trái','ra sau'];
+const locOf=ps=>{const f=ps.map(i=>POS[i].f),a=[2,5,1,4].filter(x=>f.includes(x)).map(x=>DIR[x]);return`tầng ${f.includes(0)?'trên':f.includes(3)?'dưới':'giữa'}, phía ${a.join(' bên ')}`};
+const slotOf=(st,id)=>PIECES.find(v=>v.includes(st.indexOf(id))),midOf=(st,c)=>[0,1,2,3,4,5].find(f=>col(st[f*9+4])===c);
+const homeSlot=(st,ids)=>{const f=ids.map(i=>midOf(st,col(i))).sort().join();return PIECES.find(v=>v.length===ids.length&&v.map(i=>POS[i].f).sort().join()===f)};
+const inHome=(st,ids)=>slotOf(st,ids[0])===homeSlot(st,ids);
+const nm2=(st,ps)=>ps.map(p=>VN[col(st[p])]);
+function lookAt(b,st){const x=b.step,s1=run(st,b.moves.slice(0,b.pre||0)),p=b.hi||[],L=[];let ask='';
+  if(x<=3){const w=x===3?null:p.find(i=>col(i)===3),c=p.filter(i=>col(i)!==3).map(i=>VN[col(i)]),at=slotOf(st,p[0]),hs=homeSlot(st,p),nam=(x===2?'Góc ':'Cạnh ')+p.map(i=>VN[col(i)]).join(' – ');
+    if(x===1&&!b.say.startsWith('Hạ')){const n=[1,3,5,7].filter(i=>col(st[i])===3);
+      L.push(n.length?`Quanh ô giữa vàng đã có ${n.length} cánh trắng. Cần đủ 4 cánh.`:'Quanh ô giữa vàng chưa có cánh trắng nào. Cần 4 cánh.',`${nam} đang ở ${locOf(at)}. Màu trắng quay ${TOI[POS[st.indexOf(w)].f]}.`);
+      ask=n.length?'Bé nghĩ xem: xoay mặt nào thì cạnh này lên tầng trên? Xoay vậy có làm rơi cánh hoa đã có không?':'Bé nghĩ xem: xoay mặt nào thì cạnh này lên tầng trên, màu trắng hướng lên trời?'}
+    else if(x===1){const f=midOf(st,col(p.find(i=>i!==w)));L.push(`Cánh hoa trắng – ${c[0]} đang ở ${locOf(at)}. Màu bên hông là ${c[0]}.`,`Ô giữa ${c[0]} đang ở mặt ${DIR[f]}. Ô giữa không bao giờ đổi chỗ, nên cánh hoa phải tìm tới nó.`);
+      ask=`Bé nghĩ xem: làm sao để màu ${c[0]} của cánh hoa đứng thẳng hàng với ô giữa ${c[0]}?`}
+    else if(x===2){L.push(`${nam} đang ở ${locOf(at)}. Màu trắng quay ${TOI[POS[st.indexOf(w)].f]}.`,`Nhà của góc này nằm giữa ô giữa ${c.join(' và ô giữa ')}: ${locOf(hs)}.`);
+      if(b.say.includes('bị kẹt')){L.push(at===hs?'Nó ở đúng nhà rồi nhưng màu trắng chưa úp xuống dưới.':'Nó đang ở nhầm nhà của góc khác.');ask='Bé nghĩ xem: góc ở tầng dưới thì chưa sửa được. Làm sao đưa nó lên tầng trên trước?'}
+      else{L.push(`Khi góc đã ở ngay trên nhà, màu trắng quay ${TOI[POS[s1.indexOf(w)].f]}. Màu trắng quay hướng nào thì dùng cách thả hướng đó.`);ask='Bé nghĩ xem: thả góc xuống bằng cách nào để màu trắng úp xuống dưới?'}}
+    else{L.push(`${nam} đang ở ${locOf(at)}. Nó không có màu vàng, nên nó thuộc tầng giữa.`,`Nhà của nó nằm giữa ô giữa ${c.join(' và ô giữa ')}: ${locOf(hs)}.`);
+      if(b.say.includes('bị kẹt')){L.push(at===hs?'Nó ở đúng nhà rồi nhưng bị ngược hai màu.':'Nó đang ở nhầm nhà của cạnh khác.');ask='Bé nghĩ xem: làm sao đẩy cạnh này lên tầng trên để làm lại?'}
+      else{const [t,f]=[col(s1[7]),col(s1[19])];L.push(`Đặt màu ${VN[f]} thẳng hàng với ô giữa ${VN[f]}, thì màu ở trên là ${VN[t]}.`);ask=`Bé nghĩ xem: ô giữa ${VN[t]} ở bên trái hay bên phải? Cạnh phải đi về phía đó.`}}}
+  else if(x===4){const y=[1,3,5,7].filter(i=>col(st[i])===0),h=!y.length?'chỉ có một chấm ở giữa':y[0]+y[1]===8?'một đường thẳng':'một chữ L';
+    L.push('Chỉ nhìn ô giữa và 4 cạnh của mặt trên, chưa cần nhìn góc.',`Có ${y.length} cạnh vàng hướng lên trời, nên hình bé thấy là ${h}.`,'Đường đi của các hình: một chấm → chữ L → đường thẳng → dấu cộng.');ask=y.length?'Bé nghĩ xem: phải xoay mặt trên để hình nằm hướng nào trước khi làm công thức?':'Bé nghĩ xem: làm công thức một lần thì hình sẽ đổi thành gì?'}
+  else if(x===5){const E=[[19,2],[10,1],[46,5],[37,4]],ok=E.filter(([i,f])=>col(s1[i])===col(s1[f*9+4])).map(([i])=>VN[col(s1[i])]);
+    L.push('Dấu cộng vàng đã có. Giờ nhìn màu bên hông của 4 cạnh trên cùng.');
+    if(!b.moves.length||b.moves.length<3){L.push('Bốn cạnh đã đúng thứ tự, chỉ bị lệch vòng.');ask='Bé nghĩ xem: xoay mặt trên mấy lần thì cả 4 cạnh khớp?'}
+    else{L.push(`Xoay mặt trên cho khớp nhiều nhất thì có 2 cạnh đúng: ${ok.join(' và ')}. Hai cạnh còn lại đang đứng nhầm chỗ của nhau.`);ask='Bé nghĩ xem: hai cạnh đúng nằm cạnh nhau hay đối diện nhau?'}}
+  else if(x===6){L.push('Nhìn 4 góc trên cùng. Góc đúng nhà khi 3 màu của nó trùng với 3 ô giữa ở quanh, quay hướng nào cũng được.',p.length?`Góc ${nm2(st,slotOf(st,p[0])).join(' – ')} đang ở đúng nhà. Ba góc còn lại đang đứng nhầm chỗ của nhau.`:'Chưa có góc nào ở đúng nhà.');
+    ask=p.length?'Bé nghĩ xem: muốn giữ yên góc đúng, phải đặt nó ở đâu trước khi làm công thức?':'Bé nghĩ xem: chưa có góc nào làm mốc thì làm thế nào để có một góc đúng?'}
+  else{const n=[0,2,6,8].filter(i=>col(st[i])!==0).length;
+    if(!n){L.push('Bốn góc đều đã vàng ở trên.','Mặt trên chỉ còn lệch so với hai tầng dưới.');ask='Bé nghĩ xem: xoay mặt trên sang bên nào thì khớp?'}
+    else{const y=p.find(i=>col(i)===0);L.push(`Còn ${n} góc chưa vàng ở trên. Mọi góc đều đã đúng nhà, chỉ quay sai hướng.`,`Góc cần sửa khi đứng ở trước bên phải có màu vàng quay ${TOI[POS[s1.indexOf(y)].f]}.`,'Làm 2 lần công thức thì góc xoay một nấc. Làm 4 lần thì xoay hai nấc.');ask='Bé nghĩ xem: góc này cần xoay một nấc hay hai nấc để màu vàng lên trời?'}}
+  return{L,ask}}
+/* mục đích của riêng nước này; st = khối ngay trước nước đó */
+function goalOf(it,st){const {m,k,b}=it,x=b.step,p=b.hi||[],pre=b.pre||0,f=m[0],pay=k-pre;
+  if(f==='y')return'Bé quay cả khối trên tay, không xoay lớp nào. Mục đích: đưa chỗ cần làm ra trước mặt.';
+  if(k<pre||x===5&&b.moves.length<3||x===7&&!p.length)return'Mục đích: canh mặt trên cho đúng chỗ. Hai tầng dưới không đổi.';
+  if(x<=3){const nx=mv(st,m),a=slotOf(st,p[0]),z=slotOf(nx,p[0]),nam=p.length===3?'góc':'cạnh';
+    if(a!==z){if(x===1&&!b.say.startsWith('Hạ')&&k===b.moves.length-1)return'Mục đích: đưa cánh trắng lên tầng trên, nằm cạnh ô giữa vàng.';
+      if(x===1&&b.say.startsWith('Hạ')&&f==='F')return'Mục đích: hạ cánh hoa xuống tầng dưới, màu trắng úp xuống.';
+      return`Mục đích: đưa ${nam} đang làm ${k===b.moves.length-1&&inHome(nx,p)?'về đúng nhà':'tới '+locOf(z)}.`}
+    if(x===1)return POS[st.indexOf(p[0])].f===f?'':f==='U'?'Mục đích: chừa một chỗ trống ở tầng trên, để không làm rơi cánh hoa đã có.':'Mục đích: xoay màu trắng của cạnh này sang hướng dễ đưa lên.'}
+  const side=x===7?'D':'U';if(f===side)return x===7?'Mục đích: xoay tầng dưới để góc đang sửa quay dần sang hướng đúng.':x<=3?'Mục đích: xoay tầng trên về chỗ thuận cho nước sau.':'Mục đích: đổi chỗ các mảnh ở tầng trên. Nước này chỉ đụng tầng trên.';
+  const seen=b.moves.slice(pre,k).filter(q=>q[0]===f).length;
+  return seen%2?`Mục đích: đóng cửa. Nước này trả lại nước ${inv1(m)} lúc nãy.`:`Mục đích: mở cửa. Lát nữa có nước ${inv1(m)} để trả lại.`}
 let G=null,gsp=0;
 /* hàng nút sát dưới khối trên điện thoại: đổi theo việc bé đang làm */
-function qaUI(){if(!qaOn)return;const end=H&&H.i>=H.ms.length;$('qa').hidden=!!(C&&!FV.ready)||!!end;$('qh').hidden=!!(H||C&&!FV.ready)||!!C&&isSolved(FV.st);$('qi').hidden=!!C&&!FV.ready;$('qs').hidden=!!(G||H);$('q1').className=H?'go':'blue';$('qu').hidden=!!C;
-  $('q1').textContent=G?'Làm giúp':H?'Đã xoay, nước tiếp':'Hướng dẫn giải';$('qu').textContent=G||H?'Lùi lại':'Hoàn tác';
-  $('qh').disabled=$('q1').disabled=$('qu').disabled=!!(G&&G.auto)}
+function qaUI(){if(!qaOn)return;const end=H&&H.i>=H.ms.length;$('qa').hidden=!!(C&&!FV.ready)||!!end;$('qh').hidden=!!(H||C&&!FV.ready)||!!C&&isSolved(FV.st);$('qi').hidden=!!C&&!FV.ready;$('qs').hidden=!!H;$('gm').hidden=!(G&&(gTips(G)||G.note));$('qh').className=G&&gTips(G)?'':'go';$('q1').className=H||G?'go':'blue';$('qu').hidden=!!C;
+  $('q1').textContent=G?gBtn():H?'Đã xoay, nước tiếp':'Hướng dẫn giải';$('qu').textContent=G||H?'Lùi lại':'Hoàn tác';
+  $('qh').textContent=G&&gTips(G)?'Xem mẫu':'Gợi ý';$('qh').disabled=$('q1').disabled=$('qu').disabled=!!(G&&G.auto)}
 /* bảng i: logic và công thức của đúng đoạn đang làm */
 function iShow(){if(busy&&!(G&&G.auto))return;if(G&&G.auto)gAuto();let b=null,k=0;
   if(G){b=G.fl[G.i].b;k=G.fl[G.i].k}else if(!H&&!isSolved(FV.st))b=solve7(run(FV.st,upright(FV.st))).blocks.find(x=>x.moves.length);
@@ -3101,43 +3138,42 @@ function iShow(){if(busy&&!(G&&G.auto))return;if(G&&G.auto)gAuto();let b=null,k=
   const d=$('im');d.showModal?d.showModal():d.setAttribute('open','');d.scrollTop=0}
 const iHide=()=>{const d=$('im');d.close?d.close():d.removeAttribute('open')};
 $('qi').onclick=iShow;$('ix').onclick=iHide;$('im').onclick=e=>{if(e.target===$('im'))iHide()};
-$('qh').onclick=()=>{if(G)return gHint();if(C&&!cTake())return;seeCube();tipNow()};$('q1').onclick=()=>G?gHelp():H?hGo():C?$('c2').onclick():$('fh').onclick();$('qu').onclick=()=>G?gBack():H?hBack():$('fu').onclick();
+$('qh').onclick=()=>{if(G)return gHint();if(C&&!cTake())return;$('fh').onclick()};$('q1').onclick=()=>G?gHelp():H?hGo():C?$('c2').onclick():$('fh').onclick();$('qu').onclick=()=>G?gBack():H?hBack():$('fu').onclick();
 const GMS=[700,450,220],ROT=['x','y','z'].flatMap(r=>[r,r+'2',r+"'"]);
 const centered=s=>[4,13,22,31,40,49].every(i=>s[i]===i);
 // lớp giữa đã xoay thì ô giữa lệch: tìm cách quay cả khối để vàng lại ở trên, xanh dương ở trước
 function upright(st){if(centered(st))return[];for(const a of ROT)if(centered(mv(st,a)))return[a];for(const a of ROT)for(const b of ROT)if(centered(run(st,[a,b])))return[a,b];return[]}
 const isY=it=>it&&it.m[0]==='y';
-function gShow(note,bad){const g=G;if(!g)return;const it=g.fl[g.i],b=it.b,first=g.bs.findIndex(x=>x.step===b.step),cntB=g.bs.filter(x=>x.step===b.step).length,l=LOGIC[b.step];
+function gShow(note,bad){const g=G;if(!g)return;const it=g.fl[g.i],b=it.b,first=g.bs.findIndex(x=>x.step===b.step),cntB=g.bs.filter(x=>x.step===b.step).length;
   $('gbar').innerHTML=[1,2,3,4,5,6,7].map(k=>`<i class="${k<b.step?'ok':k===b.step?'on':''}">${k}</i>`).join('');
   $('gt').textContent=`Bước ${b.step}: ${L[b.step].t.toLowerCase()}`+(cntB>1?` (${it.bi-first+1}/${cntB})`:'');
-  const show=gTips(g);$('gb').hidden=!show;$('gar').textContent=store.arrows?'Ẩn mũi tên, bé tự làm':'Luôn hiện mũi tên';
-  $('gs').textContent=note||b.say+(show?'':' Bé giữ lớp cần xoay rồi kéo nhé. Bí thì bấm “Gợi ý”.');$('gs').classList.toggle('no',!!bad);
-  $('gn').innerHTML=`<b>${big(it.m)}</b><span>${g.need!==parse(it.m).t?'Xoay thêm cho đủ 2 lần':word(it.m)}</span>`;
-  $('gc').innerHTML=chips(b.moves,b.pre||0,it.k);$('gw').textContent=whyOf(b);
-  $('glh').textContent=`Logic của bước ${b.step}`;$('gl').innerHTML=l.map(t=>`<li>${t}</li>`).join('');
+  const show=gTips(g),r=b.look||(b.look=lookAt(b,g.fl[g.i-it.k].st)),half=g.need!==parse(it.m).t;$('gar').textContent=store.arrows===false?'Hiện nước xoay':'Ẩn nước xoay, bé tự nghĩ';
+  $('gs').textContent=`Cầm khối thật: ${VN[0]} ở trên, ${VN[col(it.st[22])]} ở trước.`;
+  $('gn').innerHTML=`<b>${big(it.m)}</b><span>${half?'Xoay thêm một lần nữa':word(it.m)}</span>`;$('gp').textContent=note||goalOf(it,it.st)+(isY(it)?` Xong thì ${VN[col(mv(it.st,it.m)[22])]} ở trước.`:'');$('gp').classList.toggle('no',!!bad);$('gn').hidden=!show;g.note=!!note;
+  $('gl').innerHTML=r.L.map(t=>`<li>${t}</li>`).join('');$('gk').textContent=r.ask;
+  $('gd1').textContent=b.say;$('gc').innerHTML=chips(b.moves,b.pre||0,it.k);$('gc').hidden=!show;$('gw').textContent=(show?whyOf(b):'Bé thử giữ lớp cần xoay rồi kéo nhé. Bí thì bấm “Gợi ý”.');$('g1').textContent=gBtn();
   $('ga').textContent=g.auto?'Dừng lại':'Tự giải và giảng';$('g1').disabled=$('gu').disabled=!!g.auto;
   $('gsp').textContent='Tốc độ: '+['chậm','vừa','nhanh'][gsp];
   FV.hi=b.hi||[];FV.arrow=show?it.m:null;FV.draw();qaUI()}
-/* gợi ý chỉ hiện cho đúng nước đang làm; sai 2 lần thì tự hiện */
-const gTips=g=>!!(g.auto||store.arrows||g.tipAt===g.i);
+/* nước xoay luôn hiện; bé chọn ẩn để tự nghĩ thì chỉ hiện khi bấm Gợi ý hoặc sai 2 lần */
+const gTips=g=>!!(g.auto||store.arrows!==false||g.tipAt===g.i),gBtn=()=>gTips(G)?'Xong, bước tiếp':'Gợi ý nước này';
 async function gHint(){tourOff();const g=G;if(!g||busy||g.auto)return;g.tipAt=g.i;gShow();seeCube();busy=true;await front(300,g.fl[g.i].b.view===1?-35:35);
   const q=parse(gRest(g)),an=FV.anim={m:gRest(g),a:0},to=(q.t===3?-1:1)*.5;await FV.tween(900,k=>{an.a=to*Math.sin(Math.PI*k)});if(FV.anim===an)FV.anim=null;busy=false;if(G===g)gShow()}
 async function gTurn(m,ms){busy=true;FV.arrow=null;const ok=await FV.turn(m,ms);busy=false;return ok}
-async function gInto(g){ // vào đoạn mới: chỉnh góc nhìn; nước quay cả khối thì máy làm hộ
+async function gInto(g){ // vào đoạn mới: chỉnh góc nhìn; quay cả khối cũng là một nước để bé quay khối thật theo
   gShow();const b=g.fl[g.i].b;if(g.fl[g.i].k===0){busy=true;await front(300,b.view===1?-35:35);busy=false}
-  while(G===g&&!g.auto&&isY(g.fl[g.i])){busy=true;await wait(500);busy=false;if(G!==g||!await gTurn(g.fl[g.i].m,600)||G!==g)return;g.i++;g.need=parse(g.fl[g.i].m).t}
   if(G===g)gShow()}
 function gDone(){G.auto=null;gOff();quiet();playSave();tell('Xong cả khối rồi!','Bé vừa đi qua đủ các bước. Xáo lại rồi thử tự làm nhé.');party()}
-async function gNext(g){g.i++;if(g.i>=g.fl.length)return gDone();g.need=parse(g.fl[g.i].m).t;playSave();if(g.auto)gShow();else if(g.fl[g.i].k===0){gInto(g);if(vi&&voiceOn)speak(g.fl[g.i].b.say)}else await gInto(g)}
-async function gMove(m){const g=G,it=g.fl[g.i],t=parse(m).t;
+async function gNext(g){g.i++;if(g.i>=g.fl.length)return gDone();g.need=parse(g.fl[g.i].m).t;playSave();if(g.auto)gShow();else if(g.fl[g.i].k===0){gInto(g);if(vi&&voiceOn)speak(g.fl[g.i].b.say)}else{gShow();if(vi&&voiceOn&&gTips(g))speak(word(g.fl[g.i].m))}}
+async function gMove(m){const g=G,it=g.fl[g.i],t=parse(m).t;if(isY(it)){await gTurn(inv1(m),220);if(G===g)gShow('Nước này là quay cả khối trên tay. Quay xong bé bấm “Xong, bước tiếp”.',true);return}
   if(m[0]===it.m[0]){const r=(g.need-t+4)%4;if(!r)return gNext(g);if(parse(it.m).t===2){g.need=r;return gShow('Đúng rồi, xoay thêm một lần nữa.')}}
   if(g.missAt!==g.i){g.missAt=g.i;g.miss=0}if(++g.miss>1)g.tipAt=g.i;
   await gTurn(inv1(m),220);if(G===g)gShow('Chưa đúng nên khối tự quay về. '+(gTips(g)?`Nước này là ${big(it.m)}: ${word(it.m).toLowerCase()}. Nhìn mũi tên nhé!`:'Bé thử lại, hoặc bấm “Gợi ý” nhé.'),true)}
 const gRest=g=>{const m=g.fl[g.i].m;return m[0]+['','','2',"'"][g.need]};
-async function gHelp(){const g=G;if(!g||busy||g.auto)return;if(await gTurn(gRest(g),GMS[gsp])&&G===g)await gNext(g)}
+async function gHelp(){const g=G;if(!g||busy||g.auto)return;if(!gTips(g))return gHint();if(await gTurn(gRest(g),GMS[gsp])&&G===g)await gNext(g)}
 async function gBack(){const g=G;if(!g||busy||g.auto)return;const full=parse(g.fl[g.i].m).t;
   if(g.need!==full){const d=(full-g.need+4)%4;if(await gTurn(g.fl[g.i].m[0]+['',"'",'2',''][d],250)&&G===g){g.need=full;gShow()}return}
-  let j=g.i-1;while(j>=0&&isY(g.fl[j]))j--;if(j<0)return;
+  const j=g.i-1;if(j<0)return;
   while(g.i>j){if(!await gTurn(inv1(g.fl[g.i-1].m),250)||G!==g)return;g.i--;g.need=parse(g.fl[g.i].m).t}playSave();gShow()}
 async function gAuto(){const g=G;if(!g)return;if(g.auto){g.auto=null;hush();return gShow()}if(busy)return;const tk=g.auto={},on=()=>G===g&&g.auto===tk;let said=-1;gShow();
   while(on()){const it=g.fl[g.i];gShow();
@@ -3147,14 +3183,14 @@ async function gAuto(){const g=G;if(!g)return;if(g.auto){g.auto=null;hush();retu
 function gOff(){G=null;qaUI();hush();FV.arrow=null;FV.hi=[];FV.draw();$('gd').hidden=true;$('play').hidden=false;$('s-choi').classList.remove('guide')}
 $('fh').onclick=async()=>{if(busy||G)return;if(isSolved(FV.st)){tell('Khối đang hoàn chỉnh','Bấm một nút “Tự xáo khối” trước, rồi xem hướng dẫn giải nhé.');return}
   quiet();busy=true;await front();for(const m of upright(FV.st))await FV.turn(m,500);busy=false;playSave();
-  const bs=solve7(FV.st).blocks,fl=bs.flatMap((b,bi)=>b.moves.map((m,k)=>({m,k,b,bi})));
+  let s0=FV.st;const bs=solve7(s0).blocks,fl=bs.flatMap((b,bi)=>b.moves.map((m,k)=>{const st=s0;s0=mv(s0,m);return{m,k,b,bi,st}}));
   if(!fl.length){tell(...HI);return}
   orbitOff();
   const g=G={bs,fl,i:0,need:parse(fl[0].m).t,auto:null};$('play').hidden=true;$('gd').hidden=false;$('s-choi').classList.add('guide');voLabel($('gvo'));seeCube();gInto(g);if(vi&&voiceOn)speak(bs[0].say)};
-$('gar').onclick=()=>{store.arrows=!store.arrows;save();if(G){G.tipAt=null;gShow()}};$('g1').onclick=gHelp;$('gu').onclick=gBack;$('ga').onclick=gAuto;
+$('gar').onclick=()=>{store.arrows=store.arrows===false;save();if(G){G.tipAt=null;gShow()}};$('g1').onclick=gHelp;$('gu').onclick=gBack;$('ga').onclick=gAuto;
 $('gsp').onclick=()=>{gsp=(gsp+1)%3;$('gsp').textContent='Tốc độ: '+['chậm','vừa','nhanh'][gsp]};
 $('gvo').onclick=()=>{voiceOn=!voiceOn;if(!voiceOn)hush();document.querySelectorAll('.vo').forEach(voLabel)};
-$('gx').onclick=()=>{if(busy)return;gOff();quiet();tell('Bé tự làm tiếp nhé','Cần giúp thì bấm “Hướng dẫn giải”, máy sẽ tính tiếp từ chỗ này.')};
+$('gx').onclick=()=>{if(busy)return;gOff();quiet();tell('Bé tự làm tiếp nhé','Cần giúp thì bấm “Gợi ý”, máy sẽ tính tiếp từ chỗ này.')};
 
 /* ===== Chuyển trang ===== */
 P=new Player($('lp'));SP=new Player($('sp'),{on(b){document.querySelectorAll('#toc button').forEach((x,k)=>{const h=heads[k];x.setAttribute('aria-current',!!h&&h.b.step===b.step)})}});SP.sp=0;SP.speed();
@@ -3183,7 +3219,7 @@ $('gf').onsubmit=async e=>{e.preventDefault();const inp=$('gi'),bt=$('gf').query
   bt.disabled=false};
 qaOn=true;qaUI();
 try{const q=sessionStorage.getItem('rb_scan');sessionStorage.removeItem('rb_scan');if(q&&!document.documentElement.classList.contains('lock')){turnFor=pcol;turnMsg=q;cStart()}}catch(e){}
-window._app={findFace,qDone,joinFaces,lab,get Q(){return Q},SCH,tr,get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get ready(){return FV.ready},get touring(){return fT.on||pT.on},get busy(){return busy},mv,run,solve7,upright,whyOf,smartCheck,turnFaces,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
+window._app={findFace,qDone,joinFaces,lab,get Q(){return Q},SCH,tr,get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get ready(){return FV.ready},get touring(){return fT.on||pT.on},get busy(){return busy},mv,run,solve7,upright,whyOf,lookAt,goalOf,smartCheck,turnFaces,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
 }
 try{const m=sessionStorage.getItem('rb_mid');sessionStorage.removeItem('rb_mid');if(m&&!document.documentElement.classList.contains('lock')){if(m==='choi')cStart();midUI(true)}}catch(e){}
 </script>
