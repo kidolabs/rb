@@ -3111,14 +3111,28 @@ function lookAt(b,st){const x=b.step,s1=run(st,b.moves.slice(0,b.pre||0)),p=b.hi
     else{const y=p.find(i=>col(i)===0);L.push(`Còn ${n} góc chưa vàng ở trên. Mọi góc đều đã đúng nhà, chỉ quay sai hướng.`,`Góc cần sửa khi đứng ở trước bên phải có màu vàng quay ${TOI[POS[s1.indexOf(y)].f]}.`,'Làm 2 lần công thức thì góc xoay một nấc. Làm 4 lần thì xoay hai nấc.');ask='Bé nghĩ xem: góc này cần xoay một nấc hay hai nấc để màu vàng lên trời?'}}
   return{L,ask}}
 /* mục đích của riêng nước này; st = khối ngay trước nước đó */
-function goalOf(it,st){const {m,k,b}=it,x=b.step,p=b.hi||[],pre=b.pre||0,f=m[0],pay=k-pre;
+function goalOf(it,st){const g=goal1(it,st);return g&&it.m[1]==='2'&&!g.includes('lần')?g+two(it,st):g}
+/* vì sao nước này phải xoay 2 lần */
+function two(it,st){const {m,k,b}=it,x=b.step,f=m[0],a=(b.hi||[]).length&&slotOf(st,b.hi[0]),z=(b.hi||[]).length&&slotOf(mv(st,m),b.hi[0]);
+  if(f==='y')return' Quay nửa vòng vì chỗ đó đang ở phía sau.';
+  if(x===1&&b.say.startsWith('Hạ')&&f==='F')return' Xoay 1 lần cánh mới sang bên hông, 2 lần mới xuống tới đáy.';
+  return a!==z?' Xoay 1 lần thì mới đi được nửa đường.':''}
+/* làm bông hoa, xoay mặt trên: cánh nào đang vướng, xoay mấy lần thì né được. Tính trên đúng khối của bé */
+const UP4={F:[7,'phía trước','mặt trước'],L:[3,'bên trái','mặt trái'],R:[5,'bên phải','mặt phải'],B:[1,'phía sau','mặt sau']};
+function dodge(it,st){const {m,k,b}=it,rest=b.moves.slice(k+1);if(rest.some(q=>'Uy'.includes(q[0])))return'';
+  const fs=[...new Set(rest.map(q=>q[0]))].filter(f=>UP4[f]),stuck=s=>fs.filter(f=>col(s[UP4[f][0]])===3),now=stuck(st),after=stuck(mv(st,m));if(!now.length||after.length)return'';
+  const t=`Mục đích: né chỗ cho cánh hoa. Lát nữa bé xoay ${now.map(f=>UP4[f][2]).join(' và ')}, mà ${now.length>1?now.length+' cánh trắng':'cánh trắng'} đang đứng ngay ${now.map(f=>UP4[f][1]).join(' và ')}, xoay là rơi.`;
+  if(m[1]!=='2')return t+' Xoay mặt trên để cánh né đi trước.';
+  const one=['U',"U'"].map(q=>stuck(mv(st,q)).length);
+  return t+(one.every(Boolean)?' Xoay trên 1 lần vẫn còn cánh bị vướng. Xoay 2 lần thì né hết.':' Xoay 2 lần thì né hết.')}
+function goal1(it,st){const {m,k,b}=it,x=b.step,p=b.hi||[],pre=b.pre||0,f=m[0],pay=k-pre;
   if(f==='y')return'Bé quay cả khối trên tay, không xoay lớp nào. Mục đích: đưa chỗ cần làm ra trước mặt.';
   if(k<pre||x===5&&b.moves.length<3||x===7&&!p.length)return'Mục đích: canh mặt trên cho đúng chỗ. Hai tầng dưới không đổi.';
   if(x<=3){const nx=mv(st,m),a=slotOf(st,p[0]),z=slotOf(nx,p[0]),nam=p.length===3?'góc':'cạnh';
     if(a!==z){if(x===1&&!b.say.startsWith('Hạ')&&k===b.moves.length-1)return'Mục đích: đưa cánh trắng lên tầng trên, nằm cạnh ô giữa vàng.';
       if(x===1&&b.say.startsWith('Hạ')&&f==='F')return'Mục đích: hạ cánh hoa xuống tầng dưới, màu trắng úp xuống.';
       return`Mục đích: đưa ${nam} đang làm ${k===b.moves.length-1&&inHome(nx,p)?'về đúng nhà':'tới '+locOf(z)}.`}
-    if(x===1)return POS[st.indexOf(p[0])].f===f?'':f==='U'?'Mục đích: chừa một chỗ trống ở tầng trên, để không làm rơi cánh hoa đã có.':'Mục đích: xoay màu trắng của cạnh này sang hướng dễ đưa lên.'}
+    if(x===1)return POS[st.indexOf(p[0])].f===f?'':f==='U'?dodge(it,st)||'Mục đích: chừa một chỗ trống ở tầng trên, để không làm rơi cánh hoa đã có.':'Mục đích: xoay màu trắng của cạnh này sang hướng dễ đưa lên.'}
   const side=x===7?'D':'U';if(f===side)return x===7?'Mục đích: xoay tầng dưới để góc đang sửa quay dần sang hướng đúng.':x<=3?'Mục đích: xoay tầng trên về chỗ thuận cho nước sau.':'Mục đích: đổi chỗ các mảnh ở tầng trên. Nước này chỉ đụng tầng trên.';
   const seen=b.moves.slice(pre,k).filter(q=>q[0]===f).length;
   return seen%2?`Mục đích: đóng cửa. Nước này trả lại nước ${inv1(m)} lúc nãy.`:`Mục đích: mở cửa. Lát nữa có nước ${inv1(m)} để trả lại.`}
@@ -3161,8 +3175,8 @@ async function gHint(){tourOff();const g=G;if(!g||busy||g.auto)return;g.tipAt=g.
   const q=parse(gRest(g)),an=FV.anim={m:gRest(g),a:0},to=(q.t===3?-1:1)*.5;await FV.tween(900,k=>{an.a=to*Math.sin(Math.PI*k)});if(FV.anim===an)FV.anim=null;busy=false;if(G===g)gShow()}
 async function gTurn(m,ms){busy=true;FV.arrow=null;const ok=await FV.turn(m,ms);busy=false;return ok}
 async function gInto(g){ // vào đoạn mới: chỉnh góc nhìn; quay cả khối cũng là một nước để bé quay khối thật theo
-  gShow();const b=g.fl[g.i].b;if(g.fl[g.i].k===0){busy=true;await front(300,b.view===1?-35:35);busy=false}
-  if(G===g)gShow()}
+  gShow();const b=g.fl[g.i].b;if(g.fl[g.i].k===0){busy=g.into=true;await front(300,b.view===1?-35:35);busy=g.into=false}
+  if(G!==g)return;gShow();if(g.pend){g.pend=false;gHelp()}} // bé bấm lúc khối đang quay về góc nhìn: nhớ cú bấm, không bỏ
 function gDone(){G.auto=null;gOff();quiet();playSave();tell('Xong cả khối rồi!','Bé vừa đi qua đủ các bước. Xáo lại rồi thử tự làm nhé.');party()}
 async function gNext(g){g.i++;if(g.i>=g.fl.length)return gDone();g.need=parse(g.fl[g.i].m).t;playSave();if(g.auto)gShow();else if(g.fl[g.i].k===0){gInto(g);if(vi&&voiceOn)speak(g.fl[g.i].b.say)}else{gShow();if(vi&&voiceOn&&gTips(g))speak(word(g.fl[g.i].m))}}
 async function gMove(m){const g=G,it=g.fl[g.i],t=parse(m).t;if(isY(it)){await gTurn(inv1(m),220);if(G===g)gShow('Nước này là quay cả khối trên tay. Quay xong bé bấm “Xong, bước tiếp”.',true);return}
@@ -3170,7 +3184,7 @@ async function gMove(m){const g=G,it=g.fl[g.i],t=parse(m).t;if(isY(it)){await gT
   if(g.missAt!==g.i){g.missAt=g.i;g.miss=0}if(++g.miss>1)g.tipAt=g.i;
   await gTurn(inv1(m),220);if(G===g)gShow('Chưa đúng nên khối tự quay về. '+(gTips(g)?`Nước này là ${big(it.m)}: ${word(it.m).toLowerCase()}. Nhìn mũi tên nhé!`:'Bé thử lại, hoặc bấm “Gợi ý” nhé.'),true)}
 const gRest=g=>{const m=g.fl[g.i].m;return m[0]+['','','2',"'"][g.need]};
-async function gHelp(){const g=G;if(!g||busy||g.auto)return;if(!gTips(g))return gHint();if(await gTurn(gRest(g),GMS[gsp])&&G===g)await gNext(g)}
+async function gHelp(){const g=G;if(g&&g.into&&!g.auto){g.pend=true;return}if(!g||busy||g.auto)return;if(!gTips(g))return gHint();if(await gTurn(gRest(g),GMS[gsp])&&G===g)await gNext(g)}
 async function gBack(){const g=G;if(!g||busy||g.auto)return;const full=parse(g.fl[g.i].m).t;
   if(g.need!==full){const d=(full-g.need+4)%4;if(await gTurn(g.fl[g.i].m[0]+['',"'",'2',''][d],250)&&G===g){g.need=full;gShow()}return}
   const j=g.i-1;if(j<0)return;
