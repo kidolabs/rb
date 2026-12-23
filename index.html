@@ -2953,8 +2953,8 @@ function findFace(im){const {data:d,width:w,height:h}=im,N=w*h,lb=new Int32Array
     if(fill>.78&&fill<1.15&&el<2.4)B.push({x:cx,y:cy,s:Math.sqrt(n)})}
   let best=null;
   for(const c of B){const nb=B.filter(o=>o!==c&&o.s/c.s>.6&&o.s/c.s<1.65&&Math.hypot(o.x-c.x,o.y-c.y)<c.s*2.4);if(nb.length<4)continue;
-    for(const p of nb){let ux=p.x-c.x,uy=p.y-c.y;const L=Math.hypot(ux,uy);if(ux<=0||Math.abs(uy)>ux*1.02||L<c.s*.95||L>c.s*1.75)continue;
-      for(const v of nb){const vx=v.x-c.x,vy=v.y-c.y,M=Math.hypot(vx,vy);if(vy<=0||M<L*.72||M>L*1.38||Math.abs(ux*vx+uy*vy)>.3*L*M)continue;
+    for(const p of nb){let ux=p.x-c.x,uy=p.y-c.y;if(ux<0){ux=-ux;uy=-uy}const L=Math.hypot(ux,uy);if(ux<=0||Math.abs(uy)>ux*1.02||L<c.s*.95||L>c.s*1.75)continue;
+      for(const v of nb){let vx=v.x-c.x,vy=v.y-c.y;if(vy<0){vx=-vx;vy=-vy}const M=Math.hypot(vx,vy);if(vy<=0||M<L*.72||M>L*1.38||Math.abs(ux*vx+uy*vy)>.3*L*M)continue;
         let hit=0,er=0,lost=-1;const P=[];for(let r=-1;r<2;r++)for(let q=-1;q<2;q++){const X=c.x+ux*q+vx*r,Y=c.y+uy*q+vy*r;let o=null,e=L*.3;for(const z of B){const t=Math.hypot(z.x-X,z.y-Y);if(t<e&&z.s/c.s>.55&&z.s/c.s<1.8){e=t;o=z}}if(o){hit++;er+=e/L;P.push([o.x,o.y])}else{P.push([X,Y]);lost=P.length-1}}
         if(hit<8||lost===4)continue;const sc=hit*2-er+c.s/w;if(!best||sc>best.sc)best={sc,P,s:c.s,hit,lost}}}}
   if(!best)return null;
@@ -3182,9 +3182,9 @@ $('gf').onsubmit=async e=>{e.preventDefault();const inp=$('gi'),bt=$('gf').query
     else{inp.value='';inp.focus();err('Sai mật khẩu, thử lại nhé!')}}catch(e){err('Trình duyệt này không mở khoá được. Thử Safari hoặc Chrome mới hơn nhé.')}
   bt.disabled=false};
 qaOn=true;qaUI();
-window._app={findFace,joinFaces,lab,get Q(){return Q},SCH,tr,get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get ready(){return FV.ready},get touring(){return fT.on||pT.on},get busy(){return busy},mv,run,solve7,upright,whyOf,smartCheck,turnFaces,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
-}
 try{const q=sessionStorage.getItem('rb_scan');sessionStorage.removeItem('rb_scan');if(q&&!document.documentElement.classList.contains('lock')){turnFor=pcol;turnMsg=q;cStart()}}catch(e){}
+window._app={findFace,qDone,joinFaces,lab,get Q(){return Q},SCH,tr,get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get ready(){return FV.ready},get touring(){return fT.on||pT.on},get busy(){return busy},mv,run,solve7,upright,whyOf,smartCheck,turnFaces,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
+}
 try{const m=sessionStorage.getItem('rb_mid');sessionStorage.removeItem('rb_mid');if(m&&!document.documentElement.classList.contains('lock')){if(m==='choi')cStart();midUI(true)}}catch(e){}
 </script>
 </body></html>
