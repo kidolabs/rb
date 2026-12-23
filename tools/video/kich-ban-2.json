@@ -4,7 +4,7 @@
 {"noi":"Làm xong thì mặt trắng đầy đủ, hàng dưới cùng cũng đúng màu."},
 {"noi":"Tìm ở tầng trên một góc có màu trắng. Đây rồi!","ca":0,"nhin":[35,28],"phan":"Phần 1: trắng quay sang phải"},
 {"noi":"Hai màu kia là đỏ và xanh dương. Nhà của góc nằm giữa hai ô giữa này.","sang":[13,22]},
-{"noi":"Góc phải đứng ngay trên nhà. Chưa đúng thì bé xoay mặt trên."},
+{"noi":"Góc cần đứng ngay trên nhà. Chưa đúng thì bé xoay mặt trên."},
 {"noi":"Giờ nhìn màu trắng. Nó quay về bên nào?","sang":[9],"nghi":2.5},
 {"noi":"Quay sang phải! Mình làm công thức này một lần.","ct":"R U R' U'"},
 {"noi":"Phải lên. Mở cửa.","xoay":"R"},

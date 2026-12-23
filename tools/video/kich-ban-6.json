@@ -21,7 +21,7 @@
 {"noi":"Nếu tìm mãi không thấy góc nào đúng, cứ làm công thức một lần.","ca":1,"ct":"U R U' L' U R' U' L","phan":"Phần 2: chưa góc nào đúng"},
 {"noi":"Trên trái, phải lên, trên phải, trái lên.","chuoi":"U R U' L'"},
 {"noi":"Trên trái, phải xuống, trên phải, trái xuống.","chuoi":"U R' U' L"},
-{"noi":"Giờ tìm lại. Góc này đúng nhà rồi, nhưng nó ở phía sau.","nhin":[125,28],"nghi":0.5},
+{"noi":"Giờ tìm lại. Nhìn ra phía sau xem: góc này đúng nhà rồi!","nhin":[125,28],"nghi":0.5},
 {"noi":"Quay cả khối sang trái, cho góc đúng ra phía trước, bên phải.","xoay":"y","nhin":[35,28]},
 {"noi":"Làm công thức lần nữa."},
 {"noi":"Trên trái, phải lên, trên phải, trái lên.","chuoi":"U R U' L'"},

@@ -1,8 +1,8 @@
-{"buoc":0,"ten":"làm quen",
+{"buoc":0,"ten":"Làm quen",
 "canh":[
 {"noi":"Chào bé! Mình làm quen với khối Rubik nhé.","khoi":"xong","nhin":[35,28]},
 {"noi":"Bé cầm khối thật lên. Ô giữa vàng ở trên. Ô giữa xanh dương ở trước.","sang":[4,22]},
-{"noi":"Ô giữa không bao giờ đổi chỗ. Ô giữa màu gì thì mặt đó phải về màu đó.","sang":[4,13,22]},
+{"noi":"Ô giữa không bao giờ đổi chỗ. Ô giữa màu gì thì mặt đó cần về màu đó.","sang":[4,13,22]},
 {"noi":"Đây là mảnh cạnh. Nó có hai màu.","sang":[7,19]},
 {"noi":"Đây là mảnh góc. Nó có ba màu.","sang":[8,9,20]},
 {"noi":"Mỗi mặt có tên là một chữ cái.","phan":"Phần 1: tên các mặt"},

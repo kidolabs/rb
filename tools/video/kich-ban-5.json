@@ -1,7 +1,7 @@
 {"buoc":5,"ten":"khớp cạnh vàng",
 "canh":[
 {"noi":"Chào bé! Đây là bước năm: cho bốn cạnh vàng khớp với ô giữa.","khoi":"xong","nhin":[35,24]},
-{"noi":"Bé nhìn màu bên hông. Nó phải trùng với ô giữa ở ngay dưới.","sang":[19,22,10,13]},
+{"noi":"Bé nhìn màu bên hông. Nó cần trùng với ô giữa ở ngay dưới.","sang":[19,22,10,13]},
 {"noi":"Xoay mặt trên từ từ, tới khi có hai cạnh trùng màu. Cạnh bên phải trùng rồi.","ca":0,"sang":[10,13],"nhin":[35,28],"phan":"Phần 1: hai cạnh kề nhau"},
 {"noi":"Cạnh phía sau cũng trùng.","sang":[46,49],"nhin":[125,28]},
 {"noi":"Cầm khối cho hai cạnh đúng nằm ở phía sau và bên phải.","nhin":[35,28]},
