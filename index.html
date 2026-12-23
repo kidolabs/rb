@@ -65,7 +65,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 .stuck{background:var(--soft)}.stuck dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px 36px;margin:16px 0 0}.stuck dt{font-weight:600}.stuck dd{margin:2px 0 0}
 </style>
 <section id="s-nguoi-moi"><div class="stage"><div class="w two">
-<video class="gv" id="nv" controls playsinline preload="metadata" poster="video/nguoi-moi.jpg" src="video/nguoi-moi.mp4"></video>
+<p class="vnote" data-raw hidden></p><video class="gv" id="nv" controls playsinline preload="metadata" poster="video/nguoi-moi.jpg" src="video/nguoi-moi.mp4"></video>
 <div class="txt"><h2>Chưa biết gì cũng giải được Rubik</h2><p class="lead">Không cần giỏi, chỉ cần làm theo thứ tự: xong tầng dưới, đến tầng giữa, rồi tầng trên. Có 7 bước và công thức dài nhất chỉ 8 nước.</p><ul><li>Lấy khối thật ra, cầm theo video và dừng lại sau mỗi nước.</li><li>Mỗi ngày học một bước. Hôm sau làm lại bước cũ trước khi học bước mới.</li><li>Chưa cần thuộc công thức, cứ nhìn màn hình mà làm.</li></ul><div class="row"><button class="go" data-to="buoc-0">Bắt đầu học</button><button data-to="to-mau">Khối đang rối, giải giúp</button></div></div></div></div>
 <div class="w band"><h3>Ba điều cần biết trước</h3><div class="know" id="know"></div></div>
 <style>
@@ -97,7 +97,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 </style>
 <div class="w band"><h3 id="goalh"></h3><p id="goalp" style="margin:4px 0 14px;max-width:62ch"></p><div class="goal" id="goal"></div></div>
 <div class="w band" style="padding-top:0"><h3 id="caseh"></h3><p>Bấm <b>Xem</b> để xem mẫu, rồi <b>Bé tự làm</b> để tự xoay và nhận sao.</p><div class="cases" id="cases"></div></div>
-<div class="vid"><div class="w band two"><div><div id="mp"><h3 id="mpt"></h3><p style="margin:6px 0 12px">Có giọng đọc, xem được cả khi không có mạng.</p><video id="mv" controls playsinline preload="metadata"></video></div>
+<p class="vnote" data-raw hidden></p><div class="vid"><div class="w band two"><div><div id="mp"><h3 id="mpt"></h3><p style="margin:6px 0 12px">Có giọng đọc, xem được cả khi không có mạng.</p><video id="mv" controls playsinline preload="metadata"></video></div>
 <h3 id="gvh">Video gốc của trang GVHN</h3><p style="margin:6px 0 12px" id="fbn"></p><video id="gv" controls playsinline preload="metadata" hidden></video><div id="fb"></div></div>
 <div><h3>Dành cho bố mẹ</h3><ul style="columns:1;list-style:disc;padding-left:20px"><li>Mỗi ngày một bước là đủ. Làm chắc bước này rồi mới sang bước sau.</li><li>Cho bé cầm khối thật, bấm dừng sau mỗi nước và làm theo.</li><li>Ô màu xám trong bài nghĩa là chưa cần để ý mảnh đó.</li><li>Khối rối quá thì sang phần “Tô màu, giải giúp”.</li><li>Giọng đọc trong video: VAIS-1000, giấy phép CC BY 4.0.</li></ul><div id="fbc" style="margin-top:26px"></div></div></div></div>
 </section>
@@ -2733,11 +2733,12 @@ const badFaces=()=>ORDER.filter(f=>(check(pcol).bad||[]).some(i=>Math.floor(i/9)
 const badBtn=(id,ck)=>{$(id).hidden=!(ck.bad||[]).length||!badFaces().some(f=>f!==face)};
 $('pb').onclick=()=>goFace(nextBad());
 const MIDN=['Trên','Phải','Trước','Dưới','Trái','Sau'];let midA=-1;
-function midUI(open){document.querySelectorAll('.mid').forEach(d=>{const o=open??d.open;d.innerHTML=`<summary>Ô giữa khác khối của bé?</summary><p>Cầm khối thật, ô giữa ${VN[SCH[0]]} ở trên, ${VN[SCH[2]]} nhìn về phía bé. Màu ô giữa nào khác hình thì chạm hai ô bên dưới để đổi chỗ cho nhau.</p><div class="six">${SCH.map((c,f)=>`<button data-f="${f}" aria-pressed="${f===midA}" style="background:${STD[c]};color:${[0,3,4].includes(c)?'#101c38':'#fff'}">${MIDN[f]}<br>${VN[c]}</button>`).join('')}</div><div class="row"><button data-s="be"${SCH.join()===SCH_BE.join()?' disabled':''}>Khối của bé</button><button data-s="std"${SCH.join()===SCH_STD.join()?' disabled':''}>Khối kiểu chuẩn</button></div>`;d.open=o})}
+function midUI(open){document.querySelectorAll('.mid').forEach(d=>{const o=open??d.open;d.innerHTML=`<summary>Đổi màu ô giữa, màu đối diện</summary><p><b>Đang đối diện nhau:</b> ${[[0,3],[2,5],[1,4]].map(q=>q.map(f=>VN[SCH[f]]).join(' – ')).join('; ')}.</p><p>Cầm khối thật, ô giữa ${VN[SCH[0]]} ở trên, ${VN[SCH[2]]} nhìn về phía bé. Màu ô giữa nào khác hình thì chạm hai ô bên dưới để đổi chỗ cho nhau.</p><div class="six">${SCH.map((c,f)=>`<button data-f="${f}" aria-pressed="${f===midA}" style="background:${STD[c]};color:${[0,3,4].includes(c)?'#101c38':'#fff'}">${MIDN[f]}<br>${VN[c]}</button>`).join('')}</div><div class="row"><button data-s="be"${SCH.join()===SCH_BE.join()?' disabled':''}>Khối của bé</button><button data-s="std"${SCH.join()===SCH_STD.join()?' disabled':''}>Khối kiểu chuẩn</button></div>`;d.open=o})}
 function setSch(n){if(n.join()===SCH.join())return;store.paint=recolor(pcol,SCH,n);store.sch=n;save();try{sessionStorage.setItem('rb_mid',$('cp').hidden?'to-mau':'choi')}catch(e){}location.reload()}
 document.addEventListener('click',e=>{const b=e.target.closest('.mid button');if(!b)return;if(b.dataset.s)return setSch([...(b.dataset.s==='be'?SCH_BE:SCH_STD)]);
   const f=+b.dataset.f;if(midA<0){midA=f;return midUI()}if(midA===f){midA=-1;return midUI()}const n=[...SCH];[n[f],n[midA]]=[n[midA],n[f]];midA=-1;setSch(n)});
 midUI(false);
+if(SCH[3]!==3)document.querySelectorAll('.vnote').forEach(e=>{e.hidden=false;e.textContent=`Video quay bằng khối có mặt dưới màu trắng. Khối của bé có mặt dưới màu ${VN[SCH[3]]}: video nói “trắng” thì bé tìm màu ${VN[SCH[3]]}. Cách xoay giống hệt.`});
 function setCols(n){undo.push(pcol);if(undo.length>200)undo.shift();pcol=n;store.paint=pcol;save();paintUI()}
 function goFace(f){face=f;paintUI();PV.look(...LOOK[f])}
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.c;paintUI()}};
