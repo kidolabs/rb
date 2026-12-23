@@ -113,11 +113,18 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 
 <section id="s-choi" hidden><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w two">
 <div class="big"><canvas id="fc" aria-label="Khối Rubik ảo" style="touch-action:none"></canvas>
-<div class="row" style="justify-content:center;margin-top:8px"><button id="fo" aria-pressed="false">Quay cả khối</button><button id="fv">Nhìn thẳng lại</button><button id="fk"></button></div></div>
+<div class="row" style="justify-content:center;margin-top:8px"><button id="fo" aria-pressed="false">Quay cả khối</button><button id="fv">Nhìn thẳng lại</button><button class="blue" id="fw">Quay xem xung quanh</button><button id="fk"></button></div><p class="around" id="fz" role="status" hidden></p></div>
 <div class="txt"><div id="play" class="txt"><h2 id="ft"></h2><p class="lead" id="fm" role="status"></p>
-<div><b>Tự xáo khối</b><div class="row" id="mix" style="margin-top:4px"><button class="go" data-n="3">Dễ, 3 nước</button><button class="go" data-n="8">Vừa, 8 nước</button><button class="go" data-n="20">Khó, 20 nước</button></div></div>
+<div><b>Tự xáo khối</b><div class="row" id="mix" style="margin-top:4px"><button class="go" data-n="3">Dễ, 3 nước</button><button class="go" data-n="8">Vừa, 8 nước</button><button class="go" data-n="20">Khó, 20 nước</button><button class="blue" id="hs">Xáo theo trên tay</button></div></div>
 <div class="row"><button class="blue" id="fg">Gợi ý</button><button class="blue" id="fh">Hướng dẫn giải</button><button id="fu">Hoàn tác</button><button id="fr">Về ban đầu</button></div>
 <div class="pad" id="fpad"></div></div>
+<div id="hp" class="txt" hidden><h2 id="ht"></h2><p class="msg" id="hm" role="status"></p>
+<div class="now" id="hn"></div>
+<div class="row" id="hr"><button class="go" id="h1">Đã xoay trên tay, nước tiếp</button><button id="hu">Lùi 1 nước</button></div>
+<div class="row" id="he" hidden><button class="go" id="h2">Giống rồi, bé tự giải</button><button class="blue" id="h3">Giống rồi, hướng dẫn giải</button><button id="hu2">Lùi 1 nước</button></div>
+<div class="chips" id="hc"></div>
+<div class="gwhy"><b id="hq"></b><div class="mini" id="hk"></div></div>
+<div class="row"><button id="h0">Làm lại từ đầu</button><button id="hx">Thôi xáo theo</button></div></div>
 <div id="gd" class="txt" hidden>
 <div class="gbar" id="gbar"></div><h2 id="gt"></h2>
 <p class="msg" id="gs" role="status"></p>
@@ -128,6 +135,10 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 <div class="row"><button id="gsp"></button><button id="gvo" class="vo"></button><button id="gx">Tắt hướng dẫn</button></div>
 </div></div></div></div></section>
 <style>
+.around{margin:10px auto 0;text-align:center;font-weight:700;font-size:18px}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:340px;margin-top:8px}.mini>div{text-align:center;font:600 14px/1.3 'Be Vietnam Pro',sans-serif}.mini>div>div{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;background:var(--ink);border-radius:7px;aspect-ratio:1}.mini i{border-radius:3px}
+.mini .U{grid-column:2}.mini .L{grid-row:2;grid-column:1}.mini .F{grid-row:2;grid-column:2}.mini .R{grid-row:2;grid-column:3}.mini .B{grid-row:2;grid-column:4}.mini .D{grid-row:3;grid-column:2}
+#hp h2{font-size:clamp(28px,4vw,38px)}#hm{font-size:18px}#hm.no{background:var(--r);color:#fff}
 #fo[aria-pressed=true]{background:var(--ink);color:#fff}
 .gbar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.gbar i{font:800 16px/1 'Baloo 2',sans-serif;text-align:center;padding:8px 0 6px;border-radius:8px;background:#fff}.gbar i.ok{background:var(--b);color:#fff}.gbar i.on{background:var(--r);color:#fff}
 #gd h2{font-size:clamp(28px,4vw,38px)}#gs.no{background:var(--r);color:#fff}#gs{font-size:18px}
@@ -2718,12 +2729,52 @@ const front=(ms=300,yaw=35)=>FV.look(yaw,28,ms);
 const turned=()=>Math.abs(((FV.yaw-35+180)%360+360)%360-180)>40||Math.abs(((FV.pitch-28+180)%360+360)%360-180)>40;
 $('fpad').innerHTML=padHtml(PAD);$('fpad').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(!busy&&turned()){busy=true;await front();busy=false}push([b.dataset.m])};
 $('fo').onclick=()=>{FV.orbit=!FV.orbit;$('fo').setAttribute('aria-pressed',FV.orbit)};
-$('fv').onclick=()=>{if(!busy)front(400)};
-$('mix').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const n=+b.dataset.n;FV.stop();clean();quiet();mixed=true;FV.st=SOLVED;
+$('fv').onclick=()=>{tourOff();if(!busy)front(400)};
+const seeCube=()=>{if($('fc').getBoundingClientRect().top<0)scrollTo(0,0)};
+/* quay chậm một vòng để bé nhìn đủ 6 mặt; chạm vào khối là dừng */
+let tourTk=null;
+function tourOff(){if(!tourTk)return;tourTk=null;busy=false;FV.tw++;$('fw').textContent='Quay xem xung quanh';$('fz').hidden=true}
+async function tour(){if(tourTk)return tourOff();if(busy)return;FV.snap&&FV.snap();const tk=tourTk={},c=k=>VN[col(FV.st[k*9+4])];busy=true;seeCube();$('fw').textContent='Dừng quay';
+  const see=t=>{$('fz').hidden=false;$('fz').textContent=t};
+  for(const [y,p,t] of [[35,28,`Mặt trước (${c(2)}) và mặt phải (${c(1)})`],[125,28,`Mặt phải (${c(1)}) và mặt sau (${c(5)})`],[215,28,`Mặt sau (${c(5)}) và mặt trái (${c(4)})`],[305,28,`Mặt trái (${c(4)}) và mặt trước (${c(2)})`],[35,60,`Nhìn từ trên xuống: mặt trên (${c(0)})`],[35,-50,`Nhìn từ dưới lên: mặt dưới (${c(3)})`]]){
+    see(t);await FV.look(y,p,900);if(tourTk!==tk)return;await wait(1700);if(tourTk!==tk)return}
+  await FV.look(35,28,900);if(tourTk===tk)tourOff()}
+$('fw').onclick=tour;$('fc').addEventListener('pointerdown',tourOff,true);
+$('mix').onclick=e=>{const b=e.target.closest('[data-n]');if(!b||busy)return;const n=+b.dataset.n;FV.stop();clean();quiet();mixed=true;FV.st=SOLVED;
   let ms;do ms=scramble(n);while(isSolved(run(SOLVED,ms)));
-  tell('Khối đã xáo',n===3?'Chỉ xáo 3 nước thôi. Bé nhìn kỹ rồi thử quay ngược lại nhé!':'Bé tự giải, đồng hồ chạy từ nước đầu tiên. Chưa biết làm thì bấm “Hướng dẫn giải”.');push(ms,n===3?450:n===8?260:120,false)};
+  mixMs=ms;tell('Khối đã xáo',n===3?'Chỉ xáo 3 nước thôi. Bé nhìn kỹ rồi thử quay ngược lại nhé!':'Bé tự giải, đồng hồ chạy từ nước đầu tiên. Có khối thật thì bấm “Xáo theo trên tay”. Chưa biết làm thì bấm “Hướng dẫn giải”.');push(ms,n===3?450:n===8?260:120,false)};
 $('fu').onclick=()=>{if(busy||!hist.length)return;clean();const b=[];let m;do{m=hist.pop();b.push(inv1(m))}while('xyz'.includes(m[0])&&hist.length);push(b,200,false)};
 $('fr').onclick=()=>{quiet();clean();FV.stop();FV.st=SOLVED;FV.yaw=35;FV.pitch=28;FV.draw();tell(...HI);playSave()};
+
+/* ===== Xáo theo trên tay: từng nước một để khối thật giống khối trên màn hình ===== */
+let H=null,mixMs=null;
+const mini=st=>'URFDLB'.split('').map((f,k)=>`<div class="${f}"><div>${[0,1,2,3,4,5,6,7,8].map(j=>`<i style="background:${HEX[col(st[k*9+j])]}"></i>`).join('')}</div>${['trên','phải','trước','dưới','trái','sau'][k]}</div>`).join('');
+function hShow(note,bad){const h=H;if(!h)return;const n=h.ms.length,end=h.i>=n,m=h.ms[h.i];
+  $('ht').textContent=end?'So hai khối với nhau':`Xáo theo: nước ${h.i+1}/${n}`;
+  $('hm').textContent=note||(end?'Khối quay chậm cho bé xem đủ các mặt. Khối trên tay phải giống hệt. Giống rồi thì bắt đầu giải nhé!':h.i?'Xoay khối trên tay theo mũi tên, rồi bấm nút đỏ. Luôn giữ mặt vàng ở trên, xanh dương ở trước.':'Cầm khối thật đã giải xong, mặt vàng ở trên, xanh dương ở trước. Xoay theo mũi tên, rồi bấm nút đỏ.');
+  $('hm').classList.toggle('no',!!bad);$('hn').hidden=end;$('hr').hidden=end;$('he').hidden=!end;
+  if(!end)$('hn').innerHTML=`<b>${m}</b><span>${h.need!==parse(m).t?'Xoay thêm cho đủ 2 lần':word(m)}</span>`;
+  $('hc').innerHTML=chips(h.ms,0,end?n:h.i);$('hu').disabled=!h.i&&h.need===parse(h.ms[0]).t;
+  $('hq').textContent=end?'Cả 6 mặt phải giống thế này':h.i?`Sau ${h.i} nước, khối trên tay phải giống thế này`:'Khối lúc bắt đầu';
+  $('hk').innerHTML=mini(FV.st);FV.hi=[];FV.arrow=end?null:m;FV.draw()}
+function hStart(){tourOff();if(busy||G)return;FV.stop();quiet();clean();FV.st=SOLVED;H={ms:mixMs||(mixMs=scramble(8)),i:0};H.need=parse(H.ms[0]).t;
+  FV.orbit=false;$('fo').setAttribute('aria-pressed',false);$('play').hidden=true;$('hp').hidden=false;$('s-choi').classList.add('guide');FV.look(35,28,300);hShow();seeCube();playSave()}
+async function hTurn(m,ms){busy=true;FV.arrow=null;await FV.turn(m,ms);busy=false}
+function hNext(){const h=H;h.i++;const end=h.i>=h.ms.length;if(!end)h.need=parse(h.ms[h.i]).t;playSave();hShow();if(end)tour()}
+const hRest=h=>h.ms[h.i][0]+['','','2',"'"][h.need];
+async function hGo(){tourOff();const h=H;if(!h||busy||h.i>=h.ms.length)return;busy=true;await front(200);busy=false;if(H!==h)return;await hTurn(hRest(h),450);if(H===h)hNext()}
+async function hBack(){tourOff();const h=H;if(!h||busy)return;const m=h.ms[h.i],full=m?parse(m).t:0;
+  if(m&&h.need!==full)await hTurn(m[0]+['',"'",'2',''][(full-h.need+4)%4],300);
+  else{if(!h.i)return;await hTurn(inv1(h.ms[h.i-1]),300);h.i--}
+  h.need=parse(h.ms[h.i]).t;playSave();hShow(`Trên tay bé cũng xoay ngược lại một nước nhé.`)}
+async function hMove(m){const h=H,w=h.ms[h.i],t=parse(m).t;
+  if(w&&m[0]===w[0]){const r=(h.need-t+4)%4;if(!r)return hNext();if(parse(w).t===2){h.need=r;return hShow('Đúng rồi, xoay thêm một lần nữa.')}}
+  await hTurn(inv1(m),220);if(H===h)w?hShow(`Chưa đúng nên khối tự quay về. Nước này là ${w}: ${word(w).toLowerCase()}. Nhìn mũi tên nhé!`,true):hShow('Đã xáo xong rồi. Bấm “Giống rồi, bé tự giải” để bắt đầu nhé.')}
+function hOff(){H=null;clean();FV.draw();$('hp').hidden=true;$('play').hidden=false;$('s-choi').classList.remove('guide')}
+$('hs').onclick=hStart;$('h0').onclick=hStart;$('h1').onclick=hGo;$('hu').onclick=$('hu2').onclick=hBack;
+$('h2').onclick=()=>{tourOff();if(busy)return;hOff();quiet();mixed=true;front();tell('Bé tự giải nhé','Xoay trên tay nước nào thì kéo trên màn hình nước đó. Bí thì bấm “Gợi ý” để xem nước tiếp theo.')};
+$('h3').onclick=()=>{tourOff();if(busy)return;hOff();$('fh').onclick()};
+$('hx').onclick=()=>{tourOff();if(busy)return;hOff();quiet();mixed=!isSolved(FV.st);tell(...HI)};
 
 /* ===== Hướng dẫn giải ngay trên khối đang chơi ===== */
 const LOGIC=[null,
@@ -2753,7 +2804,7 @@ const wake=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)(
 $('s-choi').addEventListener('pointerup',wake);$('s-choi').addEventListener('click',wake);
 function tock(){if(!click||!ac||ac.state!=='running')return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(140,t+.05);g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.08)}
 /* chạm một ô: cho biết đó là mảnh gì và nhà ở đâu */
-function about(i){if(busy||G)return;const id=FV.st[i],h=HOME[id],n=h.length,c=h.map(x=>VN[col(x)]),mid=h.map(x=>col(x)*9+4);FV.arrow=null;FV.hi=n>1?[...h,...mid]:h;FV.draw();
+function about(i){if(busy||G||H)return;const id=FV.st[i],h=HOME[id],n=h.length,c=h.map(x=>VN[col(x)]),mid=h.map(x=>col(x)*9+4);FV.arrow=null;FV.hi=n>1?[...h,...mid]:h;FV.draw();
   if(n===1)return tell('Ô giữa màu '+c[0],'Ô giữa không đổi chỗ so với các ô giữa khác. Nó cho biết cả mặt này phải về màu '+c[0]+'.');
   const where=FV.st.indexOf(id),pos=PIECES.find(v=>v.includes(where)),cen=pos.map(p=>col(FV.st[POS[p].f*9+4])),home=c.every(x=>cen.some(k=>VN[k]===x)),ok=home&&pos.every(p=>col(FV.st[p])===col(FV.st[POS[p].f*9+4]));
   tell((n===3?'Mảnh góc ':'Mảnh cạnh ')+c.join(' – '),`Nhà của nó nằm giữa các ô giữa màu ${c.join(', ')}. `+(ok?'Nó đang ở đúng nhà rồi!':home?'Nó đã ở đúng nhà nhưng còn quay sai hướng.':'Nó chưa về nhà.'))}
@@ -2761,7 +2812,7 @@ function about(i){if(busy||G)return;const id=FV.st[i],h=HOME[id],n=h.length,c=h.
 let tips=new Map();
 async function tipNow(){if(busy||G)return;if(isSolved(FV.st)){tell('Khối đang hoàn chỉnh','Bấm một nút “Tự xáo khối” để bắt đầu chơi nhé.');return}
   busy=true;await front();const spun=[];if(!tips.has(FV.st.join()))for(const m of upright(FV.st)){await FV.turn(m,450);spun.push(m)}
-  const find=()=>{let h=tips.get(FV.st.join());if(!h){tips=new Map();let s=FV.st;for(const b of solve7(s).blocks)b.moves.forEach((m,k)=>{tips.set(s.join(),{m,b,k});if(m[1]==='2')for(const h of [m[0],m[0]+"'"]){const x=mv(s,h).join();tips.has(x)||tips.set(x,{m:h,b,k})}s=mv(s,m)});h=tips.get(FV.st.join())}return h};
+  const find=()=>{let h=tips.get(FV.st.join());if(!h){tips=new Map();let s=FV.st;for(const b of solve7(s).blocks)b.moves.forEach((m,k)=>{tips.set(s.join(),{m,b,k});if(m[1]==='2')for(const h of [m[0],m[0]+"'"])tips.set(mv(s,h).join(),{m:h,b,k});s=mv(s,m)});h=tips.get(FV.st.join())}return h};
   let h=find();while(h&&h.m[0]==='y'){await FV.turn(h.m,450);spun.push(h.m);h=tips.get(FV.st.join())||null;if(!h)break}
   busy=false;hist.push(...spun);playSave();if(!h)return;
   FV.hi=h.b.hi||[];FV.arrow=h.m;FV.draw();tell(`Gợi ý: ${h.m}, ${word(h.m).toLowerCase()}`,`Bước ${h.b.step}, ${L[h.b.step].t.toLowerCase()}. ${h.b.say}`)}
@@ -2818,9 +2869,9 @@ $('gx').onclick=()=>{if(busy)return;gOff();quiet();tell('Bé tự làm tiếp nh
 /* ===== Chuyển trang ===== */
 P=new Player($('lp'));SP=new Player($('sp'),{on(b){document.querySelectorAll('#toc button').forEach((x,k)=>{const h=heads[k];x.setAttribute('aria-current',!!h&&h.b.step===b.step)})}});SP.sp=0;SP.speed();
 PV=new View($('pc'),{cols:pcol,yaw:14,pitch:16});PV.onTap=i=>{if(i%9===4){$('pm').className='msg';$('pm').textContent='Ô giữa luôn cố định, không cần tô.';return}const n=[...pcol];n[i]=n[i]===pick?null:pick;setCols(n)};
-FV=new View($('fc'),{st:Array.isArray(store.play)&&store.play.length===54?store.play:SOLVED});FV.touch=null;FV.onClick=tock;FV.onTap=about;FV.canDrag=()=>!busy&&!(G&&G.auto);FV.onDrag=m=>{if(G){m?gMove(m):gShow();return}if(m){counted(m);won();playSave()}};
+FV=new View($('fc'),{st:Array.isArray(store.play)&&store.play.length===54?store.play:SOLVED});FV.touch=null;FV.onClick=tock;FV.onTap=about;FV.canDrag=()=>!busy&&!(G&&G.auto);FV.onDrag=m=>{if(H){m?hMove(m):hShow();return}if(G){m?gMove(m):gShow();return}if(m){counted(m);won();playSave()}};
 function route(){const h=location.hash.slice(1),m=h.match(/^buoc-([0-7])$/),tab=['to-mau','choi'].includes(h)?h:m?'hoc':'nguoi-moi';
-  P.pause();SP.items&&SP.pause();if(G&&G.auto)gAuto();$('mv').pause();$('nv').pause();document.querySelectorAll('section:not([hidden]) iframe').forEach(f=>f.src=f.src);$('gv').pause();
+  P.pause();SP.items&&SP.pause();tourOff();if(G&&G.auto)gAuto();$('mv').pause();$('nv').pause();document.querySelectorAll('section:not([hidden]) iframe').forEach(f=>f.src=f.src);$('gv').pause();
   for(const id of ['nguoi-moi','hoc','to-mau','choi'])$('s-'+id).hidden=id!==tab;
   document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(tab==='hoc'){const i=m?+m[1]:cur;if(!P.items||i!==cur)lesson(i)}else if(tab==='to-mau')paintUI();scrollTo(0,0)}
@@ -2828,7 +2879,7 @@ document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(
 addEventListener('hashchange',route);findVoice();try{synth?.addEventListener('voiceschanged',findVoice)}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){P.pause();SP.items&&SP.pause();if(G&&G.auto)gAuto()}});
 route();document.fonts?.ready.then(()=>document.querySelectorAll('canvas').forEach(c=>c._v?.draw()));
-window._app={get G(){return G},get busy(){return busy},mv,run,solve7,upright,whyOf,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
+window._app={get G(){return G},get H(){return H},get touring(){return !!tourTk},get busy(){return busy},mv,run,solve7,upright,whyOf,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
 }
 </script>
 </body></html>
