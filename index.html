@@ -337,6 +337,37 @@ function check(cols){
   if(tw%3)return{err:'Có một góc bị xoay sai chiều.'+tail,bad:[]};
   if(par(cp)!==par(ep))return{err:'Có hai mảnh bị đổi chỗ cho nhau.'+tail,bad:[]};
   return{ok:true,st}}
+// ---- Bé cầm lệch hướng khi tô: thử 4 hướng của từng mặt (4^6 = 4096 cách) ----
+const TURN4=(()=>{const t=[[0,1,2,3,4,5,6,7,8]];for(let i=1;i<4;i++)t.push([6,3,0,7,4,1,8,5,2].map(k=>t[i-1][k]));return t})(),turnsOf=m=>[0,1,2,3,4,5].map(f=>(m>>(2*f))&3);
+const turnFaces=(cols,rs)=>cols.map((_,i)=>cols[(i-i%9)+TURN4[rs[(i-i%9)/9]][i%9]]);
+let SLOTS=null,lastCk=[null,null];
+function slotTab(){const hit=new Map(),key=(n,c)=>n+':'+c.map(x=>x??'-').join('');
+  // hit: màu của một nhóm ô -> -1 sai, 0 chưa đủ màu nhưng còn hợp, >0 số hiệu mảnh
+  let id=0;for(const L of [CORN,EDGE])for(const h of L){id++;const n=h.length,v=h.map(col);
+    for(let r=0;r<n;r++)for(let m=0;m<1<<n;m++){const c=v.map((_,j)=>v[(j+r)%n]).map((x,j)=>m>>j&1?null:x);hit.set(key(n,c),m?0:id)}}
+  return(n,c)=>hit.get(key(n,c))??-1}
+function smartCheck(cols){
+  const k0=cols.join();if(lastCk[0]===k0)return lastCk[1];
+  const done=r=>(lastCk=[k0,r],r),raw=check(cols);if(!raw.err)return done(raw);
+  SLOTS=SLOTS||slotTab();
+  const at=[0,1,2,3].map(r=>cols.map((_,i)=>cols[(i-i%9)+TURN4[r][i%9]]));
+  // mỗi nhóm 2-3 ô chỉ phụ thuộc hướng của 2-3 mặt: tính sẵn rồi cộng lại cho 4096 cách
+  const T=[...CORN,...EDGE].map(slot=>{const f=slot.map(i=>(i-i%9)/9),n=slot.length,v=[];
+    for(let q=0;q<1<<(2*n);q++)v.push(SLOTS(n,slot.map((i,j)=>at[(q>>(2*j))&3][i])));return{f,n,v}});
+  const full=!cols.includes(null),sols=new Map();let best=1e9,bm=0;
+  for(let m=0;m<4096;m++){let bad=0,seen=0;
+    for(const t of T){let q=0;for(let j=0;j<t.n;j++)q|=((m>>(2*t.f[j]))&3)<<(2*j);const h=t.v[q];
+      if(h<0)bad++;else if(h){const b=1<<h;if(seen&b)bad++;seen|=b}}
+    let turned=0;for(let f=0;f<6;f++)if((m>>(2*f))&3)turned++;
+    if(bad*10+turned<best){best=bad*10+turned;bm=m}
+    if(!bad&&full){const rs=turnsOf(m),c=turnFaces(cols,rs),k=c.join();
+      const old=sols.get(k);if(old?old.n>turned:check(c).ok)sols.set(k,{c,rs,n:turned})}}
+  if(sols.size===1){const[x]=sols.values();return done({left:0,soft:true,fix:x.c,turned:[0,1,2,3,4,5].filter(f=>x.rs[f])})}
+  if(sols.size>1){const v=[...sols.values()],diff=[0,1,2,3,4,5].filter(f=>new Set(v.map(x=>x.c.slice(f*9,f*9+9).join(''))).size>1);
+    return done({err:`Màu tô đủ rồi, nhưng có ${v.length} cách xoay đều hợp lệ nên trang không đoán chắc được. Cầm khối đúng như hướng dẫn rồi tô lại mặt ${diff.map(f=>VN[f]).join(', ')} nhé.`,bad:[]})}
+  const rs=turnsOf(bm),ck=check(turnFaces(cols,rs));
+  if(!ck.err)return done({left:ck.left,soft:true,hint:raw.bad});
+  return done({...ck,bad:ck.bad.map(i=>(i-i%9)+TURN4[rs[(i-i%9)/9]][i%9])})}
 const scramble=(n=22,rnd=Math.random)=>{const o=[];let a='',b='';while(o.length<n){const f=FN[Math.floor(rnd()*6)];if(f===a||(f===b&&parse(f).ax===parse(a).ax))continue;b=a;a=f;o.push(f+['','2',"'"][Math.floor(rnd()*3)])}return o};
 
 </script>
@@ -2728,15 +2759,19 @@ let pcol=Array.isArray(store.paint)&&store.paint.length===54?store.paint:blank()
 const pickHtml=()=>{const cnt=[0,0,0,0,0,0];pcol.forEach(c=>c!=null&&cnt[c]++);return HEX.map((h,c)=>`<button data-c="${c}" aria-pressed="${c===pick}" aria-label="Màu ${VN[c]}, ${cnt[c]>9?'thừa '+(cnt[c]-9):'còn '+(9-cnt[c])} ô" style="background:${h};color:${[0,3,4].includes(SCH[c])?'#101c38':'#fff'}">${cnt[c]>9?`<small>thừa ${cnt[c]-9}</small>`:9-cnt[c]}</button>`).join('')};
 const netHtml=(bad=[])=>[0,1,2,3,4,5].map(f=>`<button class="${FN[f]}" data-f="${f}" aria-current="${f===face}" aria-label="Mặt ${VN[f]}">${Array.from({length:9},(_,k)=>{const c=pcol[f*9+k];return`<i${bad.includes(f*9+k)?' class="x"':''} style="${c==null?'':'background:'+HEX[c]}"></i>`}).join('')}</button>`).join('');
 const faceFull=f=>pcol.slice(f*9,f*9+9).every(c=>c!=null);
-function paintUI(){const ck=check(pcol);
+// Tô đủ 54 ô mà chỉ có một cách xoay các mặt cho hợp lệ thì tự xoay lại; Hoàn tác vẫn về trước nét tô cuối.
+let turnMsg='',turnFor=null;
+const autoTurn=()=>{const k=smartCheck(pcol);if(!k.fix)return;pcol=k.fix;store.paint=pcol;save();turnFor=pcol;turnMsg=`Trang đã xoay lại mặt ${k.turned.map(f=>VN[f]).join(', ')} cho khớp với khối thật. `};
+const turnNote=()=>turnFor===pcol?turnMsg:'',leftMsg=ck=>ck.fix?'Đang xoay lại các mặt cho khớp…':`Còn ${ck.left} ô chưa tô. `+(ck.soft?'Ô viền hồng chưa khớp: có thể tô nhầm, hoặc mặt đó cầm khác hướng. So lại màu; đúng màu rồi thì cứ tô tiếp, đủ 6 mặt trang tự xoay lại.':'Số trên mỗi màu là số ô còn lại.');
+function paintUI(){const ck=smartCheck(pcol);
   $('pt').textContent='Tô mặt '+VN[face];$('ph').textContent=HOW[face]+' Chọn màu rồi chạm vào từng ô trên khối.';
-  $('pick').innerHTML=pickHtml();$('net').innerHTML=netHtml(ck.bad);
+  $('pick').innerHTML=pickHtml();$('net').innerHTML=netHtml(ck.bad||ck.hint);
   const full=[0,1,2,3,4,5].map(f=>pcol.slice(f*9,f*9+9).every(c=>c!=null));
   $('pn').className=full[face]&&!full.every(Boolean)?'go':'blue';$('pu').disabled=!undo.length;
-  $('pm').className='msg'+(ck.err?' bad':'');$('pm').textContent=ck.err||(ck.ok?(isSolved(ck.st)?'Khối này đã giải xong rồi!':'Tô xong rồi! Chọn cách giải bên dưới.'):`Còn ${ck.left} ô chưa tô. Số trên mỗi màu là số ô còn lại.`);
+  $('pm').className='msg'+(ck.err?' bad':'');$('pm').textContent=ck.err||(ck.ok?(isSolved(ck.st)?'Khối này đã giải xong rồi!':turnNote()+'Tô xong rồi! Chọn cách giải bên dưới.'):leftMsg(ck));
   $('s7').disabled=$('sf').disabled=!ck.ok||isSolved(ck.st);solved=ck.ok?ck.st:null;
-  badBtn('pb',ck);PV.cols=pcol;PV.hi=ck.bad||[];PV.draw()}
-const badFaces=()=>ORDER.filter(f=>(check(pcol).bad||[]).some(i=>Math.floor(i/9)===f)),nextBad=()=>{const v=badFaces();return v[(v.indexOf(face)+1)%v.length]};
+  badBtn('pb',ck);PV.cols=pcol;PV.hi=ck.bad||ck.hint||[];PV.draw()}
+const badFaces=()=>ORDER.filter(f=>(smartCheck(pcol).bad||[]).some(i=>Math.floor(i/9)===f)),nextBad=()=>{const v=badFaces();return v[(v.indexOf(face)+1)%v.length]};
 const badBtn=(id,ck)=>{$(id).hidden=!(ck.bad||[]).length||!badFaces().some(f=>f!==face)};
 $('pb').onclick=()=>goFace(nextBad());
 const MIDN=['Trên','Phải','Trước','Dưới','Trái','Sau'];let midA=-1;
@@ -2746,7 +2781,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.mid button');if
   const f=+b.dataset.f;if(midA<0){midA=f;return midUI()}if(midA===f){midA=-1;return midUI()}const n=[...SCH];[n[f],n[midA]]=[n[midA],n[f]];midA=-1;setSch(n)});
 midUI(false);
 if(SCH[3]!==3)document.querySelectorAll('.vnote').forEach(e=>{e.hidden=false;e.textContent=`Video giải mặt trắng trước. Khối của bé giải mặt ${VN[SCH[3]]} trước: video nói “trắng” thì bé tìm màu ${VN[SCH[3]]}. Cách xoay giống hệt.`});
-function setCols(n){undo.push(pcol);if(undo.length>200)undo.shift();pcol=n;store.paint=pcol;save();paintUI()}
+function setCols(n){undo.push(pcol);if(undo.length>200)undo.shift();pcol=n;store.paint=pcol;save();autoTurn();paintUI()}
 function goFace(f){pT.off();face=f;paintUI();PV.look(...LOOK[f])}
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.c;paintUI()}};
 $('net').onclick=e=>{const b=e.target.closest('button');if(b)goFace(+b.dataset.f)};
@@ -2847,21 +2882,21 @@ $('hx').onclick=()=>{tourOff();if(busy)return;hOff();quiet();mixed=!isSolved(FV.
 /* ===== Tô màu khối thật ngay trong tab Chơi (chung dữ liệu với tab Tô màu) ===== */
 const same=(a,b)=>a.join()===b.join();
 let C=null;
-function cUI(){const ck=check(pcol),done=ck.ok&&isSolved(ck.st);
+function cUI(){const ck=smartCheck(pcol),done=ck.ok&&isSolved(ck.st);
   $('ct').textContent=ck.ok?'Tô xong rồi!':'Tô mặt '+VN[face];$('ch').textContent=ck.ok?'Cầm khối thật vàng ở trên, xanh dương ở trước, rồi chọn một nút bên dưới.':HOW[face]+' Chọn màu rồi chạm hoặc vuốt qua các ô. Đủ 9 ô thì khối tự quay sang mặt sau.';
-  $('ck').innerHTML=pickHtml();$('cn').innerHTML=netHtml(ck.bad);
-  $('cm').className='msg'+(ck.err?' bad':'');$('cm').textContent=ck.err||(ck.ok?(done?'Khối này đã giải xong rồi!':'Màu hợp lệ, giải được.'):`Còn ${ck.left} ô chưa tô. Số trên mỗi màu là số ô còn lại.`);
+  $('ck').innerHTML=pickHtml();$('cn').innerHTML=netHtml(ck.bad||ck.hint);
+  $('cm').className='msg'+(ck.err?' bad':'');$('cm').textContent=ck.err||(ck.ok?(done?'Khối này đã giải xong rồi!':turnNote()+'Màu hợp lệ, giải được.'):leftMsg(ck));
   $('ce').hidden=!ck.ok||done;$('cu').disabled=!undo.length;C.st=ck.ok?ck.st:null;
-  badBtn('cb',ck);FV.cols=pcol;FV.hi=ck.bad||[];FV.arrow=null;FV.draw()}
+  badBtn('cb',ck);FV.cols=pcol;FV.hi=ck.bad||ck.hint||[];FV.arrow=null;FV.draw()}
 const cFace=f=>{orbitOff();face=f;cUI();FV.look(...LOOK[f],450)};
 const cSave=()=>{store.paint=pcol;save()};
 function cStart(){tourOff();if(busy||G||H)return;FV.stop();quiet();C={};FV.orbit=false;$('fo').setAttribute('aria-pressed',false);
   FV.onPaint=(i,first)=>{if(i%9===4){if(first){pick=Math.floor(i/9);C.val=pick;undo.push(pcol);cUI()}return}
     if(first){undo.push(pcol);if(undo.length>200)undo.shift();C.val=pcol[i]===pick?null:pick;face=Math.floor(i/9)}
     if(pcol[i]===C.val)return;pcol=[...pcol];pcol[i]=C.val;cUI()};
-  FV.onPaintEnd=()=>{if(undo.length&&same(undo[undo.length-1].map(String),pcol.map(String)))undo.pop();cSave();cUI();
+  FV.onPaintEnd=()=>{if(undo.length&&same(undo[undo.length-1].map(String),pcol.map(String)))undo.pop();cSave();autoTurn();cUI();
     if(C.val!=null&&faceFull(face)&&!badFaces().includes(face)){const k=ORDER.indexOf(face),n=[1,2,3,4,5].map(d=>ORDER[(k+d)%6]).find(f=>!faceFull(f));if(n!=null)cFace(n)}};
-  $('play').hidden=true;$('cp').hidden=false;$('s-choi').classList.add('guide','paint');cFace(ORDER.find(f=>!faceFull(f))??2);seeCube()}
+  autoTurn();$('play').hidden=true;$('cp').hidden=false;$('s-choi').classList.add('guide','paint');cFace(ORDER.find(f=>!faceFull(f))??2);seeCube()}
 function cOff(){orbitOff();C=null;FV.onPaint=FV.onPaintEnd=null;FV.cols=null;clean();$('cp').hidden=true;$('play').hidden=false;$('s-choi').classList.remove('guide','paint');front()}
 function cTake(){tourOff();const st=C&&C.st;if(!st)return false;cOff();quiet();FV.st=st;mixed=true;FV.draw();playSave();return true}
 $('cs').onclick=cStart;$('cb').onclick=()=>{tourOff();cFace(nextBad())};$('ck').onclick=e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.c;orbitOff();cUI()}};
@@ -2963,7 +2998,7 @@ $('gx').onclick=()=>{if(busy)return;gOff();quiet();tell('Bé tự làm tiếp nh
 
 /* ===== Chuyển trang ===== */
 P=new Player($('lp'));SP=new Player($('sp'),{on(b){document.querySelectorAll('#toc button').forEach((x,k)=>{const h=heads[k];x.setAttribute('aria-current',!!h&&h.b.step===b.step)})}});SP.sp=0;SP.speed();
-PV=new View($('pc'),{free:true,cols:pcol,yaw:14,pitch:16});PV.onTap=i=>{if(i%9===4){$('pm').className='msg';$('pm').textContent='Ô giữa luôn cố định, không cần tô.';return}const n=[...pcol];n[i]=n[i]===pick?null:pick;setCols(n)};
+autoTurn();PV=new View($('pc'),{free:true,cols:pcol,yaw:14,pitch:16});PV.onTap=i=>{if(i%9===4){$('pm').className='msg';$('pm').textContent='Ô giữa luôn cố định, không cần tô.';return}const n=[...pcol];n[i]=n[i]===pick?null:pick;setCols(n)};
 FV=new View($('fc'),{st:Array.isArray(store.play)&&store.play.length===54?store.play:SOLVED});FV.touch=null;FV.onClick=tock;FV.onTap=about;FV.canDrag=()=>!busy&&!C&&!(G&&G.auto);FV.onDrag=m=>{if(H){m?hMove(m):hShow();return}if(G){m?gMove(m):gShow();return}if(m){counted(m);won();playSave()}};
 /* Playlist YouTube, xếp theo thứ tự học. Số 1 ở cuối: chủ kênh không cho nhúng, phải mở bên YouTube. Rời tab là gỡ khung phát để tắt tiếng. */
 const YT=[['q_ZAmUVX8vM','Giải trọn khối 3x3 cho người mới','18:07'],['oliXCDC1Fp0','Người mới nên chọn khối nào?','12:43'],['5U6tDl-s1-c','10 mẹo chọn và giữ gìn khối Rubik','12:02'],['9_9jjcrUYvk','Học nhanh các ký hiệu xoay','10:26'],['iYAWgzxRRc4','Giải tầng 1: dấu cộng hay bông hoa?','15:44'],['Zx5Ng5lyaf0','Giải tầng 2','9:26'],['xsMV2FVYg_8','Giải tầng cuối','12:32'],['dnVtMBv_1hI','Các kỷ lục gia Rubik người Việt','9:53'],['xV2MABMk_Dw','40 năm khối Rubik','8:20',1]];
@@ -2986,7 +3021,7 @@ $('gf').onsubmit=async e=>{e.preventDefault();const inp=$('gi'),bt=$('gf').query
     if([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')==='5bef5c8d38c00400a1acc8b228307ae6d734275b15f793ca89b738a27fafb87d'){try{localStorage.setItem('rb_gate','ok')}catch(e){}inp.blur();document.documentElement.classList.remove('lock');route()}
     else{inp.value='';inp.focus();err('Sai mật khẩu, thử lại nhé!')}}catch(e){err('Trình duyệt này không mở khoá được. Thử Safari hoặc Chrome mới hơn nhé.')}
   bt.disabled=false};
-window._app={SCH,tr,get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get touring(){return fT.on||pT.on},get busy(){return busy},mv,run,solve7,upright,whyOf,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
+window._app={SCH,tr,get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get touring(){return fT.on||pT.on},get busy(){return busy},mv,run,solve7,upright,whyOf,smartCheck,turnFaces,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
 }
 try{const m=sessionStorage.getItem('rb_mid');sessionStorage.removeItem('rb_mid');if(m&&!document.documentElement.classList.contains('lock')){if(m==='choi')cStart();midUI(true)}}catch(e){}
 </script>
