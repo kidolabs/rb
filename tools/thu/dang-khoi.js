@@ -1,0 +1,4 @@
+const {webkit}=require(process.env.PW);
+(async()=>{const b=await webkit.launch(),p=await b.newPage(),er=[];p.on('pageerror',e=>er.push(e.message));await p.addInitScript(()=>localStorage.setItem('rb_gate','ok'));await p.goto('http://127.0.0.1:8799/index.html#buoc-2');await p.waitForFunction(()=>window._app);
+console.log(await p.evaluate(()=>{const A=_app,o=[];for(const x in A.DT)for(const dt of A.DT[x]){const t0=performance.now();let hut=0,som=0,max=0,moi=[];for(let n=0;n<40;n++){const t1=performance.now(),k=A.tuKhoi(+x,dt);max=Math.max(max,performance.now()-t1);if(!k){hut++;continue}let s=k.st;k.ms.slice(0,-1).forEach(m=>{s=A.mv(s,m);if(A.daToi(s,+x,dt[4],k.n0))som++});moi.push(k.ms.length);if(n===0)moi.say=k.b.say}
+ o.push(`${x}-${dt[0]} hụt ${hut} xong-sớm ${som} nước ${Math.min(...moi)}-${Math.max(...moi)} ${(performance.now()-t0|0)}ms max ${max|0}ms :: ${moi.say}`)}return o.join('\n')}),er.join());await b.close()})()
