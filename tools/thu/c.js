@@ -1,0 +1,5 @@
+const {webkit,devices}=require(process.env.PW);
+(async()=>{const b=await webkit.launch();for(const [n,o] of [['ip',devices['iPhone 13']],['se',devices['iPhone SE']],['pc',{viewport:{width:1280,height:800}}]]){const c=await b.newContext(o),p=await c.newPage();await p.addInitScript(()=>{localStorage.setItem('rb_gate','ok');localStorage['rubik-be']=JSON.stringify({done:{},nghi:false,sch:[0,1,2,5,3,4]})});await p.goto(process.argv[2]+'#choi');await p.waitForFunction(()=>window._app&&_app.FV);
+const f=await p.evaluate(()=>{const A=_app;for(let n=0;n<6000;n++){const s=A.run(A.SOLVED,A.scramble(22));const B=A.solve7(s).blocks;let t=s;for(const b of B.slice(0,4)){if(b.moves.join(' ')==='U2 L2 F'){A.FV.st=t;A.FV.draw();return n}t=A.run(t,b.moves)}}return-1});
+await p.locator('button:visible',{hasText:/Gợi ý|Hướng dẫn giải/}).first().click();await p.waitForTimeout(900);
+console.log(n,f,await p.evaluate(()=>[document.getElementById('gp').textContent,innerHeight,['q1','g1'].map(i=>Math.round(document.getElementById(i).getBoundingClientRect().bottom))]));await p.screenshot({path:`c-${n}.png`});await c.close()}await b.close()})();

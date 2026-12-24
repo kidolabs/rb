@@ -1,0 +1,12 @@
+// video chạy thẳng, không câu hỏi, hết video thì mời quét khối. node hv.js <url> <thư mục ảnh> [khoá,khoá]
+const {webkit,devices}=require(process.env.PW);const [,,U,D,only]=process.argv;let bad=0;const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'ok  ':'FAIL',n,x)};
+(async()=>{const b=await webkit.launch(),Q=only?only.split(','):['tron-khoi','0','1','2','3','4','5','6','7'];
+const mot=async k=>{const c=await b.newContext(devices['iPhone 13']),p=await c.newPage(),er=[];p.on('pageerror',e=>er.push(e.message));p.setDefaultTimeout(20000);await p.addInitScript(()=>{localStorage.setItem('rb_gate','ok');localStorage.setItem('rubik-be',JSON.stringify({sch:[0,1,2,5,3,4],hoi:true}))});
+ const nv=k==='tron-khoi',V=nv?'nv':'mv',H=V+'h';await p.goto(U+(nv?'#nguoi-moi':'#buoc-'+k));await p.waitForFunction(()=>window._app);await p.waitForTimeout(500);
+ const r=await p.evaluate(async([V,H])=>{const v=document.getElementById(V),h=document.getElementById(H),w=m=>new Promise(r=>setTimeout(r,m));v.muted=true;if(!v.readyState)await new Promise(r=>{v.onloadedmetadata=r;v.load()});let dung=0,the=0,chay=0;
+  for(const x of [.02,.2,.4,.6,.8,.93]){v.currentTime=x*v.duration;await v.play();const t=v.currentTime;for(let i=0;i<30;i++){await w(50);if(v.paused&&!v.ended)dung++;if(!h.hidden)the++}chay+=v.currentTime>t}
+  v.pause();v.currentTime=v.duration-.6;await v.play();for(let a=Date.now();Date.now()-a<8000&&h.hidden;)await w(40);return{dung,the,chay,dai:+v.duration.toFixed(1),src:v.currentSrc.split('/').slice(-2).join('/'),nut:h.querySelector('button')?.textContent,an:h.hidden,tr:document.documentElement.scrollWidth-innerWidth}},[V,H]);
+ ok(k+' chạy thẳng, không dừng để hỏi',!r.dung&&!r.the&&r.chay===6,JSON.stringify(r));ok(k+' hết video có nút quét',!r.an&&/^Quét/.test(r.nut)&&r.tr<=0);
+ await p.evaluate(H=>document.getElementById(H).scrollIntoView({block:'center'}),H);if(D&&(nv||k==='3'))await p.screenshot({path:`${D}/hv-${k}.png`});
+ await p.click(`#${H} button`);await p.waitForTimeout(600);ok(k+' bấm quét thì sang phần Chơi',await p.evaluate(()=>/choi/.test(location.hash)||document.getElementById('s-choi').offsetParent!==null));ok(k+' 0 lỗi trang',!er.length,er.join());await c.close()};
+await Promise.all([1,2,3].map(async()=>{while(Q.length){const k=Q.shift();await mot(k).catch(e=>ok(k,false,e.message.slice(0,600)))}}));await b.close();console.log(bad?bad+' FAIL':'TẤT CẢ ĐẠT');process.exit(bad?1:0)})();
