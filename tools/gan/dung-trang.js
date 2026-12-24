@@ -19,6 +19,7 @@ doi('>Khối của bé</button><button data-s="std"','>Khối cũ của bé</but
 
 // ---- chữ và nền. Khối không có viền đen nên nền vàng sẽ làm chìm mặt vàng
 doi('<title>Rubik cho bé</title>','<title>Rubik GAN 355 S</title>');doi('<h1>Rubik cho bé</h1>','<h1>Rubik GAN 355 S</h1>',2);
+doi('href="gan/">Sang khối GAN</a>','href="../">Sang khối cũ</a>');
 doi('--y:#ffd21f','--y:#bfd8fb');
 
 // ---- khối 3D: nhựa màu liền, ô giữa bo tròn, cạnh bo phía trong, chữ Swift Block ở ô giữa trắng

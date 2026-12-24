@@ -32,11 +32,13 @@ canvas{display:block;width:100%;cursor:grab}
 <style>
 .top{background:var(--b);color:#fff}.top .w{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:end;justify-content:space-between;padding-top:10px}
 h1{font-size:27px;font-weight:800;padding-bottom:6px}nav{display:flex;gap:4px}
+.top .qua{align-self:center;margin-right:auto;color:#fff;font:700 16px/1.2 'Baloo 2',sans-serif;text-decoration:none;border:2px solid #fff;border-radius:10px;padding:9px 12px}
+@media(max-width:700px){.top .qua{margin-right:0}}
 nav button{border:0;border-radius:10px 10px 0 0;background:transparent;color:#fff;min-height:48px;padding-inline:clamp(10px,2.6vw,20px)}
 nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 @media(max-width:560px){nav{width:100%}nav button{flex:1}h1{padding:0}}
 </style>
-<header class="top"><div class="w"><h1>Rubik cho bé</h1><nav aria-label="Các phần">
+<header class="top"><div class="w"><h1>Rubik cho bé</h1><a class="qua" href="gan/">Sang khối GAN</a><nav aria-label="Các phần">
 <button data-tab="nguoi-moi" aria-current="page">Người mới</button><button data-tab="hoc">7 bước</button><button data-tab="to-mau">Tô màu</button><button data-tab="choi">Chơi</button><button data-tab="video">Video</button></nav></div></header>
 
 <style>
