@@ -11,6 +11,9 @@ doi('`giong/${k}.m4a','`../giong/${k}.m4a');
 doi("const STD=['#ffd500','#d3203b','#0b5bd3','#ffffff','#ff7a00','#0a9e4a']","const STD=['#f8e71c','#dc1f24','#0b49d8','#ffffff','#ff7d12','#1fa83a']");
 doi("store.paint=recolor(store.paint,SCH_STD,SCH_BE);store.sch=SCH_BE;","store.paint=null;store.sch=[...SCH_STD];");
 doi("const SCH_VID='0,1,2,5,3,4'","const SCH_VID='0,1,2,3,4,5'");
+// mốc giây câu hỏi trong video: lấy theo video của trang GAN
+{const m=/const HVT=(\{.*\});\n/.exec(s),M=require('../video/moc.json'),T=m&&JSON.parse(m[1]);if(!T){console.error('không thấy HVT');process.exit(1)}
+for(const k in T)for(const c in T[k]){if(T[k][c]!==M.be[k][c]){console.error('mốc lệch moc.json',k,c);process.exit(1)}T[k][c]=M.gan[k][c]}doi(m[0],'const HVT='+JSON.stringify(T)+';\n')}
 doi("d=be?'video/be':'video'","d=be?'video':'../video'");doi("$('fbt').hidden=!be;","$('fbt').hidden=true;");
 doi("be?'video/be/tron-khoi.jpg':'video/nguoi-moi.jpg'","be?'video/tron-khoi.jpg':'../video/nguoi-moi.jpg'");
 doi("be?'video/be/tron-khoi.mp4':'video/nguoi-moi.mp4'","be?'video/tron-khoi.mp4':'../video/nguoi-moi.mp4'");
