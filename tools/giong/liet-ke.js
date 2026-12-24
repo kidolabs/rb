@@ -10,6 +10,7 @@ const coDinh=()=>{const A=_app,o=new Map(),add=t=>t&&A.GV.cau(A.tr(t)).forEach(c
   ['Xong rồi! Bấm nút phát để xem lại.','Xong rồi! Bấm “Bé tự làm” để thử nhé.','Tốt quá! Bé làm đúng hết rồi.','Xong! Khối của bé đã đủ 6 mặt cùng màu.','Cầm khối thật cho giống hình: vàng ở trên, xanh dương ở trước, đỏ bên phải. Rồi bấm nút mũi tên phải.',
    'Đang mở camera, bấm “Cho phép” nếu máy hỏi nhé.','Chụp được rồi!','Đưa một mặt bất kỳ vào khung, giữ yên là máy tự chụp.','Máy chưa thấy rõ khối. Đưa một mặt vừa khít khung trắng rồi bấm “Vẫn chụp”.',
    'Có một ô bị che. Bé cầm vào hai cạnh bên, hở đủ 9 ô nhé. Không được thì bấm “Vẫn chụp”.','Nếu đây là mặt khác thì bấm “Vẫn chụp”.'].forEach(add);
+  A.BGM.forEach(add);Object.values(A.BGL).forEach(add);
   A.VN.forEach(v=>{add(`Xoay sang mặt khác, ví dụ mặt ${v}.`);add(`Mặt ${v} chụp rồi.`)});
   for(let N=1;N<=5;N++)for(let i=1;i<=N;i++)for(let k=i<N?5:1;k<=5;k++)add(`Đoạn ${i} trong ${N}: xoay ${k} nước. Giữ nguyên cách cầm, không quay cả khối.`);
   // câu hạ cánh hoa có vài cách xoay rất hiếm gặp khi xáo ngẫu nhiên nên kể đủ ở đây
@@ -17,6 +18,6 @@ const coDinh=()=>{const A=_app,o=new Map(),add=t=>t&&A.GV.cau(A.tr(t)).forEach(c
   return[...o]};
 // n khối xáo ngẫu nhiên: lời giảng, câu hỏi
 const xao=n=>{const A=_app,o=new Map(),add=t=>t&&A.GV.cau(A.tr(t)).forEach(c=>o.set(A.GV.ma(c),c));
-  for(let q=0;q<n;q++){const s=A.run(A.SOLVED,A.scramble(22)),bs=A.solve7(s).blocks,fl=A.flat(bs,s);fl.forEach(it=>{const b=it.b;if(!b.look)b.look=A.lookAt(b,it.st);if(!it.k)add(b.say);add(A.qOf(it))})}
+  for(let q=0;q<n;q++){const s=A.run(A.SOLVED,A.scramble(22)),bs=A.solve7(s).blocks,fl=A.flat(bs,s);fl.forEach(it=>{const b=it.b;if(!b.look)b.look=A.lookAt(b,it.st);if(!it.k){add(b.say);b.look.L.forEach(add);if(b.moves.length-(b.pre||0)>2)add(A.whyOf(b));const h=A.bgHoi(b,it.st);if(h){add(h.q);h.truoc.forEach(add);h.sau.forEach(add)}}add(A.word(it.m)+'.');add(A.qOf(it))})}
   return[...o]};
 module.exports={mo,coDinh,xao,KHOI};
