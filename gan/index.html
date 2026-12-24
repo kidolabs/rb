@@ -3109,7 +3109,9 @@ function qLoop(me){if(Q!==me||!me.on||me.done)return;const a=performance.now(),g
       else if(k>=0&&(me.n===6&&me.seen!==me.F[k]||me.n===24)){me.seen=me.F[k];qSay(qDup(k),true,true)}}}
   if(Q===me)setTimeout(()=>qLoop(me),Math.max(30,110-(performance.now()-a)))}
 function qDone(){Q.done=true;const j=joinFaces(Q.F.map(f=>f.lab));qSay('Đủ 6 mặt, đang ghép thành khối…');const me=Q;
-  setTimeout(()=>{if(Q!==me)return;qOff();if(G)gOff();if(H)hOff();const v=f=>VN[(j.sch||SCH)[f]];
+  setTimeout(()=>{if(Q!==me)return;
+    if(j.sch&&SCH.join()===SCH_VID){const v=f=>VN[j.sch[f]];me.F=[];me.done=false;me.seen=null;me.last=null;me.n=0;qUI();qSay(`Khối vừa chụp không phải khối GAN: ${v(0)} đối diện ${v(3)}, ${v(2)} đối diện ${v(5)}. Nếu là khối cũ, bé mở trang khối cũ nhé. Nếu đúng là khối GAN, bé chụp lại ở chỗ sáng đều.`,true);return qLoop(me)}
+    qOff();if(G)gOff();if(H)hOff();const v=f=>VN[(j.sch||SCH)[f]];
     let m=j.diff?`Đã ghép gần xong. Khối này có nhiều cách ghép đều hợp lý, nên bé cầm đúng như hướng dẫn rồi tô tay mặt ${j.diff.map(v).join(', ')} nhé. `:j.ok?'Máy đã ghép 6 mặt thành khối. Bé so lại với khối thật nhé. ':'Có ô máy đọc chưa chắc. Bé so với khối thật rồi sửa ô viền hồng, hoặc bấm “Quét” để chụp lại ở chỗ sáng đều. ';
     if(j.sch){store.paint=j.cols;store.sch=j.sch;store.play=null;save();m=`Máy nhận ra khối kiểu khác: ${v(0)} đối diện ${v(3)}, ${v(2)} đối diện ${v(5)}. Bài học đã đổi màu theo khối này. `+m;try{sessionStorage.setItem('rb_scan_gan',m)}catch(e){}history.replaceState(null,'','#choi');return location.reload()}
     undo.push(pcol);pcol=j.cols;cSave();turnFor=pcol;turnMsg=m;

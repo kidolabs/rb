@@ -45,6 +45,11 @@ doi("const f=findFace(g.im);me.g=g;","const f=findFace(g.im,me.last&&me.last.Q);
 doi("function nameFaces(cs){const ref=HEX.map(h=>lab(...[1,3,5].map(k=>parseInt(h.slice(k,k+2),16))));","const HEXT=['#d8dc20','#c8302c','#2468b4','#dcdcdc','#f07028','#28b04c'];\nfunction nameFaces(cs){const L=h=>lab(...[1,3,5].map(k=>parseInt(h.slice(k,k+2),16))),ref=HEX.map((h,i)=>[L(h),L(HEXT[SCH[i]])]);");
 doi("sum+dE(cs[i],ref[f])**2)","sum+Math.min(dE(cs[i],ref[f][0]),dE(cs[i],ref[f][1]))**2)");
 
+// ---- quét nhầm khối cũ: trang này chỉ dành cho GAN nên giữ nguyên màu, báo bé rồi cho chụp lại
+doi("setTimeout(()=>{if(Q!==me)return;qOff();if(G)gOff();if(H)hOff();const v=f=>VN[(j.sch||SCH)[f]];",`setTimeout(()=>{if(Q!==me)return;
+    if(j.sch&&SCH.join()===SCH_VID){const v=f=>VN[j.sch[f]];me.F=[];me.done=false;me.seen=null;me.last=null;me.n=0;qUI();qSay(\`Khối vừa chụp không phải khối GAN: \${v(0)} đối diện \${v(3)}, \${v(2)} đối diện \${v(5)}. Nếu là khối cũ, bé mở trang khối cũ nhé. Nếu đúng là khối GAN, bé chụp lại ở chỗ sáng đều.\`,true);return qLoop(me)}
+    qOff();if(G)gOff();if(H)hOff();const v=f=>VN[(j.sch||SCH)[f]];`);
+
 // ---- phần giới thiệu khối
 doi('<div class="w band"><h3>Ba điều cần biết trước</h3>',`<style>
 .gn{display:grid;gap:20px 34px;margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.gn img,.gn canvas{display:block;width:100%;height:250px;object-fit:contain;background:#fff;border-radius:12px;margin-bottom:10px}.gn canvas{background:var(--y);cursor:default}
