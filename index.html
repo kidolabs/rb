@@ -302,7 +302,7 @@ function s4(st,out){
     let ms=[],say='Chỉ có một chấm vàng ở giữa. Làm công thức 1 lần.';
     if(y.length===2){const line=y[0]+y[1]===8;
       ms=bestTurn(st,s=>line?C(s,3)===0&&C(s,5)===0:C(s,1)===0&&C(s,3)===0,false);
-      say=line?`Thấy đường thẳng vàng. ${ms.length?'Xoay mặt trên cho đường nằm ngang':'Đường đã nằm ngang'}, rồi làm công thức 1 lần.`:`Thấy chữ L vàng. ${ms.length?'Xoay mặt trên cho':'Đang đúng chỗ:'} chữ L nằm ở phía sau và bên trái, như kim đồng hồ chỉ 9 giờ. Rồi làm công thức 1 lần.`}
+      say=line?`Thấy đường thẳng vàng. ${ms.length?'Xoay mặt trên cho đường nằm ngang, rồi':'Đường đã nằm ngang, nên'} làm công thức 1 lần.`:`Thấy chữ L vàng. ${ms.length?'Xoay mặt trên cho':'Đang đúng chỗ:'} chữ L nằm ở phía sau và bên trái, như kim đồng hồ chỉ 9 giờ. Rồi làm công thức 1 lần.`}
     const hi=[4,...y].map(p=>st[p]);
     out.push({step:4,say,moves:[...ms,...A.cross],hi,pre:ms.length});st=run(st,[...ms,...A.cross])}
   return st},
@@ -312,7 +312,7 @@ function s5(st,out){
     let ms=bestTurn(st,s=>[0,1,2,3].every(k=>m(s,k)),false);
     if(ms){if(ms.length)out.push({step:5,say:'Xoay mặt trên cho cả 4 cạnh vàng khớp với ô giữa.',moves:ms,hi:[]});return run(st,ms)}
     ms=bestTurn(st,s=>m(s,1)&&m(s,2));let say;
-    if(ms){say=`Có 2 cạnh khớp màu nằm cạnh nhau. ${ms.length?turnWords(ms).replace(/^./,x=>x.toUpperCase())+' để đặt':'Đã đặt'} chúng ở mặt sau và mặt phải, rồi làm công thức.`}
+    if(ms){say=`Có 2 cạnh khớp màu nằm cạnh nhau. ${ms.length?turnWords(ms).replace(/^./,x=>x.toUpperCase())+' để đặt':'Chúng đang'} ${ms.length?'chúng ở mặt sau và mặt phải, rồi':'ở mặt sau và mặt phải, nên'} làm công thức.`}
     else{ms=bestTurn(st,s=>m(s,0)&&m(s,2)||m(s,1)&&m(s,3),false)||[];say=(ms.length?'Xoay mặt trên đến khi có 2 cạnh khớp màu. Chúng':'Hai cạnh khớp màu')+' nằm đối diện nhau. Làm công thức 1 lần, rồi tìm lại.'}
     const s=run(st,ms),hi=[0,1,2,3].filter(k=>m(s,k)).flatMap(k=>pc(s,E[k][0]));
     out.push({step:5,say,moves:[...ms,...A.edge],hi,pre:ms.length});st=run(s,A.edge)}
@@ -323,7 +323,7 @@ function s6(st,out){
   for(let g=0;g<5;g++){const n=[0,1,2,3].filter(k=>good(st,k)).length;if(n===4)break;
     if(!n){out.push({step:6,say:'Chưa có góc nào về đúng nhà. Cứ làm công thức 1 lần, rồi tìm lại.',moves:A.place,hi:[]});st=run(st,A.place);continue}
     const ms=bestTurn(st,s=>good(s,0),true,false),s=run(st,ms),p=pc(s,8);
-    out.push({step:6,say:`Góc ${names(p)} đã đúng nhà (màu vàng quay hướng nào cũng được). ${ms.length?turnWords(ms).replace(/^q/,'Q')+' để góc này':'Góc này đang'} ở phía trước bên phải, rồi làm công thức.`,moves:[...ms,...A.place],hi:p,pre:ms.length});st=run(s,A.place)}
+    out.push({step:6,say:`Góc ${names(p)} đã đúng nhà (màu vàng quay hướng nào cũng được). ${ms.length?turnWords(ms).replace(/^q/,'Q')+' để góc này ở phía trước bên phải, rồi':'Góc này đang ở phía trước bên phải, nên'} làm công thức.`,moves:[...ms,...A.place],hi:p,pre:ms.length});st=run(s,A.place)}
   return st},
 function s7(st,out){
   for(let g=0;g<4;g++){if([0,2,6,8].every(p=>C(st,p)===0))break;
@@ -2596,7 +2596,7 @@ const GV=(()=>{
   const TEN={R:'E rờ',L:'E lờ',U:'U',D:'Dê',F:'Ép',B:'Bê'},SO=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
   const so=n=>n<10?SO[n]:n<100?(n<20?'mười':SO[n/10|0]+' mươi')+(n%10?' '+(n%10===5?'lăm':n%10===1&&n>20?'mốt':SO[n%10]):''):String(n);
   // chữ trên màn hình (đã đổi tên màu) → danh sách câu để đọc
-  const cau=t=>(t.match(/[^.!?…]+[.!?…]*/g)||[]).map(c=>c.replace(/(^|[^\p{L}])([RLUDFB])(['2]?)(?![\p{L}\d])/gu,(_,q,f,d)=>q+TEN[f]+(d==="'"?' phẩy':d?' hai':'')).replace(/\d+/g,n=>so(+n)).replace(/thứ bốn/g,'thứ tư').replace(/thứ một/g,'thứ nhất').replace(/→/g,', ').replace(/[–“”"()×']/g,' ').replace(/…/g,'.').replace(/\s+/g,' ').replace(/ ([,.!?:])/g,'$1').trim()).filter(c=>/\p{L}/u.test(c));
+  const cau=t=>(t.match(/[^.!?…]+[.!?…]*/g)||[]).map(c=>c.replace(/(^|[^\p{L}])([RLUDFB])(['2]?)(?![\p{L}\d])/gu,(_,q,f,d)=>q+TEN[f]+(d==="'"?' phẩy':d?' hai':'')).replace(/\d+/g,n=>so(+n)).replace(/thứ bốn/g,'thứ tư').replace(/thứ một/g,'thứ nhất').replace(/\s*(→|–|\()\s*/g,', ').replace(/^, /,'').replace(/[“”")×']/g,' ').replace(/…/g,'.').replace(/\s+/g,' ').replace(/ ([,.!?:])/g,'$1').replace(/([,:]),/g,'$1').trim()).filter(c=>/\p{L}/u.test(c));
   const ma=c=>{let a=5381,b=52711;for(const x of c){const k=x.codePointAt(0);a=Math.imul(a,33)^k;b=Math.imul(b,31)^k}return(a>>>0).toString(36)+(b>>>0).toString(36)};
   const au=new Audio(),kho=new Map(),thieu=new Set();let tk=0,xong=null,mo=false;au.preload='auto';au.setAttribute('playsinline','');
   const lay=c=>{const k=ma(c);if(!kho.has(k))kho.set(k,fetch(`giong/${k}.m4a`).then(async r=>{if(!r.ok){thieu.add(c);return null}return URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'audio/mp4'}))}).catch(()=>{kho.delete(k);return null}));return kho.get(k)};
@@ -2937,7 +2937,7 @@ $('sf').onclick=async()=>{const st=solved,b=$('sf'),tx=b.textContent;b.disabled=
     const ms=await new Promise((ok,no)=>{if(!wk)wk=new Worker(URL.createObjectURL(new Blob([$('kociemba').textContent+'\n;let r=0;onmessage=e=>{try{if(!r){self.Cube.initSolver();r=1}postMessage({m:self.Cube.fromString(e.data).solve()})}catch(x){postMessage({err:String(x)})}}'],{type:'text/javascript'})));
       const t=setTimeout(()=>no('chậm'),60000);wk.onmessage=e=>{clearTimeout(t);e.data.m!=null?ok(seq(e.data.m)):no(e.data.err)};wk.onerror=e=>{clearTimeout(t);no(e.message)};wk.postMessage(str)});
     if(!isSolved(run(st,ms)))throw'sai';
-    const bs=[];for(let i=0;i<ms.length;i+=5){const m=ms.slice(i,i+5);bs.push({say:`Đoạn ${i/5+1} trong ${Math.ceil(ms.length/5)}: xoay ${m.length} nước. Giữ nguyên cách cầm, không quay cả khối.`,moves:m,hi:[]})}
+    const bs=[];for(let i=0;i<ms.length;i+=5){const m=ms.slice(i,i+5);bs.push({say:`${ms.length>5?`Đoạn ${i/5+1} trong ${Math.ceil(ms.length/5)}: xoay`:'Xoay'} ${m.length} nước. Giữ nguyên cách cầm, không quay cả khối.`,moves:m,hi:[]})}
     if(solved&&st.join()===solved.join()&&!$('paint').hidden)showSol(st,bs,'Giải nhanh',`Chỉ ${ms.length} nước là xong.`)
   }catch(e){wk?.terminate();wk=null;$('pm').className='msg bad';$('pm').textContent='Máy này không tính được cách ngắn. Bấm “Giải theo 7 bước” nhé.'}
   b.textContent=tx;b.disabled=!solved};
@@ -3176,7 +3176,7 @@ function whyOf(b){const a=b.moves.slice(b.pre||0),x=b.step;
   if(x===4)return'F ở đầu và F\' ở cuối như mở cửa rồi đóng cửa, nên hai tầng dưới trở lại như cũ. Phần R U R\' U\' ở giữa làm lật 2 cạnh của tầng trên. '+(b.moves.length>A.cross.length?'Phải xoay mặt trên trước, vì công thức lật đúng những cạnh ở vị trí này.':'Khối đang ở đúng tư thế nên làm luôn được.');
   if(x===5)return!same(a,A.edge)?'Thứ tự 4 cạnh đã đúng, cả tầng trên chỉ bị lệch. Xoay mặt trên là khớp hết.':b.say.includes('đối diện')?'Công thức chỉ đổi chỗ được 2 cạnh nằm cạnh nhau. Hai cạnh sai đang đối diện nhau, nên làm 1 lần để đổi sang trường hợp dễ hơn.':'Công thức giữ yên cạnh ở mặt sau và mặt phải, rồi đổi chỗ cạnh ở mặt trước và mặt trái. Vì vậy phải đặt 2 cạnh đã khớp ở sau và phải.';
   if(x===6)return b.hi.length?'Công thức giữ yên góc phía trước bên phải, còn 3 góc kia đổi chỗ theo vòng tròn. Đặt góc đúng vào đó để không bị mất. Nếu chưa xong thì làm thêm 1 lần nữa.':'Không có góc nào đúng thì chưa có mốc. Làm 1 lần để có một góc về đúng nhà, rồi dùng góc đó làm mốc.';
-  return a.length&&a[0]==="R'"?'Làm 2 lần thì góc xoay một nấc, làm 4 lần thì xoay hai nấc. Cứ làm hết 4 nước rồi mới nhìn màu vàng. Không quay cả khối, vì phần dưới đang rối phải đợi đúng chỗ đó.':'Các góc đã vàng hết, tầng trên chỉ còn bị lệch. Xoay cho khớp là xong.'}
+  return a.length&&a[0]==="R'"?'Làm 2 lần thì góc xoay một nấc, làm 4 lần thì xoay hai nấc. Cứ làm hết 4 nước rồi mới nhìn màu vàng. Không quay cả khối, vì phần dưới đang rối, phải giữ yên thì lát nữa mới tự về.':'Các góc đã vàng hết, tầng trên chỉ còn bị lệch. Xoay cho khớp là xong.'}
 /* tiếng tách khi xoay */
 let ac=null,click=store.click!==false;const kLabel=()=>$('fk').textContent=click?'Tắt tiếng tách':'Bật tiếng tách';kLabel();
 $('fk').onclick=()=>{click=!click;store.click=click;save();kLabel()};
@@ -3234,7 +3234,7 @@ function dodge(it,st){const {m,k,b}=it,rest=b.moves.slice(k+1);if(rest.some(q=>'
   const t=`Mục đích: né chỗ cho cánh hoa. Lát nữa bé xoay ${now.map(f=>UP4[f][2]).join(' và ')}, mà ${now.length>1?now.length+' cánh trắng':'cánh trắng'} đang đứng ngay ${now.map(f=>UP4[f][1]).join(' và ')}, xoay là rơi.`;
   if(m[1]!=='2')return t+' Xoay mặt trên để cánh né đi trước.';
   const one=['U',"U'"].map(q=>stuck(mv(st,q)).length);
-  return t+(one.every(Boolean)?' Xoay trên 1 lần vẫn còn cánh bị vướng. Xoay 2 lần thì né hết.':' Xoay 2 lần thì né hết.')}
+  return t+(one.every(Boolean)?' Xoay mặt trên 1 lần thì vẫn còn cánh bị vướng. Xoay 2 lần thì né hết.':' Xoay 2 lần thì né hết.')}
 function goal1(it,st){const {m,k,b}=it,x=b.step,p=b.hi||[],pre=b.pre||0,f=m[0],pay=k-pre;
   if(f==='y')return'Bé quay cả khối trên tay, không xoay lớp nào. Mục đích: đưa chỗ cần làm ra trước mặt.';
   if(k<pre||x===5&&b.moves.length<3||x===7&&!p.length)return'Mục đích: canh mặt trên cho đúng chỗ. Hai tầng dưới không đổi.';

@@ -14,7 +14,7 @@ const coDinh=()=>{const A=_app,o=new Map(),add=t=>t&&A.GV.cau(A.tr(t)).forEach(c
   A.L.forEach(l=>[l.demo,...(l.cases||[])].forEach(c=>c&&c.blocks&&A.giangK(c.start,c.blocks).forEach(b=>add(b.say))));
   A.BGM.forEach(add);Object.values(A.BGL).forEach(add);Object.values(A.GY).forEach(add);Object.values(A.TGL).forEach(add);Object.values(A.DT).flat().forEach(q=>add(q[3]));
   A.VN.forEach(v=>{add(`Xoay sang mặt khác, ví dụ mặt ${v}.`);add(`Mặt ${v} chụp rồi.`)});
-  for(let N=1;N<=5;N++)for(let i=1;i<=N;i++)for(let k=i<N?5:1;k<=5;k++)add(`Đoạn ${i} trong ${N}: xoay ${k} nước. Giữ nguyên cách cầm, không quay cả khối.`);
+  for(let N=1;N<=5;N++)for(let i=1;i<=N;i++)for(let k=i<N?5:1;k<=5;k++)add(`${N>1?`Đoạn ${i} trong ${N}: xoay`:'Xoay'} ${k} nước. Giữ nguyên cách cầm, không quay cả khối.`);
   // câu hạ cánh hoa có vài cách xoay rất hiếm gặp khi xáo ngẫu nhiên nên kể đủ ở đây
   for(const c of [1,2,4,5].map(i=>A.VN[i]))for(const h of ['trước','phải','sau','trái'])add(`Cánh hoa trắng – ${c} đang ở tầng trên, phía ${h}. Màu bên hông là ${c}.`);
   for(const c of [1,2,4,5].map(i=>A.VN[i]))for(const y of ['','quay cả khối nửa vòng','quay cả khối sang trái','quay cả khối sang phải'])for(const u of ['','xoay mặt trên 2 lần','xoay mặt trên']){const w=[y,u].filter(Boolean).join(', rồi ');add(`Hạ cánh hoa trắng – ${c}: ${w?w+' để ':'nhìn mặt trước, '}màu ${c} trùng với ô giữa ${c}.`)}
