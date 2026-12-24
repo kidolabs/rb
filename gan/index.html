@@ -3440,21 +3440,25 @@ async function bgGo(){const g=G;if(!g||g.auto||g.vao)return;
   const tam=async()=>{while(on()&&me.nghi)await cho();return on()},
    noi=async t=>{for(;;){if(!await tam())return false;$('bgs').textContent=t;await speak(t);if(!on())return false;if(!me.nghi)return true}},
    chon=async ds=>{$('bga').innerHTML=ds.map((d,i)=>`<button data-i="${i}" class="${d[1]||''}">${d[0]}</button>`).join('');let v=-1;$('bga').onclick=e=>{const k=e.target.closest('button');if(k&&v<0){v=+k.dataset.i;if(me.nghi){me.nghi=false;bgUI()}me.wake()}};while(on()&&v<0&&!me.lai)await cho();return v};
-  const toi=()=>{if(g.i+1>=g.fl.length)me.het=true;else{g.i++;g.need=parse(g.fl[g.i].m).t}playSave()},da=new Set();
+  const toi=()=>{if(g.i+1>=g.fl.length)me.het=true;else{g.i++;g.need=parse(g.fl[g.i].m).t}playSave()},da=new Set(),
+   // xoay và đếm nước là một việc: bé bấm Thoát lúc khối đang xoay thì nước đó vẫn được tính, không thì mở lại sẽ lệch
+   roi=()=>{if(G===g&&!g.auto){if(me.het)gDone();else gShow()}return false},
+   di=async m=>{if(!await gTurn(m,GMS[gsp])||G!==g)return false;toi();return on()||roi()},
+   lui=async(m,sau)=>{if(!await gTurn(m,220)||G!==g)return false;me.het=false;sau&&sau();g.need=parse(g.fl[g.i].m).t;playSave();return on()||roi()};
   // giảng một đoạn: câu nào kèm nước xoay thì nói xong là xoay
   const giang=async(b,cs)=>{for(const c of cs){if(me.lai)return true;const m=c.k===undefined?null:b.moves[c.k];$('bgc').innerHTML=m?chips(b.moves,b.pre||0,c.k):'';FV.hi=b.hi||[];FV.arrow=m;FV.draw();
-     if(!await noi(c.say))return false;if(me.lai)return true;if(m){if(!await gTurn(gRest(g),GMS[gsp])||!on())return false;toi()}}return true};
+     if(!await noi(c.say))return false;if(me.lai)return true;if(m&&!await di(gRest(g)))return false}return true};
   // bé tự xoay đoạn này ngay trên màn hình. Trả về true nếu tự làm được, không nhờ giúp
   const tuLam=async(bi,loi)=>{let sai=0,giup=false,ct=false;const con=()=>!me.het&&g.fl[g.i].bi===bi;me.m=null;FV.arrow=null;$('bgc').innerHTML='';
     const ve=()=>{$('bga').innerHTML=(ct?'':'<button data-t="ct">Cho xem công thức</button>')+'<button data-t="giup">Xoay giúp một nước</button>'};ve();
     $('bga').onclick=e=>{const k=e.target.closest('button');if(k&&!me.m&&!busy){me.m='?'+k.dataset.t;me.wake()}};
     me.tu=m=>{me.m=m;me.wake()};noi(loi);
     while(on()&&con()&&!me.lai){const it=g.fl[g.i],b=it.b;if(ct)$('bgc').innerHTML=chips(b.moves,b.pre||0,it.k);
-      if(isY(it)){if(!await noi(word(it.m)+'.'))break;if(!await gTurn(it.m,GMS[gsp])||!on())break;toi();continue}
+      if(isY(it)){if(!await noi(word(it.m)+'.'))break;if(!await di(it.m))break;continue}
       while(on()&&!me.m&&!me.lai)await cho();if(!on()||me.lai)break;
       if(me.nghi){me.nghi=false;bgUI()}hush();const m=me.m;
       if(m==='?ct'){giup=ct=true;ve();me.m=null;noi(b.say);continue}
-      if(m==='?giup'){giup=true;FV.arrow=it.m;FV.draw();$('bgs').textContent=word(it.m)+'.';speak(word(it.m)+'.');if(!await gTurn(gRest(g),GMS[gsp])||!on())break;toi();me.m=null;continue}
+      if(m==='?giup'){giup=true;FV.arrow=it.m;FV.draw();$('bgs').textContent=word(it.m)+'.';speak(word(it.m)+'.');if(!await di(gRest(g)))break;me.m=null;continue}
       const t=parse(m).t;let r=-1;FV.arrow=null;
       if(m[0]===it.m[0]){r=(g.need-t+4)%4;if(r&&parse(it.m).t!==2)r=-1}
       if(r<0){const M=altOf(g,m);if(M){rePlan(g,M);r=M===m?0:(2-t+4)%4}}
@@ -3476,9 +3480,9 @@ async function bgGo(){const g=G;if(!g||g.auto||g.vao)return;
     if(!me.lai&&!that){$('bgc').innerHTML='';FV.arrow=null;FV.draw();await wait(500);if(!await tam())return}
     if(!me.lai&&that){const nb=g.bs[bi];$('bgc').innerHTML=chips(nb.moves,nb.pre||0,99);FV.arrow=null;FV.draw();const cau=noi(BGL.lam),v=await chon([['Làm xong, tiếp','go'],['Xem lại đoạn này']]);if(!on())return;hush();await cau;if(!on())return;if(v===1)me.lai=true}
     if(me.lai){$('bga').innerHTML='';hush();if(me.nghi){me.nghi=false;bgUI()}me.lap=bi;const dau=g.fl.findIndex(q=>q.bi===bi);
-      if(me.het){if(!await gTurn(inv1(g.fl[g.i].m),220)||!on())return;me.het=false}
-      else{const it=g.fl[g.i],d=(parse(it.m).t-g.need+4)%4;if(d&&(!await gTurn(it.m[0]+['',"'",'2',''][d],220)||!on()))return}
-      while(g.i>dau){if(!await gTurn(inv1(g.fl[g.i-1].m),220)||!on())return;g.i--}g.need=parse(g.fl[g.i].m).t;playSave();continue}
+      if(me.het){if(!await lui(inv1(g.fl[g.i].m)))return}
+      else{const it=g.fl[g.i],d=(parse(it.m).t-g.need+4)%4;if(d&&!await lui(it.m[0]+['',"'",'2',''][d]))return}
+      while(g.i>dau)if(!await lui(inv1(g.fl[g.i-1].m),()=>g.i--))return;g.need=parse(g.fl[g.i].m).t;playSave();continue}
     me.lap=-1;if(me.het){g.i=g.fl.length;return gDone()}}}
 $('q4').onclick=()=>$('c4').onclick();$('gbg').onclick=()=>{tourOff();hush();bgGo()};$('bgx').onclick=()=>{if(G&&G.auto)gAuto()};
 $('bgp').onclick=()=>{if(!BG)return;BG.nghi=!BG.nghi;BG.nghi?hush():BG.wake&&BG.wake();bgUI()};
