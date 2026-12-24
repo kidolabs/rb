@@ -7,11 +7,13 @@ async function mo(b,url,khoi){const c=await b.newContext({viewport:{width:390,he
 const coDinh=()=>{const A=_app,o=new Map(),add=t=>t&&A.GV.cau(A.tr(t)).forEach(c=>o.set(A.GV.ma(c),c)),seen=new Set();
   (function di(x){if(!x||typeof x!=='object'||seen.has(x))return;seen.add(x);if(typeof x.say==='string')add(x.say);if(typeof x.end==='string')add(x.end);Object.values(x).forEach(di)})(A.L);
   ['','2',"'"].forEach(d=>[...'RLUDFBy'].forEach(f=>add(A.word(f+d))));
-  ['Xong rồi! Bấm nút phát để xem lại.','Xong rồi! Bấm “Bé tự làm” để thử nhé.','Giỏi quá! Bé làm đúng hết rồi.','Xong! Khối của bé đã đủ 6 mặt cùng màu.','Cầm khối thật cho giống hình: vàng ở trên, xanh dương ở trước, đỏ bên phải. Rồi bấm nút mũi tên phải.',
+  ['Xong rồi! Bấm nút phát để xem lại.','Xong rồi! Bấm “Bé tự làm” để thử nhé.','Tốt quá! Bé làm đúng hết rồi.','Xong! Khối của bé đã đủ 6 mặt cùng màu.','Cầm khối thật cho giống hình: vàng ở trên, xanh dương ở trước, đỏ bên phải. Rồi bấm nút mũi tên phải.',
    'Đang mở camera, bấm “Cho phép” nếu máy hỏi nhé.','Chụp được rồi!','Đưa một mặt bất kỳ vào khung, giữ yên là máy tự chụp.','Máy chưa thấy rõ khối. Đưa một mặt vừa khít khung trắng rồi bấm “Vẫn chụp”.',
    'Có một ô bị che. Bé cầm vào hai cạnh bên, hở đủ 9 ô nhé. Không được thì bấm “Vẫn chụp”.','Nếu đây là mặt khác thì bấm “Vẫn chụp”.'].forEach(add);
   A.VN.forEach(v=>{add(`Xoay sang mặt khác, ví dụ mặt ${v}.`);add(`Mặt ${v} chụp rồi.`)});
   for(let N=1;N<=5;N++)for(let i=1;i<=N;i++)for(let k=i<N?5:1;k<=5;k++)add(`Đoạn ${i} trong ${N}: xoay ${k} nước. Giữ nguyên cách cầm, không quay cả khối.`);
+  // câu hạ cánh hoa có vài cách xoay rất hiếm gặp khi xáo ngẫu nhiên nên kể đủ ở đây
+  for(const c of [1,2,4,5].map(i=>A.VN[i]))for(const y of ['','quay cả khối nửa vòng','quay cả khối sang trái','quay cả khối sang phải'])for(const u of ['','xoay mặt trên 2 lần','xoay mặt trên']){const w=[y,u].filter(Boolean).join(', rồi ');add(`Hạ cánh hoa trắng – ${c}: ${w?w+' để ':'nhìn mặt trước, '}màu ${c} trùng với ô giữa ${c}.`)}
   return[...o]};
 // n khối xáo ngẫu nhiên: lời giảng, câu hỏi
 const xao=n=>{const A=_app,o=new Map(),add=t=>t&&A.GV.cau(A.tr(t)).forEach(c=>o.set(A.GV.ma(c),c));

@@ -72,7 +72,7 @@
 {"noi":"Trên trái, phải lên, trên phải, phải xuống.","chuoi":"U R U' R'"},
 {"noi":"Trên phải, trước trái, trên trái, trước phải.","chuoi":"U' F' U F"},
 {"noi":"Khối này hên, hai cạnh kia đã về nhà sẵn. Khối của bé có thể phải làm đủ bốn cạnh.","ct":"","trong":1,"nhin":[-35,20]},
-{"noi":"Hai tầng xong rồi! Bé giỏi lắm.","trong":1,"phan":"Xong!","nhin":[35,15],"nghi":1.5},
+{"noi":"Hai tầng xong rồi! Tốt quá!","trong":1,"phan":"Xong!","nhin":[35,15],"nghi":1.5},
 
 {"buoc":4,"noi":"Bước bốn, dấu cộng vàng. Chỉ nhìn ô giữa và bốn cạnh ở trên, chưa nhìn góc.","phan":"","sang":[4,1,3,5,7],"nhin":[35,48]},
 {"noi":"Bé thấy hình gì? Một đường thẳng màu vàng.","sang":[3,4,5],"nghi":1.5},

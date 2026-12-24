@@ -8,3 +8,10 @@
 6. Chép `.mp4` và `.jpg` vào `video/be/`. Thiếu file nào thì trang tự lùi về video cũ trong `video/`.
 
 Đổi sang khối kiểu màu khác: phải dựng lại cả 8 video, vì màu nằm trong hình và trong giọng đọc.
+
+## Video trọn khối (`kich-ban-tron-khoi.json`, tab "Người mới")
+
+- `xao` là khối xáo, video giải liền một mạch cho tới khi xong. Mỗi nước phải trùng lời giải của trang, sai bước hoặc cuối bài chưa xong khối là báo lỗi.
+- Trường `sang` (ô cần khoanh) chỉ áp cho đúng câu đó. `khoi` là hình cho xem tạm, `trong` là không khoanh ô nào.
+- Soi hình trước khi dựng: thêm `XEM=1`, mỗi câu ra một ảnh trong thư mục tạm.
+- Ra file `tron-khoi.mp4` và `.jpg`, chép vào `video/be/`.

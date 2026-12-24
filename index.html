@@ -2669,7 +2669,7 @@ class Player{
     if(w.m[1]==='2'&&!this.half){this.half=m;this.tryShow('Đúng rồi, xoay thêm một lần nữa.');return}
     this.half=null;this.k++;const n=this.want[this.k];
     if(n)this.tryShow(n.b!==w.b?n.b.say:`Đúng rồi! Còn ${this.want.length-this.k} nước.`);
-    else{this.tryShow('Giỏi quá! Bé làm đúng hết rồi.','yes');voiceOn&&speak('Giỏi quá! Bé làm đúng hết rồi.');party();this.job.star&&this.job.star()}}
+    else{this.tryShow('Tốt quá! Bé làm đúng hết rồi.','yes');voiceOn&&speak('Tốt quá! Bé làm đúng hết rồi.');party();this.job.star&&this.job.star()}}
 }
 
 /* ===== Nội dung bài học ===== */
