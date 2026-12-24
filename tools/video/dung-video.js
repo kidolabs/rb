@@ -1,11 +1,11 @@
 // Dựng video một bước từ kịch bản JSON, vẽ bằng chính khối 3D của trang.
 // PW=<thư mục playwright-core> PIPER=<lệnh piper> VOICE=<file .onnx> node dung-video.js kich-ban-1.json <url trang> <thư mục tạm> <file ra.mp4>
-// KHOI=chuan: dựng theo bộ màu chuẩn (GAN 355 S). Bỏ trống: theo khối cũ của bé.
+// Màu, kiểu khối và nền lấy từ trang được mở: / là khối cũ của bé, /gan/ là GAN 355 S (video để ở gan/video/).
 // Chữ và giọng viết theo khối chuẩn (trắng đối vàng); trang tự đổi tên màu theo khối của bé bằng tr().
 const {webkit}=require(process.env.PW),fs=require('fs'),path=require('path'),{execFile}=require('child_process');
 const [,,kb,url,tmp,out]=process.argv,K=JSON.parse(fs.readFileSync(kb)),FPS=24,NGHI=.55;
 const sh=(c,a)=>new Promise((r,j)=>execFile(c,a,{maxBuffer:1e8},(e,o,x)=>e?j(new Error(x||e)):r(o)));
-const CSS=`#vd{position:fixed;inset:0;z-index:99999;background:#ffd21f;color:#101c38;font-family:'Baloo 2',sans-serif}#vd canvas{position:absolute;left:0;top:52px;width:540px;height:350px}
+const CSS=`#vd{position:fixed;inset:0;z-index:99999;background:var(--y);color:#101c38;font-family:'Baloo 2',sans-serif}#vd canvas{position:absolute;left:0;top:52px;width:540px;height:350px}
 #vd header{background:#0b4fc4;color:#fff;height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-weight:700;font-size:21px}
 #vb{position:absolute;right:16px;top:60px;background:#cf1f3a;color:#fff;border-radius:14px;font-weight:800;font-size:44px;line-height:1;padding:14px 18px 8px;min-width:44px;text-align:center}
 #vs{position:absolute;left:14px;right:14px;bottom:14px;height:112px;background:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 16px;font-size:27px;font-weight:700;line-height:1.22}
@@ -14,7 +14,7 @@ const CSS=`#vd{position:fixed;inset:0;z-index:99999;background:#ffd21f;color:#10
 // "xao" (kịch bản trọn khối): giải một khối xáo từ đầu tới cuối; "buoc" đổi tên bước, "khoi" chỉ cho xem tạm. Mọi nước phải trùng lời giải solve7 của trang.
 // "xoay": một nước, đọc xong mới xoay. "chuoi": nhiều nước, vừa đọc vừa xoay. "ct": dải công thức. "doc": chữ để đọc khi khác phụ đề.
 (async()=>{fs.mkdirSync(tmp,{recursive:true});const b=await webkit.launch();
-const open=async()=>{const p=await(await b.newContext({viewport:{width:540,height:540},deviceScaleFactor:2})).newPage();await p.addInitScript(n=>{localStorage.setItem('rb_gate','ok');localStorage.setItem('rubik-be',JSON.stringify({sch:n}))},process.env.KHOI==='chuan'?[0,1,2,3,4,5]:[0,1,2,5,3,4]);await p.goto(url);await p.waitForFunction(()=>window._app);await p.addStyleTag({content:CSS});
+const open=async()=>{const p=await(await b.newContext({viewport:{width:540,height:540},deviceScaleFactor:2})).newPage();await p.addInitScript(()=>localStorage.setItem('rb_gate','ok'));await p.goto(url);await p.waitForFunction(()=>window._app);await p.addStyleTag({content:CSS});
  await p.evaluate(K=>{const A=_app,W={28:25,30:43,32:16,34:52},UP=[1,3,5,7];document.body.insertAdjacentHTML('beforeend','<div id="vd"><header><span id="vt"></span><span id="vp"></span></header><canvas></canvas><div id="vb"></div><div id="vc"></div><div id="vs"></div></div>');
   const v=window.V=new A.View(document.querySelector('#vd canvas'),{still:1,zoom:1.02});
   const all=K.canh.filter(c=>c.xoay).map(c=>c.xoay),inv=m=>m[1]==='2'?m:m[1]?m[0]:m+"'",end=A.run(A.SOLVED,Array(K.quay).fill('y')),start=A.run(end,[...all].reverse().map(inv));
