@@ -2831,10 +2831,12 @@ const thang=st=>run(st,upright(st)),thatSu=b=>b.moves.some(m=>!'Uy'.includes(m[0
 const conLai=(st,a,b,het)=>a>b?0:solve7(thang(st),a,b).blocks.filter(het?coXoay:thatSu).length;
 const daToi=(st,x,het,n0)=>het?!conLai(st,1,x,1):!conLai(st,1,x-1)&&conLai(st,x,x)<n0;
 /* lấy một khối đúng dạng từ khối xáo thật, đã quay sẵn cho đúng tay */
+const DAXEM=[];
 function tuKhoi(x,dt){for(let n=0;n<400;n++){let st=run(SOLVED,scramble());const ds=[];for(const b of solve7(st).blocks){if(b.step===x&&dt[2].test(b.say))ds.push([st,b]);if(b.step>x)break;st=run(st,b.moves)}
   if(!ds.length)continue;let [s0,b]=ds[Math.floor(Math.random()*ds.length)];for(const m of b.moves){if(m[0]!=='y')break;s0=mv(s0,m)}
   const bs=solve7(s0,x,x).blocks.filter(coXoay);b=bs[0];if(!b||!dt[2].test(b.say)||(dt[4]?bs:[b]).some(q=>q.moves.some(m=>m[0]==='y')))continue;
-  const ms=(dt[4]?bs:[b]).flatMap(q=>q.moves),n0=conLai(s0,x,x);if(daToi(s0,x,dt[4],n0)||!daToi(run(s0,ms),x,dt[4],n0))continue;return{st:s0,b,ms,n0}}
+  if(conLai(s0,1,x-1,1))continue; // các bước trước phải xong hẳn, không lấy khối đang làm dở
+  const ms=(dt[4]?bs:[b]).flatMap(q=>q.moves),n0=conLai(s0,x,x),ma=s0.join();if(n<200&&DAXEM.includes(ma))continue;if(daToi(s0,x,dt[4],n0)||!daToi(run(s0,ms),x,dt[4],n0))continue;DAXEM.push(ma);if(DAXEM.length>8)DAXEM.shift();return{st:s0,b,ms,n0}}
   return null}
 /* ví dụ: máy lấy một khối lạ đúng dạng rồi giảng từng nước */
 const VDH='Xong rồi! Bấm nút ví dụ để xem thêm khối khác.';
