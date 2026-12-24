@@ -17,7 +17,7 @@ while(Date.now()-t0<100000){const s=await p.evaluate(()=>({g:!!_app.G,bg:!!_app.
  if(!s.g)break;if(!s.bg){ok('bài giảng không tự tắt',false,s.h);break}
  if(!s.b.length){await p.waitForTimeout(30);continue}if(s.tr>0)ok('không tràn ngang',false,s.h);
  const buoc=s.h.match(/\d/)[0];
- if(/^(Làm xong, tiếp|Đoạn tiếp theo)$/.test(s.b[0])){lam++;if(!chup['l'+buoc]&&(buoc==='2'||buoc==='7')){chup['l'+buoc]=1;await p.screenshot({path:D+`/bg-l${buoc}.png`})}if(lai<2&&lam%5===2){lai++;await p.click('#bga button >> nth=1')}else await p.click('#bga button >> nth=0')}
+ if(/^Làm xong, tiếp$/.test(s.b[0])){lam++;if(!chup['l'+buoc]&&(buoc==='2'||buoc==='7')){chup['l'+buoc]=1;await p.screenshot({path:D+`/bg-l${buoc}.png`})}if(lai<2&&lam%5===2){lai++;await p.click('#bga button >> nth=1')}else await p.click('#bga button >> nth=0')}
  else{hoi++;ok('không có câu hỏi trong bài giảng',false,s.t+' ['+s.b.join(' / ')+']');break}
  await p.waitForTimeout(20)}
 const e=await p.evaluate(()=>({xong:_app.isSolved(_app.FV.st),g:!!_app.G,bg:!!_app.BG,an:bg.hidden,lop:document.getElementById('s-choi').className,n:__noi.length,h:__noi.filter(t=>t.includes('?')),ft:ft.textContent}));

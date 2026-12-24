@@ -3040,7 +3040,7 @@ $('cn').onclick=e=>{const b=e.target.closest('button');if(b){tourOff();cFace(+b.
 $('cu').onclick=()=>{if(undo.length){pcol=undo.pop();cSave();cUI()}};$('cx').onclick=()=>{undo.push(pcol);pcol=blank();cSave();tourOff();cFace(2)};
 $('cq').onclick=()=>{tourOff();cOff();tell(...HI)};
 $('c1').onclick=()=>{if(cTake())tell('Khối của bé đây','Kéo từng lớp để giải, đồng hồ chạy từ nước đầu tiên. Bí thì bấm “Gợi ý” hoặc “Hướng dẫn giải”.')};
-$('c4').onclick=async()=>{if(!cTake())return;await $('fh').onclick();hush();const g=G;while(busy&&g&&G===g)await wait(40);if(g&&G===g)bgGo()};
+$('c4').onclick=async()=>{if(!cTake())return;await $('fh').onclick('bai');hush();const g=G;while(busy&&g&&G===g)await wait(40);if(g&&G===g)bgGo()};
 $('c2').onclick=()=>{if(cTake())$('fh').onclick()};
 $('c3').onclick=()=>{if(!cTake())return;SP.items&&SP.pause();$('sol').hidden=true;$('paint').hidden=false;paintUI();location.hash='to-mau';$('sf').onclick()};
 
@@ -3344,7 +3344,7 @@ async function gAuto(){const g=G;if(!g)return;if(g.auto){g.auto=null;hush();bgOf
    Chạy thẳng trên khối đang giải, dùng chung G với hướng dẫn. Lời mới phải kể được trong tools/giong/liet-ke.js. */
 const BGM=['','Bước một: làm dấu cộng trắng. Dấu cộng là nền móng, có nó thì các góc mới biết chỗ đứng.','Bước hai: đưa bốn góc trắng về nhà. Xong bước này là xong cả tầng dưới.','Bước ba: làm tầng giữa. Chỉ tìm những cạnh không có màu vàng.','Bước bốn: làm dấu cộng vàng ở trên. Bước này chỉ nhìn bốn cạnh, chưa nhìn góc.','Bước năm: cho bốn cạnh vàng trùng màu với ô giữa bên hông.','Bước sáu: đưa bốn góc vàng về đúng nhà. Màu quay sai hướng cũng chưa sao.','Bước bảy: lật từng góc cho màu vàng lên trời. Bước này không quay cả khối.'],
  BGL={dau:'Cầm khối thật cho giống hình nhé. Mình cùng giải khối của bé.',dauM:'Mình cùng giải khối trên màn hình này nhé.',dung:'Đúng rồi!',lam:'Tới lượt bé! Bé xoay y vậy trên khối thật, rồi so với hình nhé.',
-  lamM:'Xong đoạn này rồi. Bé đi tiếp, hay muốn tự xoay lại đoạn này?',tuL:'Bé tự xoay đoạn này trên khối trong màn hình nhé!',ve:'Chưa đúng nên khối tự quay về. Bé thử lại nhé.',nua:'Đúng rồi! Xoay thêm một lần nữa.',tuX:'Tốt quá! Bé tự xoay được đoạn này rồi.'},
+  tuL:'Bé tự xoay đoạn này trên khối trong màn hình nhé!',ve:'Chưa đúng nên khối tự quay về. Bé thử lại nhé.',nua:'Đúng rồi! Xoay thêm một lần nữa.',tuX:'Tốt quá! Bé tự xoay được đoạn này rồi.'},
  /* gợi ý nấc một: chỉ nói nhìn vào đâu, không nói đáp án. Dùng cho phần Bé tự giải */
  GY={1:'Nhìn ô trắng trong viền hồng, xem nó nằm ở mặt nào.','1h':'Nhìn màu bên hông của cánh hoa, rồi tìm ô giữa có cùng màu đó.',2:'Góc có ba ô màu. Bé tìm ô trắng, rồi xem nó nằm ở mặt nào.',3:'Nhìn màu ở phía trên của cạnh. Rồi so với ô giữa mặt phải và ô giữa mặt trái.',4:'Chỉ nhìn các cạnh vàng ở mặt trên, bỏ qua bốn góc. Nối chúng với ô giữa xem ra hình gì.',5:'Tìm hai cạnh có màu bên hông trùng với ô giữa ngay bên dưới. Hai cạnh đó có chung một góc không?',6:'Lấy từng góc ở tầng trên, so ba màu của nó với ba ô giữa quanh nó. Trùng cả ba là đúng nhà.',7:'Nhìn góc phía trước bên phải, tìm ô vàng của nó. Ô vàng nằm ở mặt nào?'};
 const gyOf=b=>b.step+(b.say.startsWith('Hạ')?'h':'');
@@ -3417,8 +3417,12 @@ async function bgGo(){const g=G;if(!g||g.auto||g.vao)return;
     if(buoc!==x){buoc=x;FV.hi=[];FV.arrow=null;FV.draw();if(!await noi(BGM[x]))return}
     const tu=!k0&&me.tuLai===bi,d=dangCua(b);FV.arrow=null;FV.hi=b.hi||[];busy=true;await front(300,yawOf(it));busy=false;if(!on())return;
     if(tu){me.tuLai=-1;const gioi=await tuLam(bi,BGL.tuL);if(!on())return;if(gioi&&!await noi(BGL.tuX))return}
-    else{const cs=phan(b,st0,!da.has(d)||me.lap===bi);da.add(d);if(!await giang(b,k0?b.moves.map((m,k)=>({say:word(m)+'.',k})).slice(k0):cs)||!on())return}
-    if(!me.lai&&(that||!tu)){const nb=g.bs[bi];$('bgc').innerHTML=chips(nb.moves,nb.pre||0,99);FV.arrow=null;FV.draw();const cau=noi(that?BGL.lam:BGL.lamM),v=await chon(that?[['Làm xong, tiếp','go'],['Xem lại đoạn này']]:[['Đoạn tiếp theo','go'],['Để bé tự xoay','blue']]);if(!on())return;hush();await cau;if(!on())return;if(v===1){me.lai=true;if(!that)me.tuLai=bi}}
+    else{const cs=phan(b,st0,!da.has(d)||me.lap===bi);da.add(d);
+      // giảng trên màn hình thì chạy liền, bé muốn thử lúc nào thì bấm lúc đó
+      if(!that){$('bga').innerHTML='<button class="blue">Để bé tự xoay đoạn này</button>';$('bga').onclick=e=>{if(e.target.closest('button')&&BG===me&&!me.lai){me.tuLai=bi;$('bgl').onclick()}}}
+      if(!await giang(b,k0?b.moves.map((m,k)=>({say:word(m)+'.',k})).slice(k0):cs)||!on())return}
+    if(!me.lai&&!that){$('bgc').innerHTML='';FV.arrow=null;FV.draw();await wait(500);if(!await tam())return}
+    if(!me.lai&&that){const nb=g.bs[bi];$('bgc').innerHTML=chips(nb.moves,nb.pre||0,99);FV.arrow=null;FV.draw();const cau=noi(BGL.lam),v=await chon([['Làm xong, tiếp','go'],['Xem lại đoạn này']]);if(!on())return;hush();await cau;if(!on())return;if(v===1)me.lai=true}
     if(me.lai){$('bga').innerHTML='';hush();if(me.nghi){me.nghi=false;bgUI()}me.lap=bi;const dau=g.fl.findIndex(q=>q.bi===bi);
       if(me.het){if(!await gTurn(inv1(g.fl[g.i].m),220)||!on())return;me.het=false}
       else{const it=g.fl[g.i],d=(parse(it.m).t-g.need+4)%4;if(d&&(!await gTurn(it.m[0]+['',"'",'2',''][d],220)||!on()))return}
@@ -3429,12 +3433,12 @@ $('bgp').onclick=()=>{if(!BG)return;BG.nghi=!BG.nghi;BG.nghi?hush():BG.wake&&BG.
 $('bgl').onclick=()=>{if(!BG)return;BG.lai=true;BG.nghi=false;hush();BG.wake&&BG.wake();bgUI()};
 $('bgv').onclick=()=>$('gvo').onclick();
 function gOff(){G=null;bgOff();qaUI();hush();FV.arrow=null;FV.hi=[];FV.draw();$('gd').hidden=true;$('play').hidden=false;$('s-choi').classList.remove('guide')}
-$('fh').onclick=async()=>{if(busy||G)return;tuMinh=false;if(isSolved(FV.st)){tell('Khối đang hoàn chỉnh','Bấm một nút “Tự xáo khối” trước, rồi xem hướng dẫn giải nhé.');return}
+$('fh').onclick=async kieu=>{if(busy||G)return;tuMinh=false;if(isSolved(FV.st)){tell('Khối đang hoàn chỉnh','Bấm một nút “Tự xáo khối” trước, rồi xem hướng dẫn giải nhé.');return}
   quiet();busy=true;await front();for(const m of upright(FV.st))await FV.turn(m,500);busy=false;playSave();
   const s0=FV.st;const bs=solve7(s0).blocks,fl=flat(bs,s0);
   if(!fl.length){tell(...HI);return}
   orbitOff();
-  const g=G={bs,fl,i:0,need:parse(fl[0].m).t,auto:null};$('play').hidden=true;$('gd').hidden=false;$('s-choi').classList.add('guide');voLabel($('gvo'));seeCube();gInto(g);if(voiceOn)speak(gSay(g))};
+  const g=G={bs,fl,i:0,need:parse(fl[0].m).t,auto:null};$('play').hidden=true;$('gd').hidden=false;$('s-choi').classList.add('guide');voLabel($('gvo'));seeCube();gInto(g);if(voiceOn&&kieu!=='bai')speak(gSay(g))}; // vào thẳng bài giảng thì không đọc gợi ý
 $('gar').onclick=()=>{store.nghi=store.nghi===false;save();if(G){G.tipAt=null;gShow()}};$('g1').onclick=gHelp;$('gu').onclick=gBack;$('ga').onclick=gAuto;
 $('gsp').onclick=()=>{gsp=(gsp+1)%3;$('gsp').textContent='Tốc độ: '+['chậm','vừa','nhanh'][gsp]};
 $('gvo').onclick=()=>{voiceOn=!voiceOn;if(!voiceOn)hush();document.querySelectorAll('.vo').forEach(voLabel)};
