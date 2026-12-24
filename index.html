@@ -2575,13 +2575,30 @@ class View{
     if(!best.l)return null;const f=Object.keys(FACE).find(k=>FACE[k][0]===best.ax&&FACE[k][1]===best.l);return f+((best.d<0)===(best.l>0)?'':"'")}
 }
 
-/* ===== Giọng đọc của máy (không có giọng Việt thì chỉ hiện phụ đề) ===== */
-const synth=window.speechSynthesis;let vi=null,voiceOn=true;
-const findVoice=()=>{try{vi=synth?.getVoices().find(v=>/^vi/i.test(v.lang))||null}catch(e){}document.querySelectorAll('.vo').forEach(voLabel)};
-const voLabel=b=>{b.textContent=vi?(voiceOn?'Tắt tiếng':'Bật tiếng'):'Máy chưa có giọng Việt';b.disabled=!vi};
-const hush=()=>{try{synth?.cancel()}catch(e){}};
-function speak(t){t=tr(t);hush();const quiet=1100+t.length*52;if(!vi||!voiceOn)return wait(quiet);
-  return new Promise(r=>{const u=new SpeechSynthesisUtterance(t.replace(/'/g,' phẩy').replace(/–/g,' '));u.voice=vi;u.lang='vi-VN';u.rate=.95;u.onend=u.onerror=()=>r();setTimeout(r,3000+t.length*110);try{synth.speak(u)}catch(e){r()}window._u=u})}
+/* ===== Giọng đọc thu sẵn: mỗi câu một file giong/<mã>.m4a, dựng bằng tools/giong/dung-giong.js =====
+   Cả trang dùng một giọng, không dùng giọng của máy. Câu nào chưa có file thì chỉ hiện phụ đề. */
+let voiceOn=true;
+const voLabel=b=>{b.textContent=voiceOn?'Tắt tiếng':'Bật tiếng'};
+const GV=(()=>{
+  const TEN={R:'E rờ',L:'E lờ',U:'U',D:'Dê',F:'Ép',B:'Bê'},SO=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
+  const so=n=>n<10?SO[n]:n<100?(n<20?'mười':SO[n/10|0]+' mươi')+(n%10?' '+(n%10===5?'lăm':n%10===1&&n>20?'mốt':SO[n%10]):''):String(n);
+  // chữ trên màn hình (đã đổi tên màu) → danh sách câu để đọc
+  const cau=t=>(t.match(/[^.!?…]+[.!?…]*/g)||[]).map(c=>c.replace(/(^|[^\p{L}])([RLUDFB])(['2]?)(?![\p{L}\d])/gu,(_,q,f,d)=>q+TEN[f]+(d==="'"?' phẩy':d?' hai':'')).replace(/\d+/g,n=>so(+n)).replace(/thứ bốn/g,'thứ tư').replace(/thứ một/g,'thứ nhất').replace(/→/g,', ').replace(/[–“”"()×']/g,' ').replace(/…/g,'.').replace(/\s+/g,' ').replace(/ ([,.!?:])/g,'$1').trim()).filter(c=>/\p{L}/u.test(c));
+  const ma=c=>{let a=5381,b=52711;for(const x of c){const k=x.codePointAt(0);a=Math.imul(a,33)^k;b=Math.imul(b,31)^k}return(a>>>0).toString(36)+(b>>>0).toString(36)};
+  const au=new Audio(),kho=new Map(),thieu=new Set();let tk=0,xong=null,mo=false;au.preload='auto';au.setAttribute('playsinline','');
+  const lay=c=>{const k=ma(c);if(!kho.has(k))kho.set(k,fetch(`giong/${k}.m4a`).then(async r=>{if(!r.ok){thieu.add(c);return null}return URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'audio/mp4'}))}).catch(()=>{kho.delete(k);return null}));return kho.get(k)};
+  const phat=(url,ms)=>new Promise(r=>{let h=0;const end=ok=>{clearTimeout(h);au.onended=au.onerror=null;if(xong===end)xong=null;r(ok)};xong=end;h=setTimeout(()=>end(true),ms);au.onended=()=>au.ended&&end(true);au.onerror=()=>end(false);au.src=url;const p=au.play();p&&p.catch(()=>end(false))});
+  // iPhone chỉ cho phát tiếng sau khi bé chạm: phát một mẩu im lặng ngay trong cú chạm đầu
+  const IM='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQgAAAAAAAAAAAAAAA==';
+  const moKhoa=e=>{if(mo||!voiceOn||xong||e.target.closest&&e.target.closest('video'))return;au.src=IM;const p=au.play();p&&p.then(()=>{mo=true},()=>{})};
+  document.addEventListener('click',moKhoa,true);
+  return{cau,ma,thieu,au,
+    dung(){tk++;try{au.pause()}catch(e){}xong&&xong(false)},
+    san(t){if(voiceOn&&t)cau(tr(t)).forEach(lay)},
+    async doc(t){this.dung();const me=tk,ds=cau(tr(t));if(!voiceOn)return wait(1100+t.length*52);ds.forEach(lay);
+      for(const c of ds){const cho=700+c.length*52,u=await Promise.race([lay(c),wait(5000)]);if(me!==tk)return;
+        if(!u||!await phat(u,3000+c.length*130)){if(me!==tk)return;await wait(cho)}if(me!==tk)return}}}})();
+const hush=()=>GV.dung(),speak=t=>GV.doc(t);
 
 function party(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<44;i++){const d=document.createElement('div');d.className='cf';d.style.cssText=`left:${Math.random()*100}%;background:${HEX[i%6]};animation-delay:${Math.random()*.7}s;box-shadow:0 0 0 2px #12151d`;document.body.append(d);setTimeout(()=>d.remove(),3400)}}
 const chips=(ms,pre=0,on=-1)=>ms.map((m,i)=>`<i class="${i<pre?'pre ':''}${i<on?'ok':i===on?'on':''}">${big(m)}<small>${tip(m)}</small></i>`).join('');
@@ -2591,8 +2608,9 @@ const IC={play:'M7 4v16l13-8z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',next:'M5 4v16l
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 
 /* ===== Trình phát bài học: lời giảng + từng nước xoay ===== */
+const HET='Xong rồi! Bấm nút phát để xem lại.';
 class Player{
-  constructor(host,o={}){this.o=o;this.el=document.createElement('div');this.el.className='pl';host.append(this.el);
+  constructor(host,o={}){this.o=o;this.host=host;this.el=document.createElement('div');this.el.className='pl';host.append(this.el);
     this.el.innerHTML=`<canvas aria-label="Khối Rubik 3D minh hoạ"></canvas><div class="now"></div><div class="cap" aria-live="polite"></div><div class="chips"></div>
     <input type="range" class="sk" min="0" value="0" aria-label="Tua bài">
     <div class="ctl"><button class="ic" data-a="prev" aria-label="Lùi một nước">${svg('prev')}</button><button class="ic go" data-a="play" aria-label="Phát"></button><button class="ic" data-a="next" aria-label="Tiến một nước">${svg('next')}</button>
@@ -2609,11 +2627,12 @@ class Player{
   load(start,blocks,o={}){this.pause();this.v.stop();this.v.onSwipe=null;this.el.classList.remove('try','no','yes');this.job={start,blocks,...o};
     this.v.keep=o.keep||null;this.items=[];this.sts=[start];let s=start;
     blocks.forEach((b,bi)=>{this.items.push({b,bi,say:true});this.sts.push(s);b.moves.forEach((m,k)=>{s=mv(s,m);this.items.push({b,bi,m,k});this.sts.push(s)})});
-    this.sk.max=this.items.length;this.sk.hidden=this.ctl.hidden=false;this.pad.hidden=this.tr.hidden=true;this.v.yaw=blocks[0].view===1?-35:o.yaw??35;this.v.pitch=o.pitch??28;this.goto(0)}
+    this.sk.max=this.items.length;this.sk.hidden=this.ctl.hidden=false;this.pad.hidden=this.tr.hidden=true;this.v.yaw=blocks[0].view===1?-35:o.yaw??35;this.v.pitch=o.pitch??28;this.goto(0);this.san(0)}
+  san(i){const n=this.items.findIndex((x,k)=>k>=i&&x.say);if(!this.host.offsetParent)return;GV.san(n<0?this.job.end||HET:this.items[n].b.say)} // tải trước lời của đoạn kế
   // i = số mục đã xong; mục kế tiếp là items[i]
   goto(i){this.v.stop();this.i=i;this.v.st=this.sts[i];this.show()}
   show(){const it=this.items[this.i],last=this.items[this.i-1],cur=it||last,b=cur.b;
-    if(!it){this.cap.textContent=this.job.end||'Xong rồi! Bấm nút phát để xem lại.';this.v.arrow=null;this.v.hi=[]}
+    if(!it){this.cap.textContent=this.job.end||HET;this.v.arrow=null;this.v.hi=[]}
     else{this.cap.textContent=b.say;this.v.hi=b.hi||[];const m=it.m||(b.moves[0]&&!this.playing?b.moves[0]:null);this.v.arrow=m||null}
     const m=it&&this.v.arrow;this.now.innerHTML=m?`<b>${m[0]==='y'?(m==='y'?'←':m==='y2'?'↔':'→'):m}</b><span>${word(m)}</span>`:'';
     this.ch.innerHTML=chips(b.moves,b.pre||0,it?(it.say?(this.playing?-1:0):it.k):99);
@@ -2623,14 +2642,14 @@ class Player{
   async step(){const it=this.items[this.i];if(it.m){const ok=await this.v.turn(it.m,this.ms);if(!ok)return false}this.i++;return true}
   async play(){if(this.i>=this.items.length)this.goto(0);const tk=this.playing={};this.show();
     while(this.playing===tk&&this.i<this.items.length){const it=this.items[this.i];this.show();
-      if(it.say){await this.aim(it.b);if(this.playing!==tk)return;await speak(it.b.say);if(this.playing!==tk)return;this.i++}
+      if(it.say){await this.aim(it.b);if(this.playing!==tk)return;this.san(this.i+1);await speak(it.b.say);if(this.playing!==tk)return;this.i++}
       else{await wait(this.ms*.7);if(this.playing!==tk)return;if(!await this.step())return;await wait(this.ms*.25)}}
     if(this.playing===tk){this.playing=null;this.show();this.job.onEnd&&this.job.onEnd()}}
   pause(){if(!this.playing)return;this.playing=null;hush();this.v.stop();if(this.items){this.v.st=this.sts[this.i];this.show()}}
   async next(){this.pause();if(this.v.anim){this.v.stop();this.v.st=this.sts[this.i]}if(this.i>=this.items.length)return;hush();
     if(this.items[this.i].say&&this.items[this.i].b.moves.length)this.i++;
     if(this.items[this.i].say){this.i++}else{const to=this.i+1;this.v.arrow=null;this.sk.value=to;if(!await this.step())return}
-    this.show();const it=this.items[this.i];if(it&&it.say){this.aim(it.b);if(vi&&voiceOn)speak(it.b.say)}else if(!it){if(vi&&voiceOn)speak(this.cap.textContent);this.job.onEnd&&this.job.onEnd()}else if(vi&&voiceOn)speak(word(it.m))}
+    this.show();const it=this.items[this.i];if(it&&it.say){this.aim(it.b);if(voiceOn)speak(it.b.say)}else if(!it){if(voiceOn)speak(this.job.end||HET);this.job.onEnd&&this.job.onEnd()}else if(voiceOn)speak(word(it.m))}
   async prev(){this.pause();if(this.v.anim){this.v.stop();this.v.st=this.sts[this.i]}hush();if(!this.i)return;
     if(this.items[this.i-1].say&&this.i>1)this.i--;const it=this.items[this.i-1];
     if(it.m){this.i--;this.v.arrow=null;if(!await this.v.turn(inv1(it.m),this.ms*.7))return;this.v.st=this.sts[this.i]}else this.i--;
@@ -2650,7 +2669,7 @@ class Player{
     if(w.m[1]==='2'&&!this.half){this.half=m;this.tryShow('Đúng rồi, xoay thêm một lần nữa.');return}
     this.half=null;this.k++;const n=this.want[this.k];
     if(n)this.tryShow(n.b!==w.b?n.b.say:`Đúng rồi! Còn ${this.want.length-this.k} nước.`);
-    else{this.tryShow('Giỏi quá! Bé làm đúng hết rồi.','yes');vi&&voiceOn&&speak('Giỏi quá! Bé làm đúng hết rồi.');party();this.job.star&&this.job.star()}}
+    else{this.tryShow('Giỏi quá! Bé làm đúng hết rồi.','yes');voiceOn&&speak('Giỏi quá! Bé làm đúng hết rồi.');party();this.job.star&&this.job.star()}}
 }
 
 /* ===== Nội dung bài học ===== */
@@ -2998,7 +3017,7 @@ function joinFaces(F){const nm=nameFaces(F.map(f=>f[4])),cols=blank(),cells=[];F
 let Q=null;const qcv=document.createElement('canvas');
 /* hai mặt giống nhau dù xoay hướng nào: cả 9 ô gần màu nhau */
 const twin=(a,b)=>dE(a[4],b[4])<34&&[0,1,2,3].some(r=>a.reduce((s,c,i)=>s+dE(c,b[TURN4[r][i]]),0)<9*17);
-function qSay(t,bad,talk){$('qt').textContent=t;$('qt').classList.toggle('no',!!bad);if(talk&&vi&&voiceOn)speak(t)}
+function qSay(t,bad,talk){$('qt').textContent=t;$('qt').classList.toggle('no',!!bad);if(talk&&voiceOn)speak(t)}
 function qNext(){const nm=nameFaces(Q.F.map(f=>f.lab[4])),f=ORDER.find(x=>!nm.includes(x));return f==null?'':Q.F.length?`Xoay sang mặt khác, ví dụ mặt ${VN[f]}.`:'Đưa một mặt bất kỳ vào khung, giữ yên là máy tự chụp.'}
 function qUI(){const nm=nameFaces(Q.F.map(f=>f.lab[4]));$('qn').textContent=`${Q.F.length}/6 mặt`;
   $('ql').innerHTML=ORDER.map(f=>{const k=nm.indexOf(f);return`<button data-k="${k}" ${k<0?'disabled':''} aria-label="Mặt ${VN[f]} ${k<0?'chưa chụp':'đã chụp, bấm để chụp lại'}">${Array.from({length:9},(_,j)=>`<i style="background:${k<0?(j===4?HEX[f]:'#5b6478'):Q.F[k].rgb[j]?`rgb(${Q.F[k].rgb[j].join()})`:'#5b6478'}"></i>`).join('')}</button>`}).join('')}
@@ -3214,7 +3233,7 @@ async function gInto(g){ // vào đoạn mới: chỉnh góc nhìn; quay cả kh
   gShow();const b=g.fl[g.i].b;if(g.fl[g.i].k===0){busy=g.into=true;await front(300,yawOf(g.fl[g.i]));busy=g.into=false}
   if(G!==g)return;gShow();if(g.pend){g.pend=false;gHelp()}} // bé bấm lúc khối đang quay về góc nhìn: nhớ cú bấm, không bỏ
 function gDone(){G.auto=null;gOff();quiet();playSave();tell('Xong cả khối rồi!','Bé vừa đi qua đủ các bước. Xáo lại rồi thử tự làm nhé.');party()}
-async function gNext(g){g.i++;if(g.i>=g.fl.length)return gDone();g.need=parse(g.fl[g.i].m).t;playSave();if(g.auto)gShow();else if(g.fl[g.i].k===0){gInto(g);if(vi&&voiceOn)speak(gSay(g))}else{gShow();if(vi&&voiceOn)speak(gTips(g)?word(g.fl[g.i].m):qOf(g.fl[g.i]))}}
+async function gNext(g){g.i++;if(g.i>=g.fl.length)return gDone();g.need=parse(g.fl[g.i].m).t;playSave();if(g.auto)gShow();else if(g.fl[g.i].k===0){gInto(g);if(voiceOn)speak(gSay(g))}else{gShow();if(voiceOn)speak(gTips(g)?word(g.fl[g.i].m):qOf(g.fl[g.i]))}}
 async function gMove(m){const g=G,it=g.fl[g.i],t=parse(m).t;if(isY(it)){await gTurn(inv1(m),220);if(G===g)gShow('Nước này là quay cả khối trên tay. Quay xong bé bấm “Xong, bước tiếp”.',true);return}
   const yes=q=>{g.ok=q+' Bé xoay khối thật y vậy nhé.';g.okAt=g.i+1},think=!gTips(g)||isThink(it);
   if(m[0]===it.m[0]){const r=(g.need-t+4)%4;if(!r){if(think)yes('Đúng rồi!');return gNext(g)}if(parse(it.m).t===2){g.need=r;return gShow('Đúng rồi! Xoay thêm một lần nữa.')}}
@@ -3239,7 +3258,7 @@ $('fh').onclick=async()=>{if(busy||G)return;if(isSolved(FV.st)){tell('Khối đa
   const s0=FV.st;const bs=solve7(s0).blocks,fl=flat(bs,s0);
   if(!fl.length){tell(...HI);return}
   orbitOff();
-  const g=G={bs,fl,i:0,need:parse(fl[0].m).t,auto:null};$('play').hidden=true;$('gd').hidden=false;$('s-choi').classList.add('guide');voLabel($('gvo'));seeCube();gInto(g);if(vi&&voiceOn)speak(gSay(g))};
+  const g=G={bs,fl,i:0,need:parse(fl[0].m).t,auto:null};$('play').hidden=true;$('gd').hidden=false;$('s-choi').classList.add('guide');voLabel($('gvo'));seeCube();gInto(g);if(voiceOn)speak(gSay(g))};
 $('gar').onclick=()=>{store.nghi=store.nghi===false;save();if(G){G.tipAt=null;gShow()}};$('g1').onclick=gHelp;$('gu').onclick=gBack;$('ga').onclick=gAuto;
 $('gsp').onclick=()=>{gsp=(gsp+1)%3;$('gsp').textContent='Tốc độ: '+['chậm','vừa','nhanh'][gsp]};
 $('gvo').onclick=()=>{voiceOn=!voiceOn;if(!voiceOn)hush();document.querySelectorAll('.vo').forEach(voLabel)};
@@ -3262,7 +3281,7 @@ function route(){if(document.documentElement.classList.contains('lock'))return;c
   document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(tab==='hoc'){const i=m?+m[1]:cur;if(!P.items||i!==cur)lesson(i)}else if(tab==='to-mau')paintUI();else if(tab==='video')ytShow(yi);else if(C)cUI();scrollTo(0,0)}
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.tab==='hoc'?'buoc-'+cur:b.dataset.tab};
-addEventListener('hashchange',route);findVoice();try{synth?.addEventListener('voiceschanged',findVoice)}catch(e){}
+addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){P.pause();SP.items&&SP.pause();if(G&&G.auto)gAuto()}});
 route();document.fonts?.ready.then(()=>document.querySelectorAll('canvas').forEach(c=>c._v?.draw()));
 $('gf').onsubmit=async e=>{e.preventDefault();const inp=$('gi'),bt=$('gf').querySelector('button'),err=t=>{$('ge').textContent=t;$('ge').hidden=false};if(bt.disabled||!inp.value.trim())return;bt.disabled=true;$('ge').hidden=true;
@@ -3272,7 +3291,7 @@ $('gf').onsubmit=async e=>{e.preventDefault();const inp=$('gi'),bt=$('gf').query
   bt.disabled=false};
 qaOn=true;qaUI();
 try{const q=sessionStorage.getItem('rb_scan');sessionStorage.removeItem('rb_scan');if(q&&!document.documentElement.classList.contains('lock')){turnFor=pcol;turnMsg=q;cStart()}}catch(e){}
-window._app={findFace,qDone,joinFaces,lab,get Q(){return Q},SCH,tr,get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get ready(){return FV.ready},get touring(){return fT.on||pT.on},get busy(){return busy},mv,run,solve7,upright,whyOf,lookAt,goalOf,qOf,whyNot,isThink,altOf,work,flat,smartCheck,turnFaces,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
+window._app={findFace,qDone,joinFaces,lab,get Q(){return Q},SCH,tr,get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get ready(){return FV.ready},get touring(){return fT.on||pT.on},get busy(){return busy},mv,run,solve7,upright,GV,gSay,ORDER,VN,whyOf,lookAt,goalOf,qOf,whyNot,isThink,altOf,work,flat,smartCheck,turnFaces,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
 }
 try{const m=sessionStorage.getItem('rb_mid');sessionStorage.removeItem('rb_mid');if(m&&!document.documentElement.classList.contains('lock')){if(m==='choi')cStart();midUI(true)}}catch(e){}
 </script>
