@@ -70,6 +70,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 <div class="txt"><h2>Chưa biết gì cũng giải được Rubik</h2><p class="lead">Không cần giỏi, chỉ cần làm theo thứ tự: xong tầng dưới, đến tầng giữa, rồi tầng trên. Có 7 bước và công thức dài nhất chỉ 8 nước.</p><ul><li>Xem video để hiểu cách nghĩ. Khối của bé rối kiểu khác, nên đừng xoay y hệt theo video.</li><li>Mỗi ngày học một bước. Hôm sau làm lại bước cũ trước khi học bước mới.</li><li>Chưa cần thuộc công thức, cứ nhìn màn hình mà làm.</li></ul><div class="row"><button class="go" data-to="buoc-0">Bắt đầu học</button><button data-to="to-mau">Khối đang rối, giải giúp</button></div></div></div></div>
 <style>
 .gn{display:grid;gap:20px 34px;margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.gn img,.gn canvas{display:block;width:100%;height:250px;object-fit:contain;background:#fff;border-radius:12px;margin-bottom:10px}.gn canvas{background:var(--y);cursor:default}
+.chuan .mid{display:none}
 .gt{margin:20px 0 0;padding-left:22px;display:grid;gap:8px;max-width:66ch}
 </style>
 <div class="w band" id="gan"><h3>Làm quen khối GAN 355 S</h3><p style="max-width:66ch;margin-top:4px">Tên đầy đủ là GAN Swift Block 355S. Cạnh 55 mm, nặng 85 g, bên trong có 48 viên nam châm.</p>
@@ -2847,7 +2848,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.mid button');if
   const f=+b.dataset.f;if(midA<0){midA=f;return midUI()}if(midA===f){midA=-1;return midUI()}const n=[...SCH];[n[f],n[midA]]=[n[midA],n[f]];midA=-1;setSch(n)});
 midUI(false);
 if(SCH[3]!==3)document.querySelectorAll('.vnote').forEach(e=>{if(e.id!=='vnh'&&e.id!=='nvn')e.hidden=false;e.textContent=`Video giải mặt trắng trước. Khối của bé giải mặt ${VN[SCH[3]]} trước: video nói “trắng” thì bé tìm màu ${VN[SCH[3]]}. Cách xoay giống hệt.`});
-nvSrc(SCH.join()===SCH_VID);new View($('gcam'),{still:1});new View($('gdoi'),{still:1,yaw:215,pitch:-28});
+nvSrc(SCH.join()===SCH_VID);document.documentElement.classList.toggle('chuan',SCH.join()===SCH_VID);new View($('gcam'),{still:1});new View($('gdoi'),{still:1,yaw:215,pitch:-28});
 function setCols(n){undo.push(pcol);if(undo.length>200)undo.shift();pcol=n;store.paint=pcol;save();autoTurn();paintUI()}
 function goFace(f){pT.off();face=f;paintUI();PV.look(...LOOK[f])}
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.c;paintUI()}};

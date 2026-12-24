@@ -48,6 +48,7 @@ doi("sum+dE(cs[i],ref[f])**2)","sum+Math.min(dE(cs[i],ref[f][0]),dE(cs[i],ref[f]
 // ---- phần giới thiệu khối
 doi('<div class="w band"><h3>Ba điều cần biết trước</h3>',`<style>
 .gn{display:grid;gap:20px 34px;margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.gn img,.gn canvas{display:block;width:100%;height:250px;object-fit:contain;background:#fff;border-radius:12px;margin-bottom:10px}.gn canvas{background:var(--y);cursor:default}
+.chuan .mid{display:none}
 .gt{margin:20px 0 0;padding-left:22px;display:grid;gap:8px;max-width:66ch}
 </style>
 <div class="w band" id="gan"><h3>Làm quen khối GAN 355 S</h3><p style="max-width:66ch;margin-top:4px">Tên đầy đủ là GAN Swift Block 355S. Cạnh 55 mm, nặng 85 g, bên trong có 48 viên nam châm.</p>
@@ -58,6 +59,6 @@ doi('<div class="w band"><h3>Ba điều cần biết trước</h3>',`<style>
 <ul class="gt"><li><b>Thẳng lớp rồi mới xoay tiếp.</b> Thấy bị kẹt thì dừng lại, nắn cho thẳng, đừng bẻ.</li><li><b>Tô đúng hết mà trang vẫn báo sai?</b> Có thể một góc đã bị vặn lệch trong lúc xoay. Nhờ ba mẹ xem giúp.</li><li><b>Khối lỏng quá hay chặt quá:</b> khối có 5 nấc chỉnh độ căng, nằm dưới nắp ô giữa. Việc này để ba mẹ làm.</li></ul>
 <div class="row" style="margin-top:16px"><button class="go" data-to="buoc-0">Học bước đầu tiên</button><button data-to="choi">Chơi thử khối GAN</button></div><p style="margin-top:14px"><a href="../">Mở trang khối cũ của bé</a></p></div>
 <div class="w band"><h3>Ba điều cần biết trước</h3>`);
-doi("nvSrc(SCH.join()===SCH_VID);\n","nvSrc(SCH.join()===SCH_VID);new View($('gcam'),{still:1});new View($('gdoi'),{still:1,yaw:215,pitch:-28});\n");
+doi("nvSrc(SCH.join()===SCH_VID);\n","nvSrc(SCH.join()===SCH_VID);document.documentElement.classList.toggle('chuan',SCH.join()===SCH_VID);new View($('gcam'),{still:1});new View($('gdoi'),{still:1,yaw:215,pitch:-28});\n");
 s=s.replace('<!DOCTYPE html>','<!DOCTYPE html>\n<!-- File này do tools/gan/dung-trang.js sinh ra từ index.html, đừng sửa tay -->');
 fs.mkdirSync(goc+'gan',{recursive:true});fs.writeFileSync(goc+'gan/index.html',s);console.log('đã ghi gan/index.html',s.length);
