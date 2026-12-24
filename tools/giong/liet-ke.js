@@ -10,6 +10,8 @@ const coDinh=()=>{const A=_app,o=new Map(),add=t=>t&&A.GV.cau(A.tr(t)).forEach(c
   ['Xong rồi! Bấm nút phát để xem lại.','Xong rồi! Bấm nút ví dụ để xem thêm khối khác.','Màu vàng quay sang phải thì làm công thức 2 lần.','Màu vàng quay ra trước thì làm công thức 4 lần.','Xong rồi! Bấm “Bé tự làm” để thử nhé.','Tốt quá! Bé làm đúng hết rồi.','Xong! Khối của bé đã đủ 6 mặt cùng màu.','Cầm khối thật cho giống hình: vàng ở trên, xanh dương ở trước, đỏ bên phải. Rồi bấm nút mũi tên phải.',
    'Đang mở camera, bấm “Cho phép” nếu máy hỏi nhé.','Chụp được rồi!','Đưa một mặt bất kỳ vào khung, giữ yên là máy tự chụp.','Máy chưa thấy rõ khối. Đưa một mặt vừa khít khung trắng rồi bấm “Vẫn chụp”.',
    'Có một ô bị che. Bé cầm vào hai cạnh bên, hở đủ 9 ô nhé. Không được thì bấm “Vẫn chụp”.','Nếu đây là mặt khác thì bấm “Vẫn chụp”.'].forEach(add);
+  // bài học đọc theo từng nước
+  A.L.forEach(l=>[l.demo,...(l.cases||[])].forEach(c=>c&&c.blocks&&A.giangK(c.start,c.blocks).forEach(b=>add(b.say))));
   A.BGM.forEach(add);Object.values(A.BGL).forEach(add);Object.values(A.GY).forEach(add);Object.values(A.TGL).forEach(add);Object.values(A.DT).flat().forEach(q=>add(q[3]));
   A.VN.forEach(v=>{add(`Xoay sang mặt khác, ví dụ mặt ${v}.`);add(`Mặt ${v} chụp rồi.`)});
   for(let N=1;N<=5;N++)for(let i=1;i<=N;i++)for(let k=i<N?5:1;k<=5;k++)add(`Đoạn ${i} trong ${N}: xoay ${k} nước. Giữ nguyên cách cầm, không quay cả khối.`);

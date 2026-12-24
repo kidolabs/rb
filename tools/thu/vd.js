@@ -1,0 +1,14 @@
+// Ví dụ trên khối lạ: mỗi dạng bấm nhiều lần ra khối khác nhau, giảng từng nước, xoay hết thì xong việc của bước. node vd.js <url/> <thư mục ảnh>
+const {webkit,devices}=require(process.env.PW);const [,,U,D]=process.argv;let bad=0;const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'ok  ':'FAIL',n,x)};
+(async()=>{const b=await webkit.launch(),Q=[1,2,3,4,5,6,7];const mot=async x=>{const c=await b.newContext(x%2?devices['iPhone 13']:{...devices['iPhone SE'],viewport:{width:320,height:568}}),p=await c.newPage(),er=[];p.on('pageerror',e=>er.push(e.message));await p.addInitScript(()=>localStorage.setItem('rb_gate','ok'));
+ await p.goto(U+'#buoc-'+x);await p.waitForFunction(()=>window._app);await p.waitForTimeout(500);await p.evaluate(()=>{window.__noi=[];_app.GV.doc=async t=>{__noi.push(t);await new Promise(r=>setTimeout(r,3))}});
+ const n=await p.locator('#vdn button').count();ok(`bước ${x}: đủ nút`,n===await p.evaluate(x=>_app.DT[x].length,x)&&n>0,n);
+ for(let i=0;i<n;i++){const kq=new Set(),loi=[];for(let k=0;k<4;k++){await p.click(`#vdn button >> nth=${i}`);const r=await p.evaluate(([x,i])=>{const A=_app,P=A.P,ms=P.items.filter(q=>q.m).map(q=>q.m),st=P.sts[0],het=P.sts.at(-1),dt=A.DT[x][i];const kep=A.solve7(st).blocks.filter(q=>q.moves.some(m=>m[0]!=='y'));
+    return{st:st.join(),n:ms.length,play:!!P.playing,buoc:Math.min(...kep.map(q=>q.step)),dung:A.run(st,ms).join()===het.join(),sau:A.solve7(het).blocks.filter(q=>q.step<=x&&q.moves.some(m=>m[0]!=='y')).length,truoc:kep.filter(q=>q.step<=x).length,caBuoc:!!dt[4],hoi:P.items.filter(q=>q.say&&q.b.say.includes('?')).map(q=>q.b.say),cau:P.items.filter(q=>q.say).length}},[x,i]);
+   kq.add(r.st);if(!(r.play&&r.dung&&r.n&&r.buoc===x&&r.cau>1&&!r.hoi.length&&(r.caBuoc?!r.sau:r.sau<r.truoc||x>3)))loi.push(JSON.stringify({...r,st:0}))}
+  ok(`bước ${x} dạng ${i+1}: 4 khối lạ khác nhau, giảng đúng`,kq.size===4&&!loi.length,loi.join(' | ')||await p.locator(`#vdn button >> nth=${i}`).textContent())}
+ // chạy một ví dụ tới hết bằng đúng nút phát
+ await p.click('#vdn button >> nth=0');await p.evaluate(()=>{_app.P.ms=30});await p.waitForFunction(()=>_app.P.i>=_app.P.items.length&&!_app.P.playing,null,{timeout:40000});const e=await p.evaluate(()=>({cap:_app.P.cap.textContent,khop:_app.P.v.st.join()===_app.P.sts.at(-1).join(),tr:document.documentElement.scrollWidth-innerWidth}));ok(`bước ${x}: phát tới hết`,/ví dụ/.test(e.cap)&&e.khop&&e.tr<=0,JSON.stringify(e));
+ if(D){await p.click('#vdn button >> nth=0');await p.waitForTimeout(700);await p.evaluate(()=>_app.P.pause());await p.evaluate(()=>document.getElementById('lp').scrollIntoView());await p.screenshot({path:`${D}/vd-${x}.png`})}
+ ok(`bước ${x}: 0 lỗi trang`,!er.length,er.join());await c.close()};
+await Promise.all([1,2,3].map(async()=>{while(Q.length){const x=Q.shift();await mot(x).catch(e=>ok('bước '+x,false,e.message.slice(0,600)))}}));await b.close();console.log(bad?bad+' FAIL':'TẤT CẢ ĐẠT');process.exit(bad?1:0)})();

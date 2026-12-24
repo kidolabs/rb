@@ -12,16 +12,15 @@ const q=await p.evaluate(()=>({q:!_app.Q,rd:_app.ready,c:_app.pcol.map(x=>x??'-'
 ok('có nút Xem bài giảng khối này',q.v);await c4s(p,D+'/bg0.png');
 await p.evaluate(()=>{window.__noi=[];_app.GV.doc=async t=>{__noi.push(t);await new Promise(r=>setTimeout(r,25))};document.getElementById("gsp").click();document.getElementById("gsp").click()});
 await p.click('#c4');await p.waitForFunction(()=>!!_app.BG);
-let hoi=0,goi=0,sai=0,lam=0,lai=0,mau={},chup={};const t0=Date.now();
+let hoi=0,lam=0,lai=0,chup={};const t0=Date.now();
 while(Date.now()-t0<100000){const s=await p.evaluate(()=>({g:!!_app.G,bg:!!_app.BG,b:[...document.querySelectorAll('#bga button:not([disabled])')].map(x=>x.textContent),t:bgs.textContent,h:bgt.textContent,tr:document.documentElement.scrollWidth-innerWidth,day:bga.getBoundingClientRect().bottom,cao:innerHeight}));
  if(!s.g)break;if(!s.bg){ok('bài giảng không tự tắt',false,s.h);break}
  if(!s.b.length){await p.waitForTimeout(30);continue}if(s.tr>0)ok('không tràn ngang',false,s.h);
  const buoc=s.h.match(/\d/)[0];
  if(/^(Làm xong, tiếp|Đoạn tiếp theo)$/.test(s.b[0])){lam++;if(!chup['l'+buoc]&&(buoc==='2'||buoc==='7')){chup['l'+buoc]=1;await p.screenshot({path:D+`/bg-l${buoc}.png`})}if(lai<2&&lam%5===2){lai++;await p.click('#bga button >> nth=1')}else await p.click('#bga button >> nth=0')}
- else{hoi++;(mau[buoc]=mau[buoc]||[]).push(s.t+' ['+s.b.join(' / ')+']');if(!chup[buoc]){chup[buoc]=1;await p.screenshot({path:D+`/bg-h${buoc}.png`});if(s.day>s.cao)console.log('nút câu hỏi khuất dưới màn hình, bước',buoc,Math.round(s.day),s.cao)}
-  await p.click('#bga button >> nth='+(hoi%s.b.length));await p.waitForTimeout(15);const k=await p.evaluate(()=>[...document.querySelectorAll('#bga .dung')].length);if(await p.evaluate(()=>!!document.querySelector('#bga button.thu'))&&!k)goi++;else if(k!==1&&await p.evaluate(()=>!!document.querySelector('#bga button[disabled]')))ok('đúng một đáp án xanh',false,s.t)}
+ else{hoi++;ok('không có câu hỏi trong bài giảng',false,s.t+' ['+s.b.join(' / ')+']');break}
  await p.waitForTimeout(20)}
-const e=await p.evaluate(()=>({xong:_app.isSolved(_app.FV.st),g:!!_app.G,bg:!!_app.BG,an:bg.hidden,lop:document.getElementById('s-choi').className,n:__noi.length,ft:ft.textContent}));
-for(const k in mau)console.log('B'+k,mau[k].join('  '));console.log(`bấm trả lời ${hoi}, trong đó được gợi ý ${goi}, đoạn bé làm ${lam}, xem lại ${lai}, câu đọc ${e.n}, ${((Date.now()-t0)/1e3).toFixed(0)}s`);
-ok('khối giải xong',e.xong&&!e.g&&!e.bg&&e.an,JSON.stringify(e));ok('đủ câu hỏi',hoi>=7);ok('0 lỗi trang',!er.length,er.slice(0,3).join());await b.close();console.log(bad?bad+' FAIL':'TẤT CẢ ĐẠT');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});
+const e=await p.evaluate(()=>({xong:_app.isSolved(_app.FV.st),g:!!_app.G,bg:!!_app.BG,an:bg.hidden,lop:document.getElementById('s-choi').className,n:__noi.length,h:__noi.filter(t=>t.includes('?')),ft:ft.textContent}));
+console.log(`đoạn ${lam}, xem lại ${lai}, câu đọc ${e.n}, ${((Date.now()-t0)/1e3).toFixed(0)}s`);
+ok('khối giải xong',e.xong&&!e.g&&!e.bg&&e.an,JSON.stringify(e));ok('giảng đủ đoạn, không câu nào là câu hỏi',lam>=7&&!e.h.length,e.h.slice(0,3).join(' | '));ok('0 lỗi trang',!er.length,er.slice(0,3).join());await b.close();console.log(bad?bad+' FAIL':'TẤT CẢ ĐẠT');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});
 async function c4s(p,f){await p.screenshot({path:f})}
