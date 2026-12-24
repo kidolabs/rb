@@ -2759,7 +2759,7 @@ const L=[
  for(const p of pre){const r=one(5,run(S(E5),inv(seq(E5+' '+p))));if(r.blocks.length&&/đối diện/.test(r.blocks[0].say)&&r.blocks.length<4){Object.assign(L[5].cases[1],r);break}}
  for(const a of pre)for(const b of ['',E6]){if(L[6].cases[1].blocks)break;const r=one(6,run(S(E6),inv(seq(`${a} ${E6} ${b}`))));if(r.blocks.length&&/Chưa có/.test(r.blocks[0].say)&&r.blocks.length<4)Object.assign(L[6].cases[1],r)}
  L.forEach((l,i)=>{l.cases=l.cases.filter(c=>c.blocks);l.cases.forEach(c=>c.keep=l.keep);
-  if(i)l.demo={start:stepAt(i),keep:l.keep,blocks:[say(l.lead),...only(i)],end:i<7?`Xong ${l.n.toLowerCase()} rồi! Giờ thử từng tình huống ở bên dưới nhé.`:'Hoan hô! Bé đã giải xong cả khối Rubik!'}})}
+  if(i)l.demo={start:stepAt(i),keep:l.keep,blocks:[say(l.lead),...only(i)],end:i<7?`Xong ${l.n.toLowerCase()} rồi! Giờ thử từng tình huống ở bên dưới nhé.`:'Tốt quá! Bé đã giải xong cả khối Rubik!'}})}
 L[3].tips[1]='Xoay mặt trên đến khi màu phía trước trùng ô giữa. Rồi nhìn màu ở phía trên để biết đi sang phải hay trái.';
 
 const FB='https://www.facebook.com/watch/?v=',CLIP=[['972502439064424','Cách cầm khối và ký hiệu, tua tới 0:07'],['2077227299900668','Clip riêng: dấu cộng trắng (2:18)','1:18'],['41169702342643004','Clip riêng: góc trắng (1:07)','3:13'],['1000942989328778','Clip riêng: tầng 2 (3:05)','5:30'],['1523433399642130','Clip riêng: dấu cộng vàng (0:37)','7:09'],['2410133053063275','Clip riêng: tầng 3 (5:33)','7:59'],['2410133053063275','Clip riêng: tầng 3 (5:33)','8:33'],['2410133053063275','Clip riêng: tầng 3 (5:33)','9:07']];
