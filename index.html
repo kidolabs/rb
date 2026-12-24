@@ -2732,7 +2732,7 @@ const FB='https://www.facebook.com/watch/?v=',CLIP=[['972502439064424','Cách c�
 // video/buoc-0..7.mp4: video của từng bước; video/gvhn.mp4: file riêng của gia đình, có thì tự hiện
 // video/be: video dựng theo màu khối của bé; thiếu thì về video cũ (kèm lời nhắc đổi màu), thiếu nữa mới ẩn
 const SCH_VID='0,1,2,5,3,4';
-function mvSrc(i,be){const v=$('mv'),d=be?'video/be':'video';v.dataset.be=be?1:'';v.dataset.i=i;v.classList.toggle('vu',be);$('vnh').hidden=be||SCH[3]===3;$('fbt').hidden=!be;$('fbt').textContent=`Video gốc nói “trắng” thì bé tìm màu ${VN[SCH[3]]}. Cách xoay giống hệt.`;v.poster=`${d}/buoc-${i}.jpg`;v.src=`${d}/buoc-${i}.mp4`}
+function mvSrc(i,be){const v=$('mv'),d=be?'video/be':'video';v.dataset.be=be?1:'';v.dataset.i=i;v.classList.toggle('vu',be);$('vnh').hidden=be||SCH[3]===3;$('fbt').hidden=!be;$('fbt').textContent=`Video gốc nói “trắng” thì bé tìm màu ${VN[SCH[3]]}. Cách xoay giống hệt.`;const a=new Image(),u=`${d}/buoc-${i}.jpg`;v.removeAttribute('poster');v.dataset.bia=u;a.onload=()=>{if(v.dataset.bia===u)v.poster=u};a.src=u;v.src=`${d}/buoc-${i}.mp4`}
 $('mv').onerror=()=>{const v=$('mv');if(v.dataset.be)mvSrc(v.dataset.i,false);else{$('mp').hidden=true;$('vnh').hidden=true}};
 $('gv').onloadedmetadata=()=>{$('gv').hidden=false};
 if(location.protocol==='file:')$('gv').src='video/gvhn.mp4';
