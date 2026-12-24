@@ -99,6 +99,10 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 </style>
 <div class="w band"><h3 id="goalh"></h3><p id="goalp" style="margin:4px 0 14px;max-width:62ch"></p><div class="goal" id="goal"></div></div>
 <div class="w band" style="padding-top:0"><h3 id="caseh"></h3><p>Bấm <b>Xem</b> để xem mẫu, rồi <b>Bé tự làm</b> để tự xoay và nhận sao.</p><div class="cases" id="cases"></div></div>
+<div class="w band" id="tg" style="padding-top:0"><h3>Bé tự giải</h3><p>Máy đưa một khối lạ, không cho xem công thức. Bé kéo từng lớp để giải. Tự giải được 2 lần liền không cần gợi ý là thuộc, lúc đó mới mở bấm giờ.</p>
+<div class="row" id="tgd"></div><div class="pl try" id="tgk"><canvas id="tgv" aria-label="Khối Rubik để bé tự giải"></canvas><div class="cap" id="tgc" aria-live="polite"></div><div class="chips" id="tgf"></div>
+<div class="row" id="tgb"><button class="go" data-t="moi">Khối khác</button><button data-t="gy">Gợi ý</button><button data-t="lui">Lùi lại</button><button data-t="lai">Làm lại</button><button class="blue" data-t="gio" hidden>Bấm giờ</button></div>
+<details><summary>Xoay bằng nút bấm</summary><div class="pad" id="tgp"></div></details></div></div>
 <p class="vnote" id="vnh" data-raw hidden></p><div class="vid"><div class="w band two"><div><div id="mp"><h3 id="mpt"></h3><p style="margin:6px 0 12px">Có giọng đọc, xem được cả khi không có mạng.</p><video id="mv" controls playsinline preload="metadata"></video><div class="hv" id="mvh" hidden></div></div>
 <h3 id="gvh">Video gốc của trang GVHN</h3><p style="margin:6px 0 12px" id="fbn"></p><p style="margin:0 0 12px" id="fbt" data-raw hidden></p><video id="gv" controls playsinline preload="metadata" hidden></video><div id="fb"></div></div>
 <div><h3>Dành cho bố mẹ</h3><ul style="columns:1;list-style:disc;padding-left:20px"><li>Mỗi ngày một bước là đủ. Làm chắc bước này rồi mới sang bước sau.</li><li>Cho bé cầm khối thật, bấm dừng sau mỗi nước và làm theo.</li><li>Ô màu xám trong bài nghĩa là chưa cần để ý mảnh đó.</li><li>Khối rối quá thì sang phần “Tô màu, giải giúp”.</li><li>Giọng đọc trong video: VAIS-1000, giấy phép CC BY 4.0.</li></ul><div id="fbc" style="margin-top:26px"></div></div></div></div>
@@ -189,7 +193,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 @media(max-width:700px) and (max-height:620px){#s-choi.bai #fc{height:170px;aspect-ratio:auto}#s-choi.bai .stage{padding-top:4px}#s-choi.bai #bgt{font-size:20px}#s-choi.bai #bgs{font-size:18px}}
 #s-choi.bai #gm,#s-choi.bai #qa,#s-choi.bai #qh,#s-choi.bai #qi,#s-choi.bai #qs,#s-choi.bai .big .row{display:none!important}
 #bg h2{font-size:clamp(23px,3vw,32px);margin:0}#bg{gap:12px}#bgs{background:#fff;border-radius:12px;padding:14px 16px;font:700 20px/1.45 'Be Vietnam Pro',sans-serif;min-height:88px;margin:0}#bgc:empty,#bga:empty{display:none}
-.hv{background:#fff;color:var(--ink);border-radius:12px;padding:16px;margin:12px 0 22px;max-width:520px;display:grid;gap:12px}.hv[hidden]{display:none}.vid video.vu+.hv{margin-top:-14px}.hvq{font:700 20px/1.45 'Be Vietnam Pro',sans-serif;margin:0}.hvc button{min-height:54px;font-size:19px}.hvc .dung{background:#12833f;color:#fff;border-color:#12833f;opacity:1}.hvc .sai{opacity:.55}.hvn button{font-size:15px;min-height:44px;padding:4px 10px}
+.hv{background:#fff;color:var(--ink);border-radius:12px;padding:16px;margin:12px 0 22px;max-width:520px;display:grid;gap:12px}.hv[hidden]{display:none}.vid video.vu+.hv{margin-top:-14px}.hvq{font:700 20px/1.45 'Be Vietnam Pro',sans-serif;margin:0}.hvc button{min-height:54px;font-size:19px}.hvc .dung{background:#12833f;color:#fff;border-color:#12833f;opacity:1}.hvc .sai{opacity:.55}#tg>p{margin:4px 0 14px;max-width:62ch}#tgd{margin-bottom:12px}#tgd button[aria-pressed=true]{background:var(--ink);color:#fff}#tgd small{display:block;font-weight:500}#tg summary{cursor:pointer;font-weight:600;padding:12px 0}#tgb button[hidden]{display:none}#tgf:empty{display:none}.hvc .thu,#bga .thu{border-style:dashed;opacity:.7}.hvg{margin:0;padding:8px 12px;border-left:5px solid var(--r);background:#fff6d6;border-radius:6px;font-weight:600}.hvg[hidden]{display:none}.hvn button{font-size:15px;min-height:44px;padding:4px 10px}
 #bga button{min-height:54px;font-size:19px}@media(max-width:360px){#bga button,.hvc button{font-size:17px;padding:4px 10px}}#bga .dung{background:#12833f;color:#fff;border-color:#12833f}#bga .sai{opacity:.55}#bgn button{font-size:15px;min-height:44px;padding:4px 10px}
 /* điện thoại: khối và nút Gợi ý luôn ở trên cùng, chữ cuộn bên dưới */
 @media(max-width:899px){#s-choi .two{align-items:start}#s-choi:not(.paint) .big{position:sticky;top:0;z-index:3;background:var(--y);padding-block:4px 10px;margin-inline:-4px}#s-choi:not(.paint) .big canvas{height:clamp(210px,42vh,400px)}
@@ -2787,10 +2791,70 @@ function lesson(i){cur=i;const l=L[i];stepsBar();const b=$('steps').children[i];
   if(embed)$('fb').innerHTML=`<p>Video đầy đủ, mở sẵn ở ${l.n.toLowerCase()}</p>${fbFrame('972502439064424',START[i],'Video đầy đủ của GVHN')}`,$('fbc').innerHTML=i?`<h3>GVHN: ${c[1].replace('Clip riêng: ','clip ')}</h3>${fbFrame(c[0],0,c[1])}`:'';
   $('mp').hidden=false;$('mpt').textContent='Video '+l.n.toLowerCase()+': '+l.t.toLowerCase();mvSrc(i,SCH.join()===SCH_VID);
   if($('gv').readyState)$('gv').currentTime=START[i];
-  P.load(l.demo.start,l.demo.blocks,l.demo)}
+  P.load(l.demo.start,l.demo.blocks,l.demo);tuMo(i)}
 $('steps').onclick=e=>{const b=e.target.closest('button');if(b)location.hash='buoc-'+b.dataset.i};
 $('cases').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k,i=cur,c=L[i].cases[k],j={...c,end:'Xong rồi! Bấm “Bé tự làm” để thử nhé.',star(){store.done[starKey(i,k)]=1;save();stepsBar();const t=$('cases').querySelector(`[data-k="${k}"][data-go=try]`);if(t&&cur===i)t.textContent='Làm lại (đã có sao)'}};
   if(b.dataset.go==='see'){P.load(c.start,c.blocks,j);P.play()}else P.practice(j);P.el.scrollIntoView({block:'start'})};
+
+/* ===== Bé tự giải: khối lạ theo từng dạng, gợi ý ba nấc khi bé xin, thuộc rồi mới bấm giờ ===== */
+// [mã, tên dạng, nhận ra qua lời giảng, đích cần tới, phải xong cả bước]
+const DT={1:[['hoa','Làm cánh hoa',/^Làm bông/,'Đưa cạnh trắng viền hồng lên quanh ô giữa vàng.'],['ha','Hạ cánh hoa',/^Hạ/,'Hạ cánh hoa viền hồng xuống đáy, đúng màu với ô giữa.']],
+ 2:[['phai','Trắng sang phải',/nhìn sang phải/,'Đưa góc viền hồng về đúng nhà ở tầng dưới.'],['truoc','Trắng ra trước',/nhìn ra trước/,'Đưa góc viền hồng về đúng nhà ở tầng dưới.'],['troi','Trắng lên trời',/nhìn lên trời/,'Đưa góc viền hồng về đúng nhà ở tầng dưới.'],['ket','Góc bị kẹt',/bị kẹt/,'Đẩy góc viền hồng đang kẹt lên tầng trên.']],
+ 3:[['phai','Nhà bên phải',/nhà ở bên phải/,'Đưa cạnh viền hồng về đúng nhà ở tầng giữa.'],['trai','Nhà bên trái',/nhà ở bên trái/,'Đưa cạnh viền hồng về đúng nhà ở tầng giữa.'],['ket','Cạnh bị kẹt',/bị kẹt/,'Đẩy cạnh viền hồng đang kẹt lên tầng trên.']],
+ 4:[['thang','Đường thẳng',/đường thẳng/,'Làm cho hình vàng ở mặt trên tiến thêm một nấc.'],['l','Chữ L',/chữ L/,'Làm cho hình vàng ở mặt trên tiến thêm một nấc.'],['cham','Một chấm',/một chấm/,'Làm cho hình vàng ở mặt trên tiến thêm một nấc.']],
+ 5:[['ke','Hai cạnh kề nhau',/nằm cạnh nhau/,'Làm cho cả bốn cạnh tầng trên khớp màu với ô giữa.',1],['doi','Hai cạnh đối diện',/đối diện/,'Làm cho hai cạnh khớp màu nằm cạnh nhau.']],
+ 6:[['co','Một góc đúng nhà',/đã đúng nhà/,'Đưa cả bốn góc tầng trên về đúng nhà.',1],['khong','Chưa góc nào đúng',/^Chưa có góc nào/,'Làm cho có một góc về đúng nhà.']],
+ 7:[['xoay','Xoay góc vàng',/Lặp công thức/,'Xoay các góc cho màu vàng lên trên, xong cả khối.',1]]};
+const TGL={bat:'Bé nhìn kỹ rồi tự xoay nhé.',ket:'Mảnh này nằm sai chỗ. Muốn sửa nó thì phải đẩy nó lên tầng trên trước.',lech:'Khối đã khác lúc đầu nhiều. Bé bấm “Làm lại” để thử từ đầu nhé.',xong:'Tốt quá! Bé tự giải được rồi.',thuoc:'Tốt quá! Dạng này bé thuộc rồi. Giờ bé thử bấm giờ nhé.',giup:'Xong rồi! Lần sau bé thử không cần gợi ý nhé.',gio:'Đồng hồ chạy từ nước đầu tiên của bé.',cham:'Xong rồi! Bé thử lại cho nhanh hơn nhé.',nhanh:'Tốt quá! Kỷ lục mới của bé!'};
+const giay=ms=>ms<6e4?(ms/1000).toFixed(1).replace('.',',')+' giây':fmt(ms),kyLuc=(k,ms)=>{const o=store.kl||(store.kl={}),cu=o[k],moi=cu==null||ms<cu;if(moi)o[k]=ms;save();return{cu,moi}};
+const thang=st=>run(st,upright(st)),thatSu=b=>b.moves.some(m=>!'Uy'.includes(m[0])),coXoay=b=>b.moves.some(m=>m[0]!=='y');
+// số đoạn còn lại từ bước a tới bước b; het: tính cả đoạn chỉ canh mặt trên
+const conLai=(st,a,b,het)=>a>b?0:solve7(thang(st),a,b).blocks.filter(het?coXoay:thatSu).length;
+const daToi=(st,x,het,n0)=>het?!conLai(st,1,x,1):!conLai(st,1,x-1)&&conLai(st,x,x)<n0;
+/* lấy một khối đúng dạng từ khối xáo thật, đã quay sẵn cho đúng tay */
+function tuKhoi(x,dt){for(let n=0;n<400;n++){let st=run(SOLVED,scramble());const ds=[];for(const b of solve7(st).blocks){if(b.step===x&&dt[2].test(b.say))ds.push([st,b]);if(b.step>x)break;st=run(st,b.moves)}
+  if(!ds.length)continue;let [s0,b]=ds[Math.floor(Math.random()*ds.length)];for(const m of b.moves){if(m[0]!=='y')break;s0=mv(s0,m)}
+  const bs=solve7(s0,x,x).blocks.filter(coXoay);b=bs[0];if(!b||!dt[2].test(b.say)||(dt[4]?bs:[b]).some(q=>q.moves.some(m=>m[0]==='y')))continue;
+  const ms=(dt[4]?bs:[b]).flatMap(q=>q.moves),n0=conLai(s0,x,x);if(daToi(s0,x,dt[4],n0)||!daToi(run(s0,ms),x,dt[4],n0))continue;return{st:s0,b,ms,n0}}
+  return null}
+let TG=null,TV=null,tgT=null;
+const tgKey=t=>t.x+'-'+t.dt[0],tgThuoc=k=>((store.lt||{})[k]||0)>=2;
+function tgVe(){const t=TG;$('tgd').innerHTML=DT[t.x].map((q,i)=>{const k=t.x+'-'+q[0],n=(store.lt||{})[k]||0,kl=(store.kl||{})[k];return`<button data-i="${i}" aria-pressed="${q===t.dt}">${q[1]}<small>${n>=2?(kl?'Kỷ lục '+giay(kl):'Đã thuộc'):`Tự giải ${n}/2`}</small></button>`}).join('');
+  const b=k=>$('tgb').querySelector(`[data-t=${k}]`);b('gio').hidden=!tgThuoc(tgKey(t));b('gio').textContent=t.gio?'Thôi bấm giờ':'Bấm giờ';b('lui').disabled=!t.ls.length||t.xong;b('lai').disabled=!t.ls.length&&!t.muc;b('gy').disabled=t.xong}
+const tgNoi=(t,cls)=>{$('tgc').textContent=t;$('tgk').classList.remove('no','yes');cls&&$('tgk').classList.add(cls)};
+const tgDung=()=>{clearInterval(tgT);tgT=null};
+function tgDat(t){tgDung();TG=t;Object.assign(t,{ls:[],muc:0,giup:false,xong:false,ban:false,t0:0,ds:[t.st]});for(const m of t.ms)t.ds.push(mv(t.ds.at(-1),m));
+  TV.stop();TV.st=t.st;TV.keep=[0,K1,K2,K3,K4,null,null,null][t.x]||null;TV.hi=t.b.hi||[];TV.arrow=null;TV.yaw=t.b.view===1?-35:35;TV.pitch=28;TV.draw();$('tgf').innerHTML='';tgNoi(t.dt[3]+' '+(t.gio?TGL.gio:TGL.bat));tgVe()}
+function tgMoi(x,dt,gio){const k=tuKhoi(x,dt);if(k)tgDat({x,dt,gio:!!gio,...k})}
+// chọn dạng bé còn yếu nhất; bằng nhau thì theo thứ tự dễ trước
+const tgChon=x=>DT[x].reduce((a,q)=>((store.lt||{})[x+'-'+q[0]]||0)<((store.lt||{})[x+'-'+a[0]]||0)?q:a);
+function tuMo(x){tgDung();$('tg').hidden=!x;if(!x)return;if(!TV){TV=new View($('tgv'),{zoom:1.12});TV.touch=null;TV.onClick=tock;TV.canDrag=()=>TG&&!TG.ban&&!TG.xong;TV.onDrag=m=>m?tgDi(m):0;$('tgp').innerHTML=padHtml(PAD)}
+  tgMoi(x,tgChon(x))}
+/* bé vừa xoay m, khối đã ở thế mới */
+function tgDi(m,quay){const t=TG;if(!t||t.xong)return;t.ls.push(m);if(!quay){TV.arrow=null;if(t.muc>2)t.muc=2}
+  if(t.gio&&!t.t0&&!quay){t.t0=Date.now();const c=()=>{if(TG!==t||!$('tg').offsetParent)return tgDung();tgNoi(giay(Date.now()-t.t0))};tgT=setInterval(c,100)}
+  if(!quay&&daToi(TV.st,t.x,t.dt[4],t.n0))return tgXong();TV.draw();if(!t.gio&&!quay&&!t.muc)tgNoi(t.dt[3]);tgVe()}
+function tgXong(){const t=TG,k=tgKey(t),ms=t.t0?Date.now()-t.t0:0;tgDung();t.xong=true;TV.hi=[];TV.arrow=null;TV.draw();let noi;
+  if(t.gio&&!t.giup){const r=kyLuc(k,ms);noi=r.moi?TGL.nhanh:TGL.cham;tgNoi(`${giay(ms)}. ${noi}${r.moi?'':' Kỷ lục của bé là '+giay(r.cu)+'.'}`,'yes');if(r.moi)party()}
+  else{const o=store.lt||(store.lt={}),cu=o[k]||0;if(!t.giup)o[k]=cu+1;else if(cu<2)o[k]=0;save();noi=t.giup?TGL.giup:cu===1?TGL.thuoc:TGL.xong;tgNoi(noi,'yes');if(!t.giup)party()}
+  tgVe();speak(noi)}
+/* gợi ý ba nấc: nhìn vào đâu, rồi công thức, rồi nước kế tiếp */
+async function tgGoi(){const t=TG;if(!t||t.xong||t.ban)return;t.giup=true;hush();if(t.gio){t.gio=false;t.t0=0;tgDung()}
+  let i=t.ds.findIndex(q=>q.join()===TV.st.join()),nua=null;if(i<0){i=t.ds.findIndex((q,k)=>t.ms[k]&&t.ms[k][1]==='2'&&[t.ms[k][0],t.ms[k][0]+"'"].some(m=>mv(q,m).join()===TV.st.join()));if(i>=0)nua=mv(t.ds[i],t.ms[i][0]).join()===TV.st.join()?t.ms[i][0]:t.ms[i][0]+"'"}
+  if(i<0){ // bé đi đường khác: hai tầng đã xong còn nguyên thì tính lại từ đây
+    if(t.x>1&&conLai(TV.st,1,t.x-1)){tgNoi(TGL.lech,'no');speak(TGL.lech);return tgVe()}
+    t.ban=true;for(const y of upright(TV.st))if(await TV.turn(y,350))t.ls.push(y);let bs=solve7(TV.st,t.x,t.x).blocks.filter(coXoay);
+    for(let y;bs[0]&&(y=bs[0].moves[0])[0]==='y';){if(!await TV.turn(y,450))break;t.ls.push(y);bs=solve7(TV.st,t.x,t.x).blocks.filter(coXoay)}
+    t.ban=false;if(TG!==t||!bs[0])return;t.b=bs[0];t.ms=(t.dt[4]?bs:[bs[0]]).flatMap(q=>q.moves);t.ds=[TV.st];for(const m of t.ms)t.ds.push(mv(t.ds.at(-1),m));i=0;TV.hi=t.b.hi||[]}
+  t.muc=Math.min(3,t.muc+1);const b=t.b,ch=()=>{$('tgf').innerHTML=chips(b.moves,b.pre||0,i<b.moves.length?i:99)};let noi;
+  if(t.muc===1)noi=t.dt[0]==='ket'?TGL.ket:GY[gyOf(b)];else if(t.muc===2){noi=b.say;ch()}
+  else{const m=nua||t.ms[i];if(i<b.moves.length)ch();noi=word(m)+'.';TV.arrow=m}
+  tgNoi(noi);TV.draw();tgVe();speak(noi)}
+async function tgLui(){const t=TG;if(!t||t.ban||t.xong||!t.ls.length)return;hush();t.ban=true;TV.arrow=null;let m;do{m=t.ls.pop();if(!await TV.turn(inv1(m),200))break}while('xyz'.includes(m[0])&&t.ls.length);t.ban=false;if(TG===t)tgVe()}
+$('tgb').onclick=e=>{const b=e.target.closest('button'),t=TG;if(!b||!t||t.ban)return;TV.snap&&TV.snap();const a=b.dataset.t;if(a!=='gy')hush();
+  if(a==='moi')tgMoi(t.x,t.gio||t.tay?t.dt:tgChon(t.x),t.gio);else if(a==='gy')tgGoi();else if(a==='lui')tgLui();else if(a==='lai')tgDat(t);else if(a==='gio')tgMoi(t.x,t.dt,!t.gio);if(TG!==t)TG.tay=t.tay};
+$('tgd').onclick=e=>{const b=e.target.closest('button'),t=TG;if(!b||t.ban)return;hush();tgMoi(t.x,DT[t.x][+b.dataset.i]);TG.tay=true;tgVe()};
+$('tgp').onclick=async e=>{const b=e.target.closest('button'),t=TG;if(!b||!t||t.ban||t.xong)return;TV.snap&&TV.snap();if(t.xong)return;t.ban=true;TV.arrow=null;const m=b.dataset.m,ok=await TV.turn(m,220);t.ban=false;if(ok&&TG===t)tgDi(m)};
 
 /* ===== Người mới ===== */
 {const kn=[['Cách cầm khối','Vàng ở trên, trắng ở dưới, xanh dương nhìn về phía mình. Ô giữa không bao giờ đổi chỗ, nên nhìn ô giữa để biết mặt đó phải về màu gì.',{hi:[4,13,22]}],['Mỗi chữ là tên một mặt','R là mặt phải. Thấy R thì đẩy mặt phải lên như mũi tên.',{arrow:'R'}],["Có dấu phẩy là làm ngược lại","R' là kéo mặt phải xuống. Còn R2 là xoay 2 lần.",{arrow:"R'"}]];
@@ -2839,60 +2903,64 @@ document.addEventListener('click',e=>{const b=e.target.closest('.mid button');if
 midUI(false);
 if(SCH[3]!==3)document.querySelectorAll('.vnote').forEach(e=>{if(e.id!=='vnh'&&e.id!=='nvn')e.hidden=false;e.textContent=`Video giải mặt trắng trước. Khối của bé giải mặt ${VN[SCH[3]]} trước: video nói “trắng” thì bé tìm màu ${VN[SCH[3]]}. Cách xoay giống hệt.`});
 /* ===== Câu hỏi trong video: tới mốc thì video tự dừng, hỏi, giải thích vì sao rồi chạy tiếp =====
-   HV: [cảnh có đáp án, câu hỏi, lựa chọn, đáp án, vì sao]; dừng ngay trước cảnh đó. HVT: giây bắt đầu cảnh, lấy từ tools/video/moc.json. */
+   HV: [cảnh có đáp án, câu hỏi, lựa chọn, đáp án, vì sao, gợi ý khi sai lần đầu]; dừng ngay trước cảnh đó. HVT: giây bắt đầu cảnh, lấy từ tools/video/moc.json. */
 const HV={
-"0":[[2,"Khi xoay, mảnh nào không bao giờ đổi chỗ?",["ô giữa","mảnh cạnh","mảnh góc"],"ô giữa","Ô giữa gắn vào lõi khối, nên nó là cột mốc của cả mặt."],
- [11,"Mặt trái không có dấu phẩy là đi xuống. Thêm dấu phẩy thì đi đâu?",["trái lên","trái xuống"],"trái lên","Dấu phẩy luôn có nghĩa là xoay ngược lại."],
- [17,"Mặt phải xoay hai lần rồi. Xoay thêm hai lần nữa thì sao?",["về như cũ","rối thêm"],"về như cũ","Bốn lần là đủ một vòng tròn, nên nó về chỗ cũ."]],
-"1":[[7,"Cánh trắng nằm ở bên trái. Xoay mặt nào để đưa nó lên?",["mặt trước","mặt trái","mặt phải"],"mặt trái","Cánh nằm trên mặt trái, nên xoay mặt trái là nó đi lên."],
- [11,"Nếu xoay mặt phải lên ngay thì chuyện gì xảy ra?",["có thêm một cánh","cánh cũ bị rơi"],"cánh cũ bị rơi","Mặt phải kéo theo mọi ô của nó, kéo luôn cả cánh đã làm xong."],
- [16,"Hai ô viền hồng có cùng màu không?",["cùng màu","chưa cùng màu"],"chưa cùng màu","Khác màu mà hạ xuống thì cạnh về sai nhà."]],
-"2":[[6,"Màu trắng của góc này quay về đâu?",["ra trước","sang phải","lên trời"],"sang phải","Trắng quay sang phải thì bắt đầu bằng phải lên: mở cửa, góc vào, đóng cửa."],
- [13,"Trắng quay ra trước thì mình làm công thức kiểu nào?",["y như lúc nãy","ngược lại, từ cuối về đầu"],"ngược lại, từ cuối về đầu","Góc quay kiểu ngược lại, nên bốn nước cũng đi ngược lại."],
- [20,"Trắng nhìn lên trời. Bé đoán xem, phải làm công thức mấy lần?",["một lần","ba lần"],"ba lần","Mỗi lần làm thì góc lật một chút. Lần thứ ba thì trắng úp đúng xuống đáy."],
- [29,"Màu trắng đang quay sang phải. Làm công thức mấy lần?",["một lần","ba lần"],"một lần","Trắng quay sang phải là trường hợp dễ nhất, một lần là vào nhà."]],
-"3":[[5,"Màu ở phía trên là đỏ. Ô giữa đỏ nằm bên nào?",["bên trái","bên phải"],"bên phải","Màu phía trước đã trùng rồi. Màu phía trên chỉ cho bé biết phải rẽ bên nào."],
- [7,"Vì sao cạnh phải né ra xa trước?",["để đón góc ở dưới lên","để cho đẹp"],"để đón góc ở dưới lên","Góc bên dưới đi lên, ghép đôi với cạnh, rồi hai mảnh cùng về nhà."],
- [19,"Cạnh này đi sang trái. Nước đầu tiên là gì?",["trên sang phải","trên sang trái"],"trên sang phải","Muốn sang trái thì né qua phải trước. Giống như soi gương."],
- [30,"Cạnh nằm đúng chỗ mà ngược màu. Làm sao để sửa?",["đẩy nó lên tầng trên","để yên, lát nó tự đúng"],"đẩy nó lên tầng trên","Đưa cạnh khác vào chỗ đó thì nó bị đẩy lên trên, rồi mình làm lại từ đầu."]],
-"4":[[7,"Sau nước đầu, bốn nước quen thuộc bắt đầu bằng gì?",["phải lên","trái lên"],"phải lên","Phải lên, trên trái, phải xuống, trên phải. Bé đã dùng bốn nước này ở bước hai."],
- [18,"Các ô vàng viền hồng tạo thành hình gì?",["một chấm","chữ L","đường thẳng"],"đường thẳng","Hai cạnh vàng nằm đối diện nhau, cùng ô giữa thành một đường thẳng."],
- [26,"Lúc nãy là chữ L. Làm xong công thức thì ra hình gì?",["một chấm","đường thẳng","dấu cộng"],"đường thẳng","Thứ tự luôn là: chấm, chữ L, đường thẳng, dấu cộng."]],
-"5":[[4,"Hai cạnh trùng màu ở bên phải và phía sau. Chúng nằm thế nào?",["cạnh nhau","đối diện nhau"],"cạnh nhau","Nằm cạnh nhau thì chỉ cần làm công thức một lần."],
- [20,"Hai cạnh đúng nằm đối diện nhau thì làm gì?",["làm công thức một lần rồi tìm lại","xáo khối làm lại"],"làm công thức một lần rồi tìm lại","Làm xong một lần thì sẽ có hai cạnh đúng nằm cạnh nhau."]],
-"6":[[3,"Góc này vàng, đỏ, xanh dương. Nó đứng đúng nhà chưa?",["đúng nhà rồi","chưa đúng nhà"],"đúng nhà rồi","Ba màu của góc giống ba ô giữa quanh nó. Màu quay sai hướng cũng không sao."],
- [18,"Nếu chưa có góc nào đúng nhà thì sao?",["làm công thức một lần rồi tìm lại","giải lại từ bước một"],"làm công thức một lần rồi tìm lại","Công thức đổi chỗ ba góc, nên làm xong sẽ có một góc về đúng nhà."],
- [22,"Phải để góc đúng ở đâu rồi mới làm công thức?",["phía trước, bên phải","phía sau, bên trái"],"phía trước, bên phải","Công thức giữ yên góc ở phía trước bên phải, và đổi chỗ ba góc còn lại."]],
-"7":[[9,"Góc phía trước bên phải đã có vàng ở trên chưa?",["có rồi","chưa có"],"chưa có","Vàng chưa lên trên thì làm lại cả bốn nước, không dừng giữa chừng."],
- [13,"Muốn làm góc tiếp theo thì xoay gì?",["chỉ xoay mặt trên","quay cả khối"],"chỉ xoay mặt trên","Quay cả khối là phía dưới không tự về được nữa."],
- [16,"Màu vàng của góc này quay về đâu?",["ra trước","sang phải"],"ra trước","Vàng quay sang phải thì làm hai lần. Vàng quay ra trước thì làm bốn lần."]],
-"tron-khoi":[[10,"Cánh trắng nằm ở bên phải. Xoay mặt nào để đưa nó lên?",["mặt trước","mặt phải","mặt trái"],"mặt phải","Cánh nằm trên mặt phải, nên xoay mặt phải là nó đi lên."],
- [16,"Phía trên đang có một cánh. Làm sao để nó không rơi?",["cho cánh cũ né đi trước","cứ đưa cánh mới lên"],"cho cánh cũ né đi trước","Cánh cũ né đi thì chỗ đó trống. Cánh mới lên sẽ không đụng nó."],
- [20,"Hai ô viền hồng có cùng màu không?",["cùng màu","chưa cùng màu"],"chưa cùng màu","Khác màu mà hạ xuống thì cạnh về sai nhà."],
- [33,"Góc này có trắng, xanh dương và cam. Nhà của nó nằm giữa hai ô giữa nào?",["đỏ và xanh lá","xanh dương và cam"],"xanh dương và cam","Màu trắng luôn nằm dưới đáy. Hai màu còn lại chỉ đường về nhà."],
- [35,"Màu trắng của góc này quay về đâu?",["ra trước","sang phải","lên trời"],"sang phải","Trắng quay sang phải thì bắt đầu bằng phải lên: mở cửa, góc vào, đóng cửa."],
- [50,"Trắng quay ra trước thì mình làm công thức kiểu nào?",["y như lúc nãy","ngược lại, từ cuối về đầu"],"ngược lại, từ cuối về đầu","Góc quay kiểu ngược lại, nên bốn nước cũng đi ngược lại."],
- [58,"Màu ở phía trên là xanh dương. Cạnh này phải đi về bên nào?",["bên trái","bên phải"],"bên trái","Ô giữa xanh dương nằm bên trái, nên nhà của cạnh ở bên đó."],
- [64,"Cạnh muốn sang phải thì né qua bên nào trước?",["qua trái","qua phải"],"qua trái","Né ra xa để góc ở dưới đi lên, ghép đôi với cạnh, rồi cùng về nhà."],
- [70,"Các cạnh vàng và ô giữa tạo thành hình gì?",["một chấm","chữ L","đường thẳng"],"đường thẳng","Hai cạnh vàng nằm đối diện nhau, cùng ô giữa thành một đường thẳng."],
- [80,"Hai cạnh trùng màu nằm cạnh nhau hay đối diện nhau?",["cạnh nhau","đối diện nhau"],"cạnh nhau","Nằm cạnh nhau thì chỉ cần làm công thức một lần."],
- [89,"Làm sao biết một góc đã đúng nhà?",["ba màu giống ba ô giữa quanh nó","màu vàng nằm ở trên"],"ba màu giống ba ô giữa quanh nó","Chưa cần nhìn vàng quay về đâu. Đúng ba màu là đúng nhà."],
- [97,"Xong một góc rồi, muốn làm góc tiếp theo thì xoay gì?",["chỉ xoay mặt trên","quay cả khối"],"chỉ xoay mặt trên","Quay cả khối là phía dưới không tự về được nữa."],
- [101,"Góc phía trước bên phải đã có vàng ở trên chưa?",["có rồi","chưa có"],"chưa có","Vàng chưa lên trên thì làm lại cả bốn nước, không dừng giữa chừng."]]};
+"0":[[2,"Khi xoay, mảnh nào không bao giờ đổi chỗ?",["ô giữa","mảnh cạnh","mảnh góc"],"ô giữa","Ô giữa gắn vào lõi khối, nên nó là cột mốc của cả mặt.","Nhìn sáu mảnh nằm chính giữa mỗi mặt. Lúc xoay, chúng có đi đâu không?"],
+ [11,"Mặt trái không có dấu phẩy là đi xuống. Thêm dấu phẩy thì đi đâu?",["trái lên","trái xuống"],"trái lên","Dấu phẩy luôn có nghĩa là xoay ngược lại.","Dấu phẩy nghĩa là làm ngược lại."],
+ [17,"Mặt phải xoay hai lần rồi. Xoay thêm hai lần nữa thì sao?",["về như cũ","rối thêm"],"về như cũ","Bốn lần là đủ một vòng tròn, nên nó về chỗ cũ.","Đếm xem tất cả là mấy lần. Mấy lần thì đủ một vòng?"]],
+"1":[[7,"Cánh trắng nằm ở bên trái. Xoay mặt nào để đưa nó lên?",["mặt trước","mặt trái","mặt phải"],"mặt trái","Cánh nằm trên mặt trái, nên xoay mặt trái là nó đi lên.","Bé chỉ vào cánh trắng. Nó đang nằm trên mặt nào thì xoay mặt đó."],
+ [11,"Nếu xoay mặt phải lên ngay thì chuyện gì xảy ra?",["có thêm một cánh","cánh cũ bị rơi"],"cánh cũ bị rơi","Mặt phải kéo theo mọi ô của nó, kéo luôn cả cánh đã làm xong.","Nhìn cánh đã làm xong. Nó có nằm trên mặt phải không?"],
+ [16,"Hai ô viền hồng có cùng màu không?",["cùng màu","chưa cùng màu"],"chưa cùng màu","Khác màu mà hạ xuống thì cạnh về sai nhà.","Nhìn ô bên hông của cánh hoa, rồi nhìn ô giữa ngay bên dưới."]],
+"2":[[6,"Màu trắng của góc này quay về đâu?",["ra trước","sang phải","lên trời"],"sang phải","Trắng quay sang phải thì bắt đầu bằng phải lên: mở cửa, góc vào, đóng cửa.","Góc có ba ô màu. Bé tìm ô trắng, rồi xem nó nằm ở mặt nào."],
+ [13,"Trắng quay ra trước thì mình làm công thức kiểu nào?",["y như lúc nãy","ngược lại, từ cuối về đầu"],"ngược lại, từ cuối về đầu","Góc quay kiểu ngược lại, nên bốn nước cũng đi ngược lại.","Lúc nãy trắng quay sang phải. Bây giờ trắng quay sang bên khác."],
+ [20,"Trắng nhìn lên trời. Bé đoán xem, phải làm công thức mấy lần?",["một lần","ba lần"],"ba lần","Mỗi lần làm thì góc lật một chút. Lần thứ ba thì trắng úp đúng xuống đáy.","Làm một lần thì góc chỉ lật một chút. Trắng phải đi từ trên trời xuống tận đáy."],
+ [29,"Màu trắng đang quay sang phải. Làm công thức mấy lần?",["một lần","ba lần"],"một lần","Trắng quay sang phải là trường hợp dễ nhất, một lần là vào nhà.","Nhớ lại trường hợp đầu tiên, trắng cũng quay sang phải."]],
+"3":[[5,"Màu ở phía trên là đỏ. Ô giữa đỏ nằm bên nào?",["bên trái","bên phải"],"bên phải","Màu phía trước đã trùng rồi. Màu phía trên chỉ cho bé biết phải rẽ bên nào.","Nhìn ô giữa mặt phải, rồi nhìn ô giữa mặt trái. Bên nào có màu đỏ?"],
+ [7,"Vì sao cạnh phải né ra xa trước?",["để đón góc ở dưới lên","để cho đẹp"],"để đón góc ở dưới lên","Góc bên dưới đi lên, ghép đôi với cạnh, rồi hai mảnh cùng về nhà.","Nhìn góc nằm ngay dưới nhà của cạnh. Nó sắp đi đâu?"],
+ [19,"Cạnh này đi sang trái. Nước đầu tiên là gì?",["trên sang phải","trên sang trái"],"trên sang phải","Muốn sang trái thì né qua phải trước. Giống như soi gương.","Lúc sang phải thì mình né sang trái trước. Bây giờ làm như soi gương."],
+ [30,"Cạnh nằm đúng chỗ mà ngược màu. Làm sao để sửa?",["đẩy nó lên tầng trên","để yên, lát nó tự đúng"],"đẩy nó lên tầng trên","Đưa cạnh khác vào chỗ đó thì nó bị đẩy lên trên, rồi mình làm lại từ đầu.","Muốn sửa một mảnh thì phải lấy nó ra khỏi chỗ đó trước."]],
+"4":[[7,"Sau nước đầu, bốn nước quen thuộc bắt đầu bằng gì?",["phải lên","trái lên"],"phải lên","Phải lên, trên trái, phải xuống, trên phải. Bé đã dùng bốn nước này ở bước hai.","Bốn nước này bé đã làm ở bước hai, lúc đưa góc trắng về nhà."],
+ [18,"Các ô vàng viền hồng tạo thành hình gì?",["một chấm","chữ L","đường thẳng"],"đường thẳng","Hai cạnh vàng nằm đối diện nhau, cùng ô giữa thành một đường thẳng.","Nối ba ô vàng viền hồng lại với nhau. Đường nối thẳng hay bị gập?"],
+ [26,"Lúc nãy là chữ L. Làm xong công thức thì ra hình gì?",["một chấm","đường thẳng","dấu cộng"],"đường thẳng","Thứ tự luôn là: chấm, chữ L, đường thẳng, dấu cộng.","Mỗi lần làm công thức thì hình tiến thêm một nấc. Sau chữ L là gì?"]],
+"5":[[4,"Hai cạnh trùng màu ở bên phải và phía sau. Chúng nằm thế nào?",["cạnh nhau","đối diện nhau"],"cạnh nhau","Nằm cạnh nhau thì chỉ cần làm công thức một lần.","Bé chỉ một ngón vào bên phải, một ngón vào phía sau. Hai chỗ đó có chung một góc không?"],
+ [20,"Hai cạnh đúng nằm đối diện nhau thì làm gì?",["làm công thức một lần rồi tìm lại","xáo khối làm lại"],"làm công thức một lần rồi tìm lại","Làm xong một lần thì sẽ có hai cạnh đúng nằm cạnh nhau.","Công thức chỉ dùng được khi hai cạnh đúng nằm cạnh nhau. Mình phải làm cho nó thành như vậy."]],
+"6":[[3,"Góc này vàng, đỏ, xanh dương. Nó đứng đúng nhà chưa?",["đúng nhà rồi","chưa đúng nhà"],"đúng nhà rồi","Ba màu của góc giống ba ô giữa quanh nó. Màu quay sai hướng cũng không sao.","Đọc tên ba ô giữa quanh góc này. Có đủ vàng, đỏ, xanh dương không?"],
+ [18,"Nếu chưa có góc nào đúng nhà thì sao?",["làm công thức một lần rồi tìm lại","giải lại từ bước một"],"làm công thức một lần rồi tìm lại","Công thức đổi chỗ ba góc, nên làm xong sẽ có một góc về đúng nhà.","Công thức làm các góc đổi chỗ cho nhau. Bé nghĩ xem điều đó giúp được gì?"],
+ [22,"Phải để góc đúng ở đâu rồi mới làm công thức?",["phía trước, bên phải","phía sau, bên trái"],"phía trước, bên phải","Công thức giữ yên góc ở phía trước bên phải, và đổi chỗ ba góc còn lại.","Khi làm công thức, có một góc đứng yên. Đó là góc gần tay phải của bé nhất."]],
+"7":[[9,"Góc phía trước bên phải đã có vàng ở trên chưa?",["có rồi","chưa có"],"chưa có","Vàng chưa lên trên thì làm lại cả bốn nước, không dừng giữa chừng.","Nhìn ô trên cùng của góc đó. Nó có màu gì?"],
+ [13,"Muốn làm góc tiếp theo thì xoay gì?",["chỉ xoay mặt trên","quay cả khối"],"chỉ xoay mặt trên","Quay cả khối là phía dưới không tự về được nữa.","Phần dưới đang rối và chờ góc tiếp theo tới đúng chỗ này. Phần dưới phải đứng yên."],
+ [16,"Màu vàng của góc này quay về đâu?",["ra trước","sang phải"],"ra trước","Vàng quay sang phải thì làm hai lần. Vàng quay ra trước thì làm bốn lần.","Tìm ô vàng của góc. Nó nằm ở mặt phía trước hay mặt bên phải?"]],
+"tron-khoi":[[10,"Cánh trắng nằm ở bên phải. Xoay mặt nào để đưa nó lên?",["mặt trước","mặt phải","mặt trái"],"mặt phải","Cánh nằm trên mặt phải, nên xoay mặt phải là nó đi lên.","Bé chỉ vào cánh trắng. Nó đang nằm trên mặt nào thì xoay mặt đó."],
+ [16,"Phía trên đang có một cánh. Làm sao để nó không rơi?",["cho cánh cũ né đi trước","cứ đưa cánh mới lên"],"cho cánh cũ né đi trước","Cánh cũ né đi thì chỗ đó trống. Cánh mới lên sẽ không đụng nó.","Cánh mới lên đúng chỗ của cánh cũ thì cánh cũ sẽ ra sao?"],
+ [20,"Hai ô viền hồng có cùng màu không?",["cùng màu","chưa cùng màu"],"chưa cùng màu","Khác màu mà hạ xuống thì cạnh về sai nhà.","Nhìn ô bên hông của cánh hoa, rồi nhìn ô giữa ngay bên dưới."],
+ [33,"Góc này có trắng, xanh dương và cam. Nhà của nó nằm giữa hai ô giữa nào?",["đỏ và xanh lá","xanh dương và cam"],"xanh dương và cam","Màu trắng luôn nằm dưới đáy. Hai màu còn lại chỉ đường về nhà.","Bỏ màu trắng ra. Góc còn lại hai màu nào?"],
+ [35,"Màu trắng của góc này quay về đâu?",["ra trước","sang phải","lên trời"],"sang phải","Trắng quay sang phải thì bắt đầu bằng phải lên: mở cửa, góc vào, đóng cửa.","Góc có ba ô màu. Bé tìm ô trắng, rồi xem nó nằm ở mặt nào."],
+ [50,"Trắng quay ra trước thì mình làm công thức kiểu nào?",["y như lúc nãy","ngược lại, từ cuối về đầu"],"ngược lại, từ cuối về đầu","Góc quay kiểu ngược lại, nên bốn nước cũng đi ngược lại.","Lúc nãy trắng quay sang phải. Bây giờ trắng quay sang bên khác."],
+ [58,"Màu ở phía trên là xanh dương. Cạnh này phải đi về bên nào?",["bên trái","bên phải"],"bên trái","Ô giữa xanh dương nằm bên trái, nên nhà của cạnh ở bên đó.","Nhìn ô giữa mặt phải, rồi nhìn ô giữa mặt trái. Bên nào có màu xanh dương?"],
+ [64,"Cạnh muốn sang phải thì né qua bên nào trước?",["qua trái","qua phải"],"qua trái","Né ra xa để góc ở dưới đi lên, ghép đôi với cạnh, rồi cùng về nhà.","Cạnh phải tránh ra cho góc bên dưới đi lên. Tránh về phía nhà hay tránh ra xa?"],
+ [70,"Các cạnh vàng và ô giữa tạo thành hình gì?",["một chấm","chữ L","đường thẳng"],"đường thẳng","Hai cạnh vàng nằm đối diện nhau, cùng ô giữa thành một đường thẳng.","Nối ba ô vàng viền hồng lại với nhau. Đường nối thẳng hay bị gập?"],
+ [80,"Hai cạnh trùng màu nằm cạnh nhau hay đối diện nhau?",["cạnh nhau","đối diện nhau"],"cạnh nhau","Nằm cạnh nhau thì chỉ cần làm công thức một lần.","Bé chỉ một ngón vào từng cạnh. Hai chỗ đó có chung một góc không?"],
+ [89,"Làm sao biết một góc đã đúng nhà?",["ba màu giống ba ô giữa quanh nó","màu vàng nằm ở trên"],"ba màu giống ba ô giữa quanh nó","Chưa cần nhìn vàng quay về đâu. Đúng ba màu là đúng nhà.","Nhà của một góc nằm giữa ba ô giữa. Vậy phải so màu của góc với cái gì?"],
+ [97,"Xong một góc rồi, muốn làm góc tiếp theo thì xoay gì?",["chỉ xoay mặt trên","quay cả khối"],"chỉ xoay mặt trên","Quay cả khối là phía dưới không tự về được nữa.","Phần dưới đang rối và chờ góc tiếp theo tới đúng chỗ này. Phần dưới phải đứng yên."],
+ [101,"Góc phía trước bên phải đã có vàng ở trên chưa?",["có rồi","chưa có"],"chưa có","Vàng chưa lên trên thì làm lại cả bốn nước, không dừng giữa chừng.","Nhìn ô trên cùng của góc đó. Nó có màu gì?"]]};
 const HVT={"0":{"2":8.0,"11":39.9,"17":64.5},"1":{"7":30.5,"11":45.3,"16":70.3},"2":{"6":26.8,"13":48.5,"20":67.4,"29":103.3},"3":{"5":22.5,"7":29.3,"19":67.8,"30":99.1},"4":{"7":21.1,"18":55.2,"26":92.3},"5":{"4":16.5,"20":67.3},"6":{"3":12.0,"18":56.6,"22":74.5},"7":{"9":24.9,"13":40.1,"16":49.8},"tron-khoi":{"10":51.0,"16":82.9,"20":102.0,"33":165.8,"35":179.7,"50":243.3,"58":288.2,"64":314.7,"70":342.3,"80":383.4,"89":424.8,"97":461.6,"101":478.7}};
 const HVX='Tới lượt bé! Quét khối thật của bé, trang sẽ giảng trên đúng khối đó.';
+/* mỗi câu nhớ số lần đúng ngay từ lần chọn đầu, liền nhau. Đủ 2 là thuộc, thôi hỏi câu đó; sai thì đếm lại */
+const nho=(k,d)=>{const o=store.hb||(store.hb={});o[k]=d?(o[k]||0)+1:0;save()},thuoc=k=>((store.hb||{})[k]||0)>=2;
 function hoiVideo(v,the,khoa){let ds=[],cuoi=0,dang=null,vua=null,raf=0;
-  const nap=()=>{const k=khoa();ds=k?HV[k].map(q=>[HVT[k][q[0]]-.2,...q.slice(1)]):[]},an=()=>{dang=null;the.hidden=true;the.innerHTML=''},
+  const nap=()=>{const k=khoa();ds=k?HV[k].map(q=>[HVT[k][q[0]]-.2,...q.slice(1),'v'+k+'-'+q[0]]):[]},an=()=>{dang=null;the.hidden=true;the.innerHTML=''},
    nut=()=>{the.querySelector('.hvn').innerHTML=`<button data-a="tiep">${dang&&dang.xong?'Xem tiếp':'Bỏ qua câu này'}</button><button data-a="tat">Không hỏi nữa</button>`},
    chay=()=>{an();hush();const p=v.play();p&&p.catch(()=>{})};
   async function hoi(q){v.pause();try{v.webkitDisplayingFullscreen&&v.webkitExitFullscreen()}catch(e){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
     v.currentTime=q[0];cuoi=q[0]+.01;const me=dang={q};vua=q;
-    the.innerHTML=`<p class="hvq" role="status">${tr(q[1])}</p><div class="row hvc">${q[2].map((d,i)=>`<button data-i="${i}">${tr(d)}</button>`).join('')}</div><div class="row hvn"></div>`;nut();the.hidden=false;
+    the.innerHTML=`<p class="hvq" role="status">${tr(q[1])}</p><p class="hvg" role="status" hidden></p><div class="row hvc">${q[2].map((d,i)=>`<button data-i="${i}">${tr(d)}</button>`).join('')}</div><div class="row hvn"></div>`;nut();the.hidden=false;
     setTimeout(()=>dang===me&&the.scrollIntoView({block:'nearest',behavior:'smooth'}),120);await speak(q[1])}
-  async function dap(i){const me=dang,q=me.q;if(me.xong)return;me.xong=true;const d=q[2][i]===q[3];
+  async function dap(i){const me=dang,q=me.q;if(me.xong)return;const d=q[2][i]===q[3],lan=me.lan=(me.lan||0)+1;if(lan===1)nho(q[6],d);
+    if(!d&&lan===1){const h=the.querySelector('.hvg');h.textContent=tr(q[5]);h.hidden=false;the.querySelectorAll('.hvc button')[i].className='thu';return speak(BGL.thu+' '+q[5])}
+    me.xong=true;the.querySelector('.hvg').hidden=true;
     the.querySelectorAll('.hvc button').forEach((b,k)=>{b.disabled=true;b.className=q[2][k]===q[3]?'dung':k===i?'sai':''});const t=(d?BGL.dung:BGL.sai)+' '+q[4];the.querySelector('.hvq').textContent=tr(t);nut();
     await speak(t);await wait(500);if(dang===me)chay()}
-  const xem=()=>{const t=v.currentTime;if(!dang&&store.hoi!==false&&!v.seeking&&t>cuoi&&t-cuoi<1.5){const q=ds.find(q=>q!==vua&&cuoi<q[0]&&t>=q[0]);if(q)return hoi(q)}if(vua&&!dang&&Math.abs(t-vua[0])>1)vua=null;cuoi=t},
+  const xem=()=>{const t=v.currentTime;if(!dang&&store.hoi!==false&&!v.seeking&&t>cuoi&&t-cuoi<1.5){const q=ds.find(q=>q!==vua&&!thuoc(q[6])&&cuoi<q[0]&&t>=q[0]);if(q)return hoi(q)}if(vua&&!dang&&Math.abs(t-vua[0])>1)vua=null;cuoi=t},
    lap=()=>{raf=0;if(v.paused||v.ended)return;xem();if(!v.paused)raf=requestAnimationFrame(lap)};
   const tatUI=()=>{the.innerHTML='<div class="row hvn"><button data-a="bat">Bật câu hỏi trong video</button></div>';the.hidden=false};
   v.addEventListener('play',()=>{hush();an();if(store.hoi===false&&ds.length)tatUI();if(!raf)raf=requestAnimationFrame(lap)});
@@ -2932,16 +3000,16 @@ $('sf').onclick=async()=>{const st=solved,b=$('sf'),tx=b.textContent;b.disabled=
   b.textContent=tx;b.disabled=!solved};
 
 /* ===== Chơi tự do ===== */
-let FV,hist=[],queue=[],busy=false,t0=0,mixed=false,tick=null;
+let FV,hist=[],queue=[],busy=false,t0=0,mixed=false,tick=null,tuMinh=false;
 const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const playSave=()=>{store.play=FV.st;save()};
 const HI=['Chạm một lớp rồi kéo','Lớp viền hồng chạy theo ngón tay: kéo lên, xuống, trái, phải, xoay cả vòng cũng được. Kéo ở nền vàng để quay cả khối 360 độ. Chạm vào một ô để biết nhà của mảnh đó.'];
 let qaOn=false;const tell=(a,b)=>{$('ft').textContent=a;$('fm').textContent=b;qaUI()};tell(...HI);
 function clock(on){clearInterval(tick);if(on){t0=Date.now();$('ft').textContent='0:00';tick=setInterval(()=>$('ft').textContent=fmt(Date.now()-t0),500)}}
-const quiet=()=>{clock(false);t0=0;mixed=false;hist=[];queue=[]};
+const quiet=()=>{clock(false);t0=0;mixed=false;tuMinh=false;hist=[];queue=[]};
 const clean=()=>{FV.arrow=null;FV.hi=[]};
 function counted(m){clean();FV.draw();hist.push(m);if(mixed&&!t0)clock(true)}
-function won(){if(!mixed||!isSolved(FV.st))return;const n=hist.filter(m=>!'xyz'.includes(m[0])).length,t=Date.now()-t0;quiet();tell('Giải xong trong '+fmt(t)+'!',`Bé dùng ${n} nước xoay. Xáo lại và thử nhanh hơn nhé!`);party()}
+function won(){if(!mixed||!isSolved(FV.st))return;const n=hist.filter(m=>!'xyz'.includes(m[0])).length,t=Date.now()-t0,r=tuMinh?kyLuc('khoi',t):null;quiet();tell('Giải xong trong '+fmt(t)+'!',`Bé dùng ${n} nước xoay. ${!r?'Xáo lại và thử nhanh hơn nhé!':r.cu==null?'Đây là kỷ lục đầu tiên của bé!':r.moi?`Kỷ lục mới! Lần trước là ${fmt(r.cu)}.`:`Kỷ lục của bé là ${fmt(r.cu)}. Xáo lại và thử nhanh hơn nhé!`}`);party()}
 async function push(ms,sp=230,user=true){queue.push(...ms.map(m=>({m,sp,user})));if(busy)return;busy=true;
   while(queue.length){const q=queue.shift();if(q.user)counted(q.m);await FV.turn(q.m,q.sp);if(q.user)won()}
   busy=false;playSave()}
@@ -2965,12 +3033,12 @@ const pT=mkTour(()=>PV,'pw','pz',()=>LOOK[face],k=>VN[k]);
 $('pw').onclick=pT.go;$('pv').onclick=()=>goFace(face);$('pc').addEventListener('pointerdown',pT.off,true);
 const orbitOff=()=>orbitSet(false);
 $('fw').onclick=tour;$('fc').addEventListener('pointerdown',tourOff,true);
-$('fc').addEventListener('pointerdown',e=>{if(!G||!G.auto)return;const r=$('fc').getBoundingClientRect();if(FV.hit(e.clientX-r.left,e.clientY-r.top)>=0)gAuto()},true);
-$('mix').onclick=e=>{const b=e.target.closest('[data-n]');if(!b||busy)return;const n=+b.dataset.n;FV.stop();clean();quiet();mixed=true;FV.st=SOLVED;
+$('fc').addEventListener('pointerdown',e=>{if(!G||!G.auto||BG&&BG.tu)return;const r=$('fc').getBoundingClientRect();if(FV.hit(e.clientX-r.left,e.clientY-r.top)>=0)gAuto()},true);
+$('mix').onclick=e=>{const b=e.target.closest('[data-n]');if(!b||busy)return;const n=+b.dataset.n;FV.stop();clean();quiet();mixed=true;tuMinh=n===20;store.that=false;FV.st=SOLVED;
   let ms;do ms=scramble(n);while(isSolved(run(SOLVED,ms)));
   mixMs=ms;tell('Khối đã xáo',n===3?'Chỉ xáo 3 nước thôi. Bé nhìn kỹ rồi thử quay ngược lại nhé!':'Bé tự giải, đồng hồ chạy từ nước đầu tiên. Có khối thật thì bấm “Xáo theo trên tay”. Chưa biết làm thì bấm “Hướng dẫn giải”.');seeCube();push(ms,n===3?450:n===8?260:120,false)};
 $('fu').onclick=()=>{if(busy||!hist.length)return;clean();const b=[];let m;do{m=hist.pop();b.push(inv1(m))}while('xyz'.includes(m[0])&&hist.length);push(b,200,false)};
-$('fr').onclick=()=>{quiet();clean();FV.stop();FV.st=SOLVED;FV.yaw=35;FV.pitch=28;FV.draw();tell(...HI);playSave()};
+$('fr').onclick=()=>{store.that=false;quiet();clean();FV.stop();FV.st=SOLVED;FV.yaw=35;FV.pitch=28;FV.draw();tell(...HI);playSave()};
 
 /* ===== Xáo theo trên tay: từng nước một để khối thật giống khối trên màn hình ===== */
 let H=null,mixMs=null;
@@ -2983,7 +3051,7 @@ function hShow(note,bad){const h=H;if(!h)return;const n=h.ms.length,end=h.i>=n,m
   $('hc').innerHTML=chips(h.ms,0,end?n:h.i);$('hu').disabled=!h.i&&h.need===parse(h.ms[0]).t;
   $('hq').textContent=end?'Cả 6 mặt phải giống thế này':h.i?`Sau ${h.i} nước, khối trên tay phải giống thế này`:'Khối lúc bắt đầu';
   $('hk').innerHTML=mini(FV.st);FV.hi=[];FV.arrow=end?null:m;FV.draw();qaUI()}
-function hStart(){tourOff();if(busy||G)return;FV.stop();quiet();clean();FV.st=SOLVED;H={ms:mixMs||(mixMs=scramble(8)),i:0};H.need=parse(H.ms[0]).t;
+function hStart(){tourOff();if(busy||G)return;store.that=true;FV.stop();quiet();clean();FV.st=SOLVED;H={ms:mixMs||(mixMs=scramble(8)),i:0};H.need=parse(H.ms[0]).t;
   orbitOff();$('play').hidden=true;$('hp').hidden=false;$('s-choi').classList.add('guide');FV.look(35,28,300);hShow();seeCube();playSave()}
 async function hTurn(m,ms){busy=true;FV.arrow=null;await FV.turn(m,ms);busy=false}
 function hNext(){const h=H;h.i++;const end=h.i>=h.ms.length;if(!end)h.need=parse(h.ms[h.i]).t;playSave();hShow();if(end)tour()}
@@ -3021,9 +3089,9 @@ function cStart(){tourOff();if(busy||G||H)return;FV.stop();quiet();C={};orbitOff
     if(C.val!=null&&faceFull(face)&&!badFaces().includes(face)){const k=ORDER.indexOf(face),n=[1,2,3,4,5].map(d=>ORDER[(k+d)%6]).find(f=>!faceFull(f));if(n!=null)cFace(n)}};
   autoTurn();$('play').hidden=true;$('cp').hidden=false;$('s-choi').classList.add('guide','paint');cFace(ORDER.find(f=>!faceFull(f))??2);if(C.st)front(450);seeCube()}
 function cOff(){orbitOff();C=null;FV.ready=false;qaUI();FV.onPaint=FV.onPaintEnd=null;FV.cols=null;clean();$('cp').hidden=true;$('play').hidden=false;$('s-choi').classList.remove('guide','paint');front()}
-function cTake(){tourOff();const st=C&&C.st;if(!st)return false;cOff();quiet();FV.st=st;mixed=true;FV.draw();playSave();return true}
+function cTake(){tourOff();const st=C&&C.st;if(!st)return false;cOff();quiet();store.that=true;FV.st=st;mixed=true;FV.draw();playSave();return true}
 // kéo lớp ngay sau khi tô xong: chuyển sang chơi khối đó, tính luôn nước vừa xoay
-function cPlay(m){if(!m)return cUI();const st=FV.st;cOff();quiet();FV.st=st;mixed=true;tell('0:00','Khối của bé đây. Bí thì bấm “Gợi ý” hoặc “Hướng dẫn giải”.');counted(m);won();playSave()}
+function cPlay(m){if(!m)return cUI();const st=FV.st;cOff();quiet();store.that=false;FV.st=st;mixed=true;tell('0:00','Khối của bé đây. Bí thì bấm “Gợi ý” hoặc “Hướng dẫn giải”.');counted(m);won();playSave()}
 $('cs').onclick=cStart;$('cb').onclick=()=>{tourOff();cFace(nextBad())};$('ck').onclick=e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.c;C.edit=true;orbitOff();cUI()}};
 $('cn').onclick=e=>{const b=e.target.closest('button');if(b){tourOff();cFace(+b.dataset.f)}};
 $('cu').onclick=()=>{if(undo.length){pcol=undo.pop();cSave();cUI()}};$('cx').onclick=()=>{undo.push(pcol);pcol=blank();cSave();tourOff();cFace(2)};
@@ -3332,7 +3400,11 @@ async function gAuto(){const g=G;if(!g)return;if(g.auto){g.auto=null;hush();bgOf
 /* ===== Bài giảng trên đúng khối của bé: phân tích → hỏi → vì sao → xoay → bé làm trên khối thật =====
    Chạy thẳng trên khối đang giải, dùng chung G với hướng dẫn. Lời mới phải kể được trong tools/giong/liet-ke.js. */
 const BGM=['','Bước một: làm dấu cộng trắng. Dấu cộng là nền móng, có nó thì các góc mới biết chỗ đứng.','Bước hai: đưa bốn góc trắng về nhà. Xong bước này là xong cả tầng dưới.','Bước ba: làm tầng giữa. Chỉ tìm những cạnh không có màu vàng.','Bước bốn: làm dấu cộng vàng ở trên. Bước này chỉ nhìn bốn cạnh, chưa nhìn góc.','Bước năm: cho bốn cạnh vàng trùng màu với ô giữa bên hông.','Bước sáu: đưa bốn góc vàng về đúng nhà. Màu quay sai hướng cũng chưa sao.','Bước bảy: lật từng góc cho màu vàng lên trời. Bước này không quay cả khối.'],
- BGL={dau:'Cầm khối thật cho giống hình nhé. Mình cùng giải khối của bé.',dung:'Đúng rồi!',sai:'Chưa đúng, không sao. Mình cùng xem lại.',lam:'Tới lượt bé! Bé xoay y vậy trên khối thật, rồi so với hình nhé.'};
+ BGL={dau:'Cầm khối thật cho giống hình nhé. Mình cùng giải khối của bé.',dauM:'Mình cùng giải khối trên màn hình này nhé.',dung:'Đúng rồi!',sai:'Chưa đúng, không sao. Mình cùng xem lại.',lam:'Tới lượt bé! Bé xoay y vậy trên khối thật, rồi so với hình nhé.',
+  lamM:'Xong đoạn này rồi. Bé đi tiếp, hay muốn tự xoay lại đoạn này?',thu:'Chưa đúng. Bé nhìn lại nhé.',tu:'Dạng này bé biết rồi. Bé tự xoay trên khối trong màn hình nhé!',tuL:'Bé tự xoay đoạn này trên khối trong màn hình nhé!',ve:'Chưa đúng nên khối tự quay về. Bé thử lại nhé.',nua:'Đúng rồi! Xoay thêm một lần nữa.',tuX:'Tốt quá! Bé tự xoay được đoạn này rồi.'},
+ /* gợi ý nấc một: chỉ nói nhìn vào đâu, không nói đáp án. Dùng cho bài giảng và phần Bé tự giải */
+ GY={1:'Nhìn ô trắng trong viền hồng, xem nó nằm ở mặt nào.','1h':'Nhìn màu bên hông của cánh hoa, rồi tìm ô giữa có cùng màu đó.',2:'Góc có ba ô màu. Bé tìm ô trắng, rồi xem nó nằm ở mặt nào.',3:'Nhìn màu ở phía trên của cạnh. Rồi so với ô giữa mặt phải và ô giữa mặt trái.',4:'Chỉ nhìn các cạnh vàng ở mặt trên, bỏ qua bốn góc. Nối chúng với ô giữa xem ra hình gì.',5:'Tìm hai cạnh có màu bên hông trùng với ô giữa ngay bên dưới. Hai cạnh đó có chung một góc không?',6:'Lấy từng góc ở tầng trên, so ba màu của nó với ba ô giữa quanh nó. Trùng cả ba là đúng nhà.',7:'Nhìn góc phía trước bên phải, tìm ô vàng của nó. Ô vàng nằm ở mặt nào?'};
+const gyOf=b=>b.step+(b.say.startsWith('Hạ')?'h':'');
 /* câu hỏi có đúng một đáp án, tính từ khối của bé. truoc/sau: dòng phân tích đọc trước/sau câu hỏi; giua: hỏi sau khi đã canh vị trí */
 function bgHoi(b,st){const x=b.step,p=b.hi||[],pre=b.pre||0,s1=run(st,b.moves.slice(0,pre)),L=(b.look||(b.look=lookAt(b,st))).L,H4=['ra trước','sang phải','ra sau','sang trái'];
   const huong=(s,c)=>TOI[POS[s.indexOf(p.find(i=>col(i)===c))].f],ba=(d,ds)=>{const o=[d,...ds.filter(q=>q!==d)].slice(0,3);return ds.filter(q=>o.includes(q))},kep=b.say.includes('bị kẹt');
@@ -3348,42 +3420,65 @@ function bgHoi(b,st){const x=b.step,p=b.hi||[],pre=b.pre||0,s1=run(st,b.moves.sl
   if(!p.length)return null;const d=huong(s1,0);return{giua:1,q:'Nhìn góc phía trước bên phải. Màu vàng đang quay về đâu?',d,ds:['ra trước','sang phải'],truoc:L.slice(0,1),sau:L.slice(1)}}
 const midC=(s,i)=>col(s[(i/9|0)*9+4]);
 let BG=null;
-function bgOff(){if(!BG)return;const w=BG.wake;BG=null;$('s-choi').classList.remove('bai');$('bg').hidden=true;$('bga').innerHTML=$('bgc').innerHTML='';if(G)$('gd').hidden=false;w&&w()}
+function bgOff(){if(!BG)return;const w=BG.wake;BG=null;FV.arrow=null;$('s-choi').classList.remove('bai');$('bg').hidden=true;$('bga').innerHTML=$('bgc').innerHTML='';if(G)$('gd').hidden=false;w&&w()}
 const bgUI=()=>{if(!BG)return;$('bgp').textContent=BG.nghi?'Chạy tiếp':'Dừng';$('bgp').className=BG.nghi?'go':'';$('bgh').textContent=store.hoi===false?'Bật câu hỏi':'Tắt câu hỏi';voLabel($('bgv'))};
-async function bgGo(){const g=G;if(!g||busy||g.auto)return;const me=BG={nghi:false},tk=g.auto={},on=()=>BG===me&&G===g&&g.auto===tk,cho=()=>new Promise(r=>me.wake=r),dem={};
+async function bgGo(){const g=G;if(!g||g.auto||g.vao)return;
+  g.vao=true;while(busy&&G===g)await wait(40);g.vao=false;if(G!==g||g.auto)return; // bé bấm lúc khối còn đang quay: đợi, không bỏ cú bấm
+  const doi=[],me=BG={nghi:false,wake(){doi.splice(0).forEach(r=>r())}},tk=g.auto={},on=()=>BG===me&&G===g&&g.auto===tk,cho=()=>new Promise(r=>doi.push(r)),that=!!store.that;
   $('s-choi').classList.add('bai');$('gd').hidden=true;$('bg').hidden=false;bgUI();seeCube();
   const tam=async()=>{while(on()&&me.nghi)await cho();return on()},
    noi=async t=>{for(;;){if(!await tam())return false;$('bgs').textContent=t;await speak(t);if(!on())return false;if(!me.nghi)return true}},
-   chon=async ds=>{$('bga').innerHTML=ds.map((d,i)=>`<button data-i="${i}" class="${d[1]||''}">${d[0]}</button>`).join('');let v=-1;$('bga').onclick=e=>{const k=e.target.closest('button');if(k&&v<0){v=+k.dataset.i;me.wake&&me.wake()}};while(on()&&v<0&&!me.lai&&!me.bo)await cho();return v};
+   chon=async ds=>{$('bga').innerHTML=ds.map((d,i)=>`<button data-i="${i}" class="${d[1]||''}">${d[0]}</button>`).join('');let v=-1;$('bga').onclick=e=>{const k=e.target.closest('button');if(k&&v<0){v=+k.dataset.i;if(me.nghi){me.nghi=false;bgUI()}me.wake()}};while(on()&&v<0&&!me.lai&&!me.bo)await cho();return v};
   const nuoc=async(tu,den)=>{while(g.i<g.fl.length&&g.fl[g.i].b===g.bs[tu]&&g.fl[g.i].k<den){const it=g.fl[g.i];$('bgc').innerHTML=chips(it.b.moves,it.b.pre||0,it.k);FV.hi=it.b.hi||[];FV.arrow=it.m;FV.draw();
      if(!await noi(word(it.m)+'.'))return false;if(me.lai)return true;if(!await gTurn(gRest(g),GMS[gsp])||!on())return false;if(g.i+1>=g.fl.length){me.het=true;return true}g.i++;g.need=parse(g.fl[g.i].m).t;playSave()}return true};
-  if(!await noi(BGL.dau))return;let buoc=0;
+  const toi=()=>{if(g.i+1>=g.fl.length)me.het=true;else{g.i++;g.need=parse(g.fl[g.i].m).t}playSave()};
+  // bé tự xoay đoạn này ngay trên màn hình. Trả về true nếu tự làm được, không nhờ giúp
+  const tuLam=async(bi,loi)=>{let sai=0,giup=false,ct=false;const con=()=>!me.het&&g.fl[g.i].bi===bi;me.m=null;FV.arrow=null;$('bgc').innerHTML='';
+    const ve=()=>{$('bga').innerHTML=(ct?'':'<button data-t="ct">Cho xem công thức</button>')+'<button data-t="giup">Xoay giúp một nước</button>'};ve();
+    $('bga').onclick=e=>{const k=e.target.closest('button');if(k&&!me.m&&!busy){me.m='?'+k.dataset.t;me.wake()}};
+    me.tu=m=>{me.m=m;me.wake()};noi(loi);
+    while(on()&&con()&&!me.lai&&!me.bo){const it=g.fl[g.i],b=it.b;if(ct)$('bgc').innerHTML=chips(b.moves,b.pre||0,it.k);
+      if(isY(it)){if(!await noi(word(it.m)+'.'))break;if(!await gTurn(it.m,GMS[gsp])||!on())break;toi();continue}
+      while(on()&&!me.m&&!me.lai&&!me.bo)await cho();if(!on()||me.lai||me.bo)break;
+      if(me.nghi){me.nghi=false;bgUI()}hush();const m=me.m;
+      if(m==='?ct'){giup=ct=true;ve();me.m=null;noi(b.say);continue}
+      if(m==='?giup'){giup=true;FV.arrow=it.m;FV.draw();$('bgs').textContent=word(it.m)+'.';speak(word(it.m)+'.');if(!await gTurn(gRest(g),GMS[gsp])||!on())break;toi();me.m=null;continue}
+      const t=parse(m).t;let r=-1;FV.arrow=null;
+      if(m[0]===it.m[0]){r=(g.need-t+4)%4;if(r&&parse(it.m).t!==2)r=-1}
+      if(r<0){const M=altOf(g,m);if(M){rePlan(g,M);r=M===m?0:(2-t+4)%4}}
+      if(!r){toi();if(con())$('bgs').textContent=BGL.dung}else if(r>0){g.need=r;noi(BGL.nua)}
+      else{sai++;if(!await gTurn(inv1(m),220)||!on())break;noi(BGL.ve);$('bgs').textContent='Chưa đúng nên khối tự quay về. '+whyNot(it,it.st,m);if(sai>1){FV.arrow=it.m;giup=true}FV.draw()}
+      me.m=null}
+    me.tu=me.m=null;if(on())$('bga').innerHTML='';return!giup&&!me.lai&&!me.bo};
+  if(!await noi(that?BGL.dau:BGL.dauM))return;let buoc=0;
   while(on()){const it=g.fl[g.i],b=it.b,bi=it.bi,k0=it.k,x=b.step,st0=g.fl[g.i-it.k].st,pre=b.pre||0;me.lai=me.bo=false;me.het=false;$('bga').innerHTML=$('bgc').innerHTML='';
     $('bgb').innerHTML=[1,2,3,4,5,6,7].map(k=>`<i class="${k<x?'ok':k===x?'on':''}">${k}</i>`).join('');const f=g.bs.findIndex(q=>q.step===x),n=g.bs.filter(q=>q.step===x).length;
     $('bgt').textContent=`Bước ${x}: ${L[x].t.toLowerCase()}`+(n>1?` (${bi-f+1}/${n})`:'');
     if(buoc!==x){buoc=x;FV.hi=[];FV.arrow=null;FV.draw();if(!await noi(BGM[x]))return}
-    const h=k0?null:bgHoi(b,st0),khoa=x+(b.say.startsWith('Hạ')?'h':''),hoi=h&&store.hoi!==false&&(me.lap===bi||(dem[khoa]||0)<2),dong=b.look?b.look.L:lookAt(b,st0).L;
+    const h=k0?null:bgHoi(b,st0),khoa=gyOf(b),tuL=me.tuLai===bi,tu=!k0&&(tuL||h&&store.hoi!==false&&me.lap!==bi&&thuoc(khoa)),hoi=h&&!tu&&store.hoi!==false,dong=b.look?b.look.L:lookAt(b,st0).L;
     FV.arrow=null;FV.hi=hoi&&h.an?[]:b.hi||[];busy=true;await front(300,yawOf(it));busy=false;if(!on())return;
-    let ok=true;const doc=async ds=>{for(const t of ds){if(me.lai)return true;if(!await noi(t))return false}return true};
-    if(!k0){if(!hoi)ok=await doc(dong);
-      else{if(me.lap!==bi)dem[khoa]=(dem[khoa]||0)+1;ok=await doc(h.truoc);if(ok&&h.giua&&!me.lai)ok=await nuoc(bi,pre);
-        if(ok&&!me.lai){$('bgc').innerHTML='';FV.arrow=null;FV.hi=h.an?[]:b.hi||[];FV.draw();const cau=noi(h.q),v=await chon(h.ds.map(d=>[d]));if(!on())return;
+    let ok=true;if(tu){me.tuLai=-1;const gioi=await tuLam(bi,tuL?BGL.tuL:BGL.tu);if(!on())return;if(!tuL&&!me.lai&&!me.bo&&!gioi)nho(khoa,false);if(gioi&&!await noi(BGL.tuX))return}const doc=async ds=>{for(const t of ds){if(me.lai)return true;if(!await noi(t))return false}return true};
+    if(!k0&&!tu){if(!hoi)ok=await doc(dong);
+      else{ok=await doc(h.truoc);if(ok&&h.giua&&!me.lai)ok=await nuoc(bi,pre);
+        if(ok&&!me.lai){$('bgc').innerHTML='';FV.arrow=null;FV.hi=h.an?[]:b.hi||[];FV.draw();let cau=noi(h.q),v=await chon(h.ds.map(d=>[d]));if(!on())return;
+          if(v>=0){const dung=h.ds[v]===h.d;if(me.lap!==bi)nho(khoa,dung);if(!dung){hush();await cau;if(!on())return;const v0=v;cau=noi(BGL.thu+' '+GY[khoa]);v=await chon(h.ds.map((d,i)=>[d,i===v0?'thu':'']));if(!on())return}}
           if(v>=0){hush();$('bga').innerHTML=h.ds.map((d,i)=>`<button disabled class="${d===h.d?'dung':i===v?'sai':''}">${d}</button>`).join('');await cau;if(!on())return;FV.hi=b.hi||[];FV.draw();ok=await noi(h.ds[v]===h.d?BGL.dung:BGL.sai)&&await doc(h.sau)}else{hush();await cau}
           if(!on())return;$('bga').innerHTML='';if(me.bo&&!me.lai)ok=await doc(h.sau)}}
       if(ok&&!me.lai&&b.moves.length-pre>2)ok=await noi(whyOf(b))}
-    if(ok&&!me.lai)ok=await nuoc(bi,99);if(!ok||!on())return;
-    if(!me.lai){$('bgc').innerHTML=chips(b.moves,pre,99);FV.arrow=null;FV.draw();const cau=noi(BGL.lam),v=await chon([['Làm xong, tiếp','go'],['Xem lại đoạn này']]);if(!on())return;hush();await cau;if(!on())return;if(v===1)me.lai=true}
+    if(ok&&!me.lai&&!me.het)ok=await nuoc(bi,99);if(!ok||!on())return;
+    if(!me.lai&&(that||!tu)){const nb=g.bs[bi];$('bgc').innerHTML=chips(nb.moves,nb.pre||0,99);FV.arrow=null;FV.draw();const cau=noi(that?BGL.lam:BGL.lamM),v=await chon(that?[['Làm xong, tiếp','go'],['Xem lại đoạn này']]:[['Đoạn tiếp theo','go'],['Để bé tự xoay','blue']]);if(!on())return;hush();await cau;if(!on())return;if(v===1){me.lai=true;if(!that)me.tuLai=bi}}
     if(me.lai){$('bga').innerHTML='';hush();if(me.nghi){me.nghi=false;bgUI()}me.lap=bi;const dau=g.fl.findIndex(q=>q.bi===bi);
       if(me.het){if(!await gTurn(inv1(g.fl[g.i].m),220)||!on())return;me.het=false}
+      else{const it=g.fl[g.i],d=(parse(it.m).t-g.need+4)%4;if(d&&(!await gTurn(it.m[0]+['',"'",'2',''][d],220)||!on()))return}
       while(g.i>dau){if(!await gTurn(inv1(g.fl[g.i-1].m),220)||!on())return;g.i--}g.need=parse(g.fl[g.i].m).t;playSave();continue}
     me.lap=-1;if(me.het){g.i=g.fl.length;return gDone()}}}
-$('q4').onclick=()=>$('c4').onclick();$('gbg').onclick=()=>{hush();bgGo()};$('bgx').onclick=()=>{if(G&&G.auto)gAuto()};
+$('q4').onclick=()=>$('c4').onclick();$('gbg').onclick=()=>{tourOff();hush();bgGo()};$('bgx').onclick=()=>{if(G&&G.auto)gAuto()};
 $('bgp').onclick=()=>{if(!BG)return;BG.nghi=!BG.nghi;BG.nghi?hush():BG.wake&&BG.wake();bgUI()};
 $('bgl').onclick=()=>{if(!BG)return;BG.lai=true;BG.nghi=false;hush();BG.wake&&BG.wake();bgUI()};
 $('bgh').onclick=()=>{store.hoi=store.hoi===false;save();if(BG&&store.hoi===false){BG.bo=true;BG.wake&&BG.wake()}bgUI()};
 $('bgv').onclick=()=>$('gvo').onclick();
 function gOff(){G=null;bgOff();qaUI();hush();FV.arrow=null;FV.hi=[];FV.draw();$('gd').hidden=true;$('play').hidden=false;$('s-choi').classList.remove('guide')}
-$('fh').onclick=async()=>{if(busy||G)return;if(isSolved(FV.st)){tell('Khối đang hoàn chỉnh','Bấm một nút “Tự xáo khối” trước, rồi xem hướng dẫn giải nhé.');return}
+$('fh').onclick=async()=>{if(busy||G)return;tuMinh=false;if(isSolved(FV.st)){tell('Khối đang hoàn chỉnh','Bấm một nút “Tự xáo khối” trước, rồi xem hướng dẫn giải nhé.');return}
   quiet();busy=true;await front();for(const m of upright(FV.st))await FV.turn(m,500);busy=false;playSave();
   const s0=FV.st;const bs=solve7(s0).blocks,fl=flat(bs,s0);
   if(!fl.length){tell(...HI);return}
@@ -3397,7 +3492,7 @@ $('gx').onclick=()=>{if(busy)return;gOff();quiet();tell('Bé tự làm tiếp nh
 /* ===== Chuyển trang ===== */
 P=new Player($('lp'));SP=new Player($('sp'),{on(b){document.querySelectorAll('#toc button').forEach((x,k)=>{const h=heads[k];x.setAttribute('aria-current',!!h&&h.b.step===b.step)})}});SP.sp=0;SP.speed();
 autoTurn();PV=new View($('pc'),{free:true,cols:pcol,yaw:14,pitch:16});PV.onTap=i=>{if(i%9===4){$('pm').className='msg';$('pm').textContent='Ô giữa luôn cố định, không cần tô.';return}const n=[...pcol];n[i]=n[i]===pick?null:pick;setCols(n)};
-FV=new View($('fc'),{st:Array.isArray(store.play)&&store.play.length===54?store.play:SOLVED});FV.touch=null;FV.onClick=tock;FV.onTap=about;FV.canDrag=()=>!busy&&(!C||FV.ready)&&!(G&&G.auto);FV.onDrag=m=>{if(C)return cPlay(m);if(H){m?hMove(m):hShow();return}if(G){m?gMove(m):gShow();return}if(m){counted(m);won();playSave()}};
+FV=new View($('fc'),{st:Array.isArray(store.play)&&store.play.length===54?store.play:SOLVED});FV.touch=null;FV.onClick=tock;FV.onTap=about;FV.canDrag=()=>!busy&&(!C||FV.ready)&&!(G&&G.auto&&!(BG&&BG.tu&&!BG.m));FV.onDrag=m=>{if(C)return cPlay(m);if(BG){if(m&&BG.tu)BG.tu(m);return}if(H){m?hMove(m):hShow();return}if(G){m?gMove(m):gShow();return}if(m){counted(m);won();playSave()}};
 /* Playlist YouTube, xếp theo thứ tự học. Số 1 ở cuối: chủ kênh không cho nhúng, phải mở bên YouTube. Rời tab là gỡ khung phát để tắt tiếng. */
 const YT=[['q_ZAmUVX8vM','Giải trọn khối 3x3 cho người mới','18:07'],['oliXCDC1Fp0','Người mới nên chọn khối nào?','12:43'],['5U6tDl-s1-c','10 mẹo chọn và giữ gìn khối Rubik','12:02'],['9_9jjcrUYvk','Học nhanh các ký hiệu xoay','10:26'],['iYAWgzxRRc4','Giải tầng 1: dấu cộng hay bông hoa?','15:44'],['Zx5Ng5lyaf0','Giải tầng 2','9:26'],['xsMV2FVYg_8','Giải tầng cuối','12:32'],['dnVtMBv_1hI','Các kỷ lục gia Rubik người Việt','9:53'],['xV2MABMk_Dw','40 năm khối Rubik','8:20',1]];
 let yi=4; /* mở sẵn bài tầng 1 */
@@ -3421,7 +3516,7 @@ $('gf').onsubmit=async e=>{e.preventDefault();const inp=$('gi'),bt=$('gf').query
   bt.disabled=false};
 qaOn=true;qaUI();
 try{const q=sessionStorage.getItem('rb_scan');sessionStorage.removeItem('rb_scan');if(q&&!document.documentElement.classList.contains('lock')){turnFor=pcol;turnMsg=q;cStart()}}catch(e){}
-window._app={HV,HVT,bgHoi,BGM,BGL,get BG(){return BG},findFace,qDone,joinFaces,lab,get Q(){return Q},SCH,tr,get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get ready(){return FV.ready},get touring(){return fT.on||pT.on},get busy(){return busy},mv,run,solve7,upright,GV,gSay,ORDER,VN,whyOf,lookAt,goalOf,qOf,whyNot,isThink,altOf,work,flat,smartCheck,turnFaces,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
+window._app={DT,TGL,tuKhoi,daToi,tgDi,tgGoi,tgLui,get TG(){return TG},get TV(){return TV},HV,HVT,GY,nho,thuoc,store,bgHoi,BGM,BGL,get BG(){return BG},findFace,qDone,joinFaces,lab,get Q(){return Q},SCH,tr,get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get ready(){return FV.ready},get touring(){return fT.on||pT.on},get busy(){return busy},mv,run,solve7,upright,GV,gSay,ORDER,VN,whyOf,lookAt,goalOf,qOf,whyNot,isThink,altOf,work,flat,smartCheck,turnFaces,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
 }
 try{const m=sessionStorage.getItem('rb_mid');sessionStorage.removeItem('rb_mid');if(m&&!document.documentElement.classList.contains('lock')){if(m==='choi')cStart();midUI(true)}}catch(e){}
 </script>
