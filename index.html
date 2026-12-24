@@ -3163,7 +3163,7 @@ function goal1(it,st){const {m,k,b}=it,x=b.step,p=b.hi||[],pre=b.pre||0,f=m[0],p
   const seen=b.moves.slice(pre,k).filter(q=>q[0]===f).length;
   return seen%2?`Mục đích: đóng cửa. Nước này trả lại nước ${inv1(m)} lúc nãy.`:`Mục đích: mở cửa. Lát nữa có nước ${inv1(m)} để trả lại.`}
 /* nghĩ trước, đáp án sau: nước nào bé cần nghĩ, hỏi gì, xoay khác thì vì sao */
-const FN={U:'mặt trên',R:'mặt phải',F:'mặt trước',D:'mặt dưới',L:'mặt trái',B:'mặt sau'};
+const TMAT={U:'mặt trên',R:'mặt phải',F:'mặt trước',D:'mặt dưới',L:'mặt trái',B:'mặt sau'};
 const isThink=it=>!isY(it)&&(it.b.step===1||it.k<=(it.b.pre||0));
 function qOf(it){const {b,k,st,m}=it,x=b.step,p=b.hi||[],pre=b.pre||0,ask=b.look?b.look.ask:'';
   if(x===1){if(!b.say.startsWith('Hạ')){const w=p.find(i=>col(i)===3);if(!k)return`Tìm cạnh ${p.map(i=>VN[col(i)]).join(' – ')} viền hồng ở ${locOf(slotOf(st,w))}. Xoay mặt nào để nó lên quanh ô giữa vàng`+([1,3,5,7].some(i=>col(st[i])===3)?', mà không làm rơi cánh hoa đã có?':'?');return`Cạnh viền hồng giờ ở ${locOf(slotOf(st,w))}, màu trắng quay ${TOI[POS[st.indexOf(w)].f]}. Xoay tiếp mặt nào để nó lên quanh ô giữa vàng?`}
@@ -3177,10 +3177,10 @@ function qOf(it){const {b,k,st,m}=it,x=b.step,p=b.hi||[],pre=b.pre||0,ask=b.look
 function whyNot(it,st,m){const {b,k}=it,x=b.step,pre=b.pre||0,f=m[0],F=it.m[0],top=s=>[1,3,5,7].filter(i=>col(s[i])===3).length;
   if(f===F)return parse(m).t===2?'Đúng mặt rồi, nhưng bé xoay hơi quá tay.':'Đúng mặt rồi! Nhưng phải xoay theo chiều ngược lại.';
   if(x===1){const lost=top(st)-top(mv(st,m));if(lost>0)return b.say.startsWith('Hạ')?'Xoay vậy thì một cánh hoa rời mặt trên khi chưa tới lượt.':'Xoay vậy thì cánh hoa đã có bị rơi khỏi mặt trên.';
-    const at=slotOf(st,(b.hi||[])[0]);if(!at.some(i=>POS[i].f===f))return`Cạnh viền hồng không nằm trên ${FN[f]}, nên xoay ${FN[f]} thì nó đứng yên.`;
+    const at=slotOf(st,(b.hi||[])[0]);if(!at.some(i=>POS[i].f===f))return`Cạnh viền hồng không nằm trên ${TMAT[f]}, nên xoay ${TMAT[f]} thì nó đứng yên.`;
     return b.say.startsWith('Hạ')?'Xoay vậy thì cánh hoa chưa xuống đúng chỗ của nó.':'Cạnh viền hồng có đi theo, nhưng cách này chưa đưa nó lên quanh ô giữa vàng.'}
-  if(k<pre||F==='U'&&b.moves.length<3)return`Xoay ${FN[f]} lúc này làm xáo trộn hai tầng dưới. Bé thử cách mà hai tầng dưới đứng yên nhé.`;
-  return`Mảnh đã đặt đúng chỗ, giờ tới công thức. Công thức cho trường hợp này không mở đầu bằng ${FN[f]}.`}
+  if(k<pre||F==='U'&&b.moves.length<3)return`Xoay ${TMAT[f]} lúc này làm xáo trộn hai tầng dưới. Bé thử cách mà hai tầng dưới đứng yên nhé.`;
+  return`Mảnh đã đặt đúng chỗ, giờ tới công thức. Công thức cho trường hợp này không mở đầu bằng ${TMAT[f]}.`}
 /* bé xoay cách khác mà vẫn tới đích thì nhận, rồi tính lại đường đi từ khối của bé */
 const flat=(bs,s0,off=0)=>bs.flatMap((b,bi)=>b.moves.map((m,k)=>{const st=s0;s0=mv(s0,m);return{m,k,b,bi:bi+off,st}}));
 const work=(st,x)=>solve7(st,x,x).blocks.reduce((n,b)=>n+b.moves.filter(m=>m[0]!=='y').length,0);
@@ -3243,7 +3243,7 @@ async function gMove(m){const g=G,it=g.fl[g.i],t=parse(m).t;if(isY(it)){await gT
   if(m[0]===it.m[0]){const r=(g.need-t+4)%4;if(!r){if(think)yes('Đúng rồi!');return gNext(g)}if(parse(it.m).t===2){g.need=r;return gShow('Đúng rồi! Xoay thêm một lần nữa.')}}
   const M=altOf(g,m);if(M){rePlan(g,M);if(M===m){g.need=t;yes('Cách này cũng đúng!');return gNext(g)}g.need=(2-t+4)%4;return gShow('Cách này cũng đúng! Xoay thêm một lần nữa.')}
   if(g.missAt!==g.i){g.missAt=g.i;g.miss=0}g.miss++;
-  const half=g.need!==parse(it.m).t,why=gTips(g)?`Nước này là ${big(it.m)}: ${word(it.m).toLowerCase()}. Nhìn mũi tên nhé!`:half?`Bé xoay tiếp ${FN[it.m[0]]} một lần nữa nhé.`:whyNot(it,it.st,m)+(g.miss>1&&m[0]!==it.m[0]?` Gợi ý nhỏ: thử ${FN[it.m[0]]} xem, bé đoán chiều nào?`:'');
+  const half=g.need!==parse(it.m).t,why=gTips(g)?`Nước này là ${big(it.m)}: ${word(it.m).toLowerCase()}. Nhìn mũi tên nhé!`:half?`Bé xoay tiếp ${TMAT[it.m[0]]} một lần nữa nhé.`:whyNot(it,it.st,m)+(g.miss>1&&m[0]!==it.m[0]?` Gợi ý nhỏ: thử ${TMAT[it.m[0]]} xem, bé đoán chiều nào?`:'');
   await gTurn(inv1(m),220);if(G===g)gShow((gTips(g)?'Chưa đúng nên khối tự quay về. ':'')+why,true)}
 const gRest=g=>{const m=g.fl[g.i].m;return m[0]+['','','2',"'"][g.need]};
 async function gHelp(){const g=G;if(g&&g.into&&!g.auto){g.pend=true;return}if(!g||busy||g.auto)return;if(!gTips(g))return gHint();if(await gTurn(gRest(g),GMS[gsp])&&G===g)await gNext(g)}
