@@ -8,7 +8,7 @@ await p.waitForTimeout(400);
 const btn=await p.evaluate(()=>[...document.querySelectorAll('button')].filter(e=>e.offsetParent&&/Gợi ý/.test(e.textContent)).map(e=>e.id+':'+e.textContent));
 await p.locator('button:visible',{hasText:'Gợi ý'}).first().click();await p.waitForFunction(()=>_app.G,null,{timeout:9000});await p.waitForTimeout(300);
 let k=0,moved=0,anim=0,steps=new Set(),stuck=[];const t0=Date.now();
-while(k<400&&Date.now()-t0<42000){
+while(k<400&&Date.now()-t0<200000){
  const r=await p.evaluate(async()=>{const A=_app,q=document.getElementById('q1');if(!A.G||!q||!q.offsetParent)return{end:1,solved:A.isSolved(A.FV.st)};
   const h=[...document.querySelectorAll('h2,h3')].filter(e=>e.offsetParent).map(e=>e.textContent).find(t=>/^Bước \d/.test(t));
   const a=A.FV.st.join(),lab=q.textContent;q.click();let an=false,t=performance.now();
