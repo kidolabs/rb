@@ -2840,7 +2840,8 @@ function tgXong(){const t=TG,k=tgKey(t),ms=t.t0?Date.now()-t.t0:0;tgDung();t.xon
   tgVe();speak(noi)}
 /* gợi ý ba nấc: nhìn vào đâu, rồi công thức, rồi nước kế tiếp */
 async function tgGoi(){const t=TG;if(!t||t.xong||t.ban)return;t.giup=true;hush();if(t.gio){t.gio=false;t.t0=0;tgDung()}
-  let i=t.ds.findIndex(q=>q.join()===TV.st.join()),nua=null;if(i<0){i=t.ds.findIndex((q,k)=>t.ms[k]&&t.ms[k][1]==='2'&&[t.ms[k][0],t.ms[k][0]+"'"].some(m=>mv(q,m).join()===TV.st.join()));if(i>=0)nua=mv(t.ds[i],t.ms[i][0]).join()===TV.st.join()?t.ms[i][0]:t.ms[i][0]+"'"}
+  let i=t.ds.map(q=>q.join()).lastIndexOf(TV.st.join()),nua=null; // thế cuối cùng trùng: có đường giải đi U rồi U'
+  if(i>=t.ms.length)i=-1;else if(i<0){i=t.ds.findIndex((q,k)=>t.ms[k]&&t.ms[k][1]==='2'&&[t.ms[k][0],t.ms[k][0]+"'"].some(m=>mv(q,m).join()===TV.st.join()));if(i>=0)nua=mv(t.ds[i],t.ms[i][0]).join()===TV.st.join()?t.ms[i][0]:t.ms[i][0]+"'"}
   if(i<0){ // bé đi đường khác: hai tầng đã xong còn nguyên thì tính lại từ đây
     if(t.x>1&&conLai(TV.st,1,t.x-1)){tgNoi(TGL.lech,'no');speak(TGL.lech);return tgVe()}
     t.ban=true;for(const y of upright(TV.st))if(await TV.turn(y,350))t.ls.push(y);let bs=solve7(TV.st,t.x,t.x).blocks.filter(coXoay);
