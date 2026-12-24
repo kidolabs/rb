@@ -58,14 +58,14 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 </style>
 <main>
 <style>
-.gv{width:100%;aspect-ratio:16/9;background:var(--ink);border-radius:12px;display:block}
+.gv.vu{aspect-ratio:1!important}.gv{width:100%;aspect-ratio:16/9;background:var(--ink);border-radius:12px;display:block}
 .know{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 30px;margin-top:18px}.know canvas{height:210px;cursor:default;background:var(--soft);border-radius:12px;margin-bottom:10px}
 .road{list-style:none;margin:16px 0 0;padding:0}.road li{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:8px 26px;align-items:center;padding-block:16px;border-top:2px solid var(--soft)}.road canvas{height:150px;cursor:default}.road .chips{margin-top:8px}
 @media(max-width:700px){.road li{grid-template-columns:112px minmax(0,1fr)}.road canvas{height:112px}.road button{grid-column:2;justify-self:start}}
 .stuck{background:var(--soft)}.stuck dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px 36px;margin:16px 0 0}.stuck dt{font-weight:600}.stuck dd{margin:2px 0 0}
 </style>
 <section id="s-nguoi-moi"><div class="stage"><div class="w two">
-<p class="vnote" data-raw hidden></p><video class="gv" id="nv" controls playsinline preload="metadata" poster="video/nguoi-moi.jpg" src="video/nguoi-moi.mp4"></video>
+<p class="vnote" id="nvn" data-raw hidden></p><video class="gv" id="nv" controls playsinline preload="metadata"></video>
 <div class="txt"><h2>Chưa biết gì cũng giải được Rubik</h2><p class="lead">Không cần giỏi, chỉ cần làm theo thứ tự: xong tầng dưới, đến tầng giữa, rồi tầng trên. Có 7 bước và công thức dài nhất chỉ 8 nước.</p><ul><li>Lấy khối thật ra, cầm theo video và dừng lại sau mỗi nước.</li><li>Mỗi ngày học một bước. Hôm sau làm lại bước cũ trước khi học bước mới.</li><li>Chưa cần thuộc công thức, cứ nhìn màn hình mà làm.</li></ul><div class="row"><button class="go" data-to="buoc-0">Bắt đầu học</button><button data-to="to-mau">Khối đang rối, giải giúp</button></div></div></div></div>
 <div class="w band"><h3>Ba điều cần biết trước</h3><div class="know" id="know"></div></div>
 <style>
@@ -2752,6 +2752,8 @@ const FB='https://www.facebook.com/watch/?v=',CLIP=[['972502439064424','Cách c�
 // video/be: video dựng theo màu khối của bé; thiếu thì về video cũ (kèm lời nhắc đổi màu), thiếu nữa mới ẩn
 const SCH_VID='0,1,2,5,3,4';
 function mvSrc(i,be){const v=$('mv'),d=be?'video/be':'video';v.dataset.be=be?1:'';v.dataset.i=i;v.classList.toggle('vu',be);$('vnh').hidden=be||SCH[3]===3;$('fbt').hidden=!be;$('fbt').textContent=`Video gốc nói “trắng” thì bé tìm màu ${VN[SCH[3]]}. Cách xoay giống hệt.`;const a=new Image(),u=`${d}/buoc-${i}.jpg`;v.removeAttribute('poster');v.dataset.bia=u;a.onload=()=>{if(v.dataset.bia===u)v.poster=u};a.src=u;v.src=`${d}/buoc-${i}.mp4`}
+// video đầu trang: giải trọn một khối theo màu khối của bé; thiếu thì về video cũ
+function nvSrc(be){const v=$('nv');v.dataset.be=be?1:'';v.classList.toggle('vu',be);$('nvn').hidden=be||SCH[3]===3;v.poster=be?'video/be/tron-khoi.jpg':'video/nguoi-moi.jpg';v.src=be?'video/be/tron-khoi.mp4':'video/nguoi-moi.mp4'}
 $('mv').onerror=()=>{const v=$('mv');if(v.dataset.be)mvSrc(v.dataset.i,false);else{$('mp').hidden=true;$('vnh').hidden=true}};
 $('gv').onloadedmetadata=()=>{$('gv').hidden=false};
 if(location.protocol==='file:')$('gv').src='video/gvhn.mp4';
@@ -2795,7 +2797,7 @@ $('cases').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+
  L.slice(1).forEach((l,i)=>{const g=l.goal[i===0?1:0];new View($('road').querySelectorAll('canvas')[i],{still:1,st:g[1],keep:g[2],pitch:g[3]})});
  $('s-nguoi-moi').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)location.hash=b.dataset.to});
  if(embed){$('nfb').hidden=false;$('nfbv').innerHTML=fbFrame('972502439064424',0,'Video đầy đủ của GVHN')}
- $('nv').onerror=()=>{$('nv').hidden=true}}
+ $('nv').onerror=()=>{if($('nv').dataset.be)nvSrc(false);else $('nv').hidden=true}}
 
 /* ===== Tô màu và giải ===== */
 const ORDER=[2,1,5,4,0,3],LOOK={2:[14,16],1:[104,16],5:[194,16],4:[284,16],0:[0,66],3:[0,-66]};
@@ -2826,7 +2828,8 @@ function setSch(n){if(n.join()===SCH.join())return;store.paint=recolor(pcol,SCH,
 document.addEventListener('click',e=>{const b=e.target.closest('.mid button');if(!b)return;if(b.dataset.s)return setSch([...(b.dataset.s==='be'?SCH_BE:SCH_STD)]);
   const f=+b.dataset.f;if(midA<0){midA=f;return midUI()}if(midA===f){midA=-1;return midUI()}const n=[...SCH];[n[f],n[midA]]=[n[midA],n[f]];midA=-1;setSch(n)});
 midUI(false);
-if(SCH[3]!==3)document.querySelectorAll('.vnote').forEach(e=>{if(e.id!=='vnh')e.hidden=false;e.textContent=`Video giải mặt trắng trước. Khối của bé giải mặt ${VN[SCH[3]]} trước: video nói “trắng” thì bé tìm màu ${VN[SCH[3]]}. Cách xoay giống hệt.`});
+if(SCH[3]!==3)document.querySelectorAll('.vnote').forEach(e=>{if(e.id!=='vnh'&&e.id!=='nvn')e.hidden=false;e.textContent=`Video giải mặt trắng trước. Khối của bé giải mặt ${VN[SCH[3]]} trước: video nói “trắng” thì bé tìm màu ${VN[SCH[3]]}. Cách xoay giống hệt.`});
+nvSrc(SCH.join()===SCH_VID);
 function setCols(n){undo.push(pcol);if(undo.length>200)undo.shift();pcol=n;store.paint=pcol;save();autoTurn();paintUI()}
 function goFace(f){pT.off();face=f;paintUI();PV.look(...LOOK[f])}
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.c;paintUI()}};
@@ -3233,7 +3236,8 @@ async function gInto(g){ // vào đoạn mới: chỉnh góc nhìn; quay cả kh
   gShow();const b=g.fl[g.i].b;if(g.fl[g.i].k===0){busy=g.into=true;await front(300,yawOf(g.fl[g.i]));busy=g.into=false}
   if(G!==g)return;gShow();if(g.pend){g.pend=false;gHelp()}} // bé bấm lúc khối đang quay về góc nhìn: nhớ cú bấm, không bỏ
 function gDone(){G.auto=null;gOff();quiet();playSave();tell('Xong cả khối rồi!','Bé vừa đi qua đủ các bước. Xáo lại rồi thử tự làm nhé.');party()}
-async function gNext(g){g.i++;if(g.i>=g.fl.length)return gDone();g.need=parse(g.fl[g.i].m).t;playSave();if(g.auto)gShow();else if(g.fl[g.i].k===0){gInto(g);if(voiceOn)speak(gSay(g))}else{gShow();if(voiceOn)speak(gTips(g)?word(g.fl[g.i].m):qOf(g.fl[g.i]))}}
+async function gNext(g){g.i++;if(g.i>=g.fl.length)return gDone();g.need=parse(g.fl[g.i].m).t;playSave();if(g.auto)gShow();else if(g.fl[g.i].k===0){gInto(g);if(voiceOn)speak(gSay(g))}else{gShow();if(voiceOn)speak(gTips(g)?word(g.fl[g.i].m):qOf(g.fl[g.i]))}
+  const n=g.fl[g.i+1];if(n&&G===g){GV.san(word(n.m));GV.san(n.k?qOf(n):n.b.say)}} // tải trước lời của nước kế
 async function gMove(m){const g=G,it=g.fl[g.i],t=parse(m).t;if(isY(it)){await gTurn(inv1(m),220);if(G===g)gShow('Nước này là quay cả khối trên tay. Quay xong bé bấm “Xong, bước tiếp”.',true);return}
   const yes=q=>{g.ok=q+' Bé xoay khối thật y vậy nhé.';g.okAt=g.i+1},think=!gTips(g)||isThink(it);
   if(m[0]===it.m[0]){const r=(g.need-t+4)%4;if(!r){if(think)yes('Đúng rồi!');return gNext(g)}if(parse(it.m).t===2){g.need=r;return gShow('Đúng rồi! Xoay thêm một lần nữa.')}}

@@ -1,10 +1,10 @@
 // Dựng file tiếng cho mọi câu trang có thể đọc: giong/<mã câu>.m4a. Chỉ dựng câu còn thiếu, không xoá gì.
-// PW=<playwright-core> PIPER=<lệnh piper> VOICE=<file .onnx> node dung-giong.js <url trang> <thư mục tạm mới> [số khối xáo mỗi kiểu, mặc định 6000]
+// PW=<playwright-core> PIPER=<lệnh piper> VOICE=<file .onnx> node dung-giong.js <url trang> <thư mục tạm mới> [số khối xáo mỗi kiểu, mặc định 24000]
 const {webkit}=require(process.env.PW),K=require('./liet-ke.js'),fs=require('fs'),path=require('path'),{execFile}=require('child_process');
-const [,,url,tmp,n=6000]=process.argv,RA=path.join(__dirname,'../../giong'),FF=process.env.FFMPEG||'ffmpeg';
+const [,,url,tmp,n=24000]=process.argv,RA=path.join(__dirname,'../../giong'),FF=process.env.FFMPEG||'ffmpeg';
 const sh=(c,a)=>new Promise((r,j)=>execFile(c,a,{maxBuffer:1e8},(e,o,x)=>e?j(new Error(x||e)):r(o)));
 (async()=>{fs.mkdirSync(tmp,{recursive:true});fs.mkdirSync(RA,{recursive:true});const b=await webkit.launch(),all=new Map();
- await Promise.all(Object.keys(K.KHOI).map(async k=>{const p=await K.mo(b,url,k);for(const x of await p.evaluate(K.coDinh))all.set(...x);for(let i=0;i<n;i+=500)for(const x of await p.evaluate(K.xao,500))all.set(...x)}));await b.close();
+ await Promise.all(Object.keys(K.KHOI).flatMap(k=>[k,k]).map(async k=>{const p=await K.mo(b,url,k);for(const x of await p.evaluate(K.coDinh))all.set(...x);for(let i=0;i<n/2;i+=500)for(const x of await p.evaluate(K.xao,500))all.set(...x)}));await b.close();
  const thieu=[...all].filter(([m])=>!fs.existsSync(path.join(RA,m+'.m4a')));console.log('tổng',all.size,'câu, cần dựng',thieu.length);
  fs.writeFileSync(path.join(__dirname,'cau.json'),JSON.stringify(Object.fromEntries([...all].sort((x,y)=>x[1]<y[1]?-1:1)),null,0).replace(/","/g,'",\n"')+'\n');
  const L=3,nhom=Array.from({length:L},(_,i)=>thieu.filter((_,j)=>j%L===i)).filter(x=>x.length); // 3 máy đọc cùng lúc
