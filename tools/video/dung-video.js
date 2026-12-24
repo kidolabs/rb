@@ -10,6 +10,7 @@ const CSS=`#vd{position:fixed;inset:0;z-index:99999;background:#ffd21f;color:#10
 #vs{position:absolute;left:14px;right:14px;bottom:14px;height:112px;background:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 16px;font-size:27px;font-weight:700;line-height:1.22}
 #vc{position:absolute;left:10px;right:10px;top:364px;height:44px;display:flex;gap:6px;justify-content:center}#vc b{background:#fff;border:2px solid #101c38;border-radius:10px;min-width:42px;padding:0 4px;font-size:25px;line-height:42px;font-weight:800;text-align:center}#vc b.x{opacity:.45}#vc b.n{background:#cf1f3a;color:#fff}#vd.ct canvas{height:308px}`;
 // Bước 1 dựng ngược từ khối xong. Bước khác: "ca":k lấy khối + nước xoay từ L[bước].cases[k] của trang, viết lệch một nước là dừng.
+// "xao" (kịch bản trọn khối): giải một khối xáo từ đầu tới cuối; "buoc" đổi tên bước, "khoi" chỉ cho xem tạm. Mọi nước phải trùng lời giải solve7 của trang.
 // "xoay": một nước, đọc xong mới xoay. "chuoi": nhiều nước, vừa đọc vừa xoay. "ct": dải công thức. "doc": chữ để đọc khi khác phụ đề.
 (async()=>{fs.mkdirSync(tmp,{recursive:true});const b=await webkit.launch();
 const open=async()=>{const p=await(await b.newContext({viewport:{width:540,height:540},deviceScaleFactor:2})).newPage();await p.addInitScript(()=>localStorage.setItem('rb_gate','ok'));await p.goto(url);await p.waitForFunction(()=>window._app);await p.addStyleTag({content:CSS});
@@ -17,9 +18,10 @@ const open=async()=>{const p=await(await b.newContext({viewport:{width:540,heigh
   const v=window.V=new A.View(document.querySelector('#vd canvas'),{still:1,zoom:1.02});
   const all=K.canh.filter(c=>c.xoay).map(c=>c.xoay),inv=m=>m[1]==='2'?m:m[1]?m[0]:m+"'",end=A.run(A.SOLVED,Array(K.quay).fill('y')),start=A.run(end,[...all].reverse().map(inv));
   const pet=s=>UP.filter(i=>W[s[i]]);let st=start,view=K.canh[0].nhin||[35,28],phan='';[...document.body.children].forEach(e=>{if(e.id!=='vd')e.style.display='none'});
-  const L=A.L[K.buoc],B1=K.buoc===1;let cs=null,at=0,fl=[],ct=[],cp=0;const err=[],het=()=>{if(cs&&at!==fl.length)err.push('ca thiếu nước '+at+'/'+fl.length);
+  const L=A.L[K.buoc||0],B1=K.buoc===1,XAO=K.xao&&K.xao.split(' ');let cs=null,at=0,fl=[],ct=[],cp=0;const err=[],het=()=>{if(cs&&at!==fl.length)err.push('ca thiếu nước '+at+'/'+fl.length);
     if(cs&&L.keep)for(let f=0;f<6;f++){const c=[...Array(9).keys()].map(i=>st[f*9+i]).filter(L.keep).map(i=>i/9|0);if(new Set(c).size>1)err.push('ca chưa xong')}};
-  if(!B1){st=A.SOLVED;if(K.canh.some(c=>c.ct))document.getElementById('vd').className='ct'}
+  if(XAO){view=[35,28];cs={};fl=[]}
+  if(!B1){st=XAO?A.run(A.SOLVED,XAO):A.SOLVED;if(K.canh.some(c=>c.ct))document.getElementById('vd').className='ct'}
   const moi=c=>{const o={noi:A.tr(c.doc||c.noi),goc:c.noi,v0:view,xoay:c.xoay||'',nghi:c.nghi||0};if(c.nhin)view=c.nhin;o.v1=view;if(c.phan)phan=c.phan;o.phan=phan;
    if(c.ca!=null||c.xem!=null||c.dich!=null||c.khoi){het();cs=null;ct=[]}
    if(c.ca!=null){cs=L.cases[c.ca];st=cs.start;at=0;fl=cs.blocks.flatMap(b=>b.moves.map(m=>({m,hi:b.hi||[]})))}
@@ -29,17 +31,28 @@ const open=async()=>{const p=await(await b.newContext({viewport:{width:540,heigh
    ms.forEach((m,j)=>{if(cs&&fl[at+j]?.m!==m)err.push(c.noi+': '+m+' khác bài '+fl[at+j]?.m)});at+=ms.length;
    if(ms.length&&ct.length){if(ms.every((m,j)=>ct[cp+j]===m))cp+=ms.length;else if(cp)err.push(c.noi+': lệch dải công thức');else o.cp=-1}
    if(c.chuoi)o.chuoi=ms.flatMap((m,j)=>m[1]==='2'?[{m,j,u:m[0]},{m,j,u:m[0],hai:1}]:[{m,j,u:m}]);st=A.run(st,ms);return o};
-  window.S=!B1?K.canh.map(moi):K.canh.map(c=>{const o={noi:A.tr(c.noi),goc:c.noi,st,v0:view,hi:[],xoay:c.xoay||''};if(c.nhin)view=c.nhin;o.v1=view;if(c.phan)phan=c.phan;o.phan=phan;
+  // trọn khối: một dòng nước duy nhất, không nhảy cóc giữa các bước
+  let buoc=0;if(XAO)fl=A.solve7(st).blocks.flatMap((b,bi)=>b.moves.map(m=>({m,bi,buoc:b.step,hi:b.hi||[]})));
+  const lien=c=>{const o={noi:A.tr(c.doc||c.noi),goc:c.noi,v0:view,xoay:c.xoay||'',nghi:c.nghi||0};if(c.nhin)view=c.nhin;o.v1=view;if(c.phan!=null)phan=c.phan;
+   if(c.buoc!=null){buoc=c.buoc;if(fl[at]&&buoc&&fl[at].buoc!==buoc)err.push(c.noi+': khối đang ở bước '+fl[at].buoc)}o.phan=phan;o.buoc=buoc;
+   const sang=c.sang?c.sang.map(i=>st[i]):null;
+   const ms=(c.chuoi||c.xoay||'').split(' ').filter(Boolean);
+   o.st=c.khoi==='xong'?A.SOLVED:c.khoi==='hoa'?A.run(A.SOLVED,['F2','R2','B2','L2']):st;o.hi=c.khoi?(c.sang||[]).map(i=>o.st[i]):sang||(c.trong?[]:(fl[at]||fl.at(-1)).hi);
+   if(c.ct!=null){ct=c.ct?c.ct.split(' '):[];cp=0}if(ms.length&&cp>=ct.length)cp=0;o.ct=ct;o.cp=cp;
+   ms.forEach((m,j)=>{const g=fl[at+j];if(!g||g.m!==m||g.buoc!==buoc)err.push(c.noi+': '+m+' khác bài '+(g?g.m+' bước '+g.buoc:'hết'))});at+=ms.length;
+   if(ms.length&&ct.length){if(ms.every((m,j)=>ct[cp+j]===m))cp+=ms.length;else if(cp)err.push(c.noi+': lệch dải công thức');else o.cp=-1}
+   if(c.chuoi)o.chuoi=ms.flatMap((m,j)=>m[1]==='2'?[{m,j,u:m[0]},{m,j,u:m[0],hai:1}]:[{m,j,u:m}]);st=A.run(st,ms);return o};
+  window.S=XAO?K.canh.map(lien):!B1?K.canh.map(moi):K.canh.map(c=>{const o={noi:A.tr(c.noi),goc:c.noi,st,v0:view,hi:[],xoay:c.xoay||''};if(c.nhin)view=c.nhin;o.v1=view;if(c.phan)phan=c.phan;o.phan=phan;
    if(c.khoi)o.st=c.khoi==='xong'?end:A.run(A.SOLVED,['F2','R2','B2','L2']);
    if(c.sang)o.hi=c.sang.map(i=>o.st[i]);if(c.sangtren!=null)o.hi=[o.st[c.sangtren],W[o.st[c.sangtren]]];
    const up=ms=>{const n=A.run(st,ms),a=pet(st).map(i=>st[i]),x=pet(n).map(i=>n[i]).find(q=>!a.includes(q));return x==null?[]:[x,W[x]]};
    if(c.canh)o.hi=up(c.canh.split(' '));if(c.xoay&&c.xoay[0]!=='y'){o.hi=up([c.xoay]);if(!o.hi.length&&c.xoay[0]==='F')o.hi=[st[7],W[st[7]]].filter(q=>q!=null);o.dem=[pet(st).length,pet(A.mv(st,c.xoay)).length]}
    if(c.xoay)st=A.mv(st,c.xoay);o.nghi=c.nghi||0;return o});
-  if(!B1)het();window.X=B1?{ok:A.isSolved(st),cen:[4,13,22,31,40,49].every(i=>start[i]===i)}:{ok:!err.length&&(K.buoc!==7&&K.buoc||A.isSolved(st)),cen:1,err};
+  if(!B1&&!XAO)het();window.X=XAO?{ok:!err.length&&at===fl.length&&A.isSolved(st),cen:1,err,at,can:fl.length,ke:fl.slice(at,at+8).map(q=>q.m)}:B1?{ok:A.isSolved(st),cen:[4,13,22,31,40,49].every(i=>start[i]===i)}:{ok:!err.length&&(K.buoc!==7&&K.buoc||A.isSolved(st)),cen:1,err};
   // chữ đưa vào trang để nguyên màu chuẩn: MutationObserver của trang tự đổi, gọi tr() nữa là đổi hai lần
-  window.show=(i,ph,k,q0=0)=>{const s=S[i],e=k<.5?2*k*k:1-2*(1-k)**2,cq=s.chuoi&&s.chuoi[q0],m=cq?cq.m:s.xoay;document.getElementById('vt').textContent=K.buoc?'Bước '+K.buoc+': '+K.ten:K.ten;document.getElementById('vp').textContent=s.phan.replace('Phần','').trim()?s.phan:'';
+  window.show=(i,ph,k,q0=0)=>{const s=S[i],e=k<.5?2*k*k:1-2*(1-k)**2,cq=s.chuoi&&s.chuoi[q0],m=cq?cq.m:s.xoay;const bu=s.buoc??K.buoc;document.getElementById('vt').textContent=bu?'Bước '+bu+': '+(K.tenBuoc?K.tenBuoc[bu]:K.ten):K.ten;document.getElementById('vp').textContent=s.phan.replace('Phần','').trim()?s.phan:'';
    document.getElementById('vs').textContent=s.goc;const B=document.getElementById('vb');B.hidden=!m;B.style.display=m?'':'none';B.textContent=m==='y'?'←':m==="y'"?'→':m;const now=s.cp<0||!m?-1:s.cp+(cq?cq.j:0);document.getElementById('vc').innerHTML=(s.ct||[]).map((x,j)=>`<b class="${j===now?'n':s.cp>=0&&j<(m?now:s.cp)&&s.cp<s.ct.length?'x':''}">${x}</b>`).join('');
-   v.keep=A.L[K.buoc].keep;v.hi=s.hi;v.arrow=m&&ph!=='turn'&&ph!=='end'?m:null;v.anim=null;v.st=s.st;const q=ph==='look'?e:1;v.yaw=s.v0[0]+(s.v1[0]-s.v0[0])*q;v.pitch=s.v0[1]+(s.v1[1]-s.v0[1])*q;
+   v.keep=bu||s.buoc==null?A.L[bu].keep:null;v.hi=s.hi;v.arrow=m&&ph!=='turn'&&ph!=='end'?m:null;v.anim=null;v.st=s.st;const q=ph==='look'?e:1;v.yaw=s.v0[0]+(s.v1[0]-s.v0[0])*q;v.pitch=s.v0[1]+(s.v1[1]-s.v0[1])*q;
    if(ph==='turn'||ph==='turn2'){const u=m[1]==='2'?m[0]:m;if(ph==='turn2'){v.st=A.mv(v.st,u);v.arrow=null}v.anim={m:u,a:(m[1]==="'"?-1:1)*Math.PI/2*e}}
    if(ph==='end'&&m)v.st=A.mv(s.st,m);
    if(cq){v.st=A.run(s.st,s.chuoi.slice(0,q0).map(q=>q.u));v.arrow=ph==='cho'?m:null;if(ph==='lat')v.anim={m:cq.u,a:(cq.u[1]==="'"?-1:1)*Math.PI/2*e};if(ph==='xong')v.st=A.mv(v.st,cq.u)}
@@ -51,6 +64,8 @@ console.log(S.filter(s=>s.xoay).map(s=>s.xoay+(s.dem?':'+s.dem.join('→'):'')).
 fs.writeFileSync(path.join(tmp,'cau.txt'),S.map(s=>s.noi).join('\n')+'\n');
 const say=async(s,i)=>{const f=path.join(tmp,`c${i}.wav`);if(!fs.existsSync(f)||fs.existsSync(f+'.txt')&&fs.readFileSync(f+'.txt','utf8')!==s.noi){await sh(process.env.PIPER,['-m',process.env.VOICE,'--length-scale','1.22','--sentence-silence','0.35','-f',f,'--',s.noi]);fs.writeFileSync(f+'.txt',s.noi)}return+(await sh('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',f]))};
 if(process.env.CHI_KIEM){console.log('kịch bản đúng',S.length,'câu');process.exit(0)}
+// XEM=1: chỉ chụp một khung mỗi câu (lúc vừa đọc xong, trước khi xoay) để soi bằng mắt
+if(process.env.XEM){for(let i=0;i<S.length;i++){await p0.evaluate(([i,c])=>show(i,c?'cho':'hold',1,0),[i,!!S[i].chuoi]);await p0.screenshot({path:path.join(tmp,`x${String(i).padStart(3,0)}.jpg`),type:'jpeg',quality:80})}process.exit(0)}
 const D=[];for(let i=0;i<S.length;i+=4)D.push(...await Promise.all(S.slice(i,i+4).map((s,j)=>say(s,i+j))));
 // danh sách khung: chỉ chụp khung có chuyển động, đoạn đứng yên dùng một khung
 const F=[],T=[];let t=0;S.forEach((s,i)=>{const add=(ph,k,n,q)=>{F.push({i,ph,k,n,q});t+=n/FPS};
