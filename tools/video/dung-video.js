@@ -78,8 +78,9 @@ const N=2,ps=[p0,...await Promise.all(Array.from({length:N-1},open))],NEN=new Ma
 await Promise.all(ps.map(p=>p.evaluate(()=>{const g=id=>document.getElementById(id),o=document.createElement('canvas');o.width=o.height=1080;const x=o.getContext('2d'),cv=document.querySelector('#vd canvas'),I={};
  window.khoa=()=>['vt','vp','vs','vc','vb'].map(k=>g(k).innerHTML).join('|')+g('vb').style.display;window.an=a=>{cv.style.visibility=a?'hidden':''};
  window.nen=async(k,u)=>{const i=new Image();i.src=u;await i.decode();I[k]=i};window.co=k=>!!I[k];
- window.ghep=k=>{const i=I[k],r=cv.getBoundingClientRect(),vb=g('vb').getBoundingClientRect();x.drawImage(i,0,0,1080,1080);x.drawImage(cv,r.x*2,r.y*2,r.width*2,r.height*2);
-  if(vb.width){x.save();x.beginPath();x.roundRect(vb.x*2,vb.y*2,vb.width*2,vb.height*2,28);x.clip();x.drawImage(i,0,0,1080,1080);x.restore()}return o.toDataURL('image/jpeg',.93)}})));
+ window.ghep=k=>{const i=I[k],r=cv.getBoundingClientRect();x.drawImage(i,0,0,1080,1080);x.drawImage(cv,r.x*2,r.y*2,r.width*2,r.height*2);
+  for(const e of[g('vb'),g('vs'),...document.querySelectorAll('#vc b')]){const r=e.getBoundingClientRect(),q=parseFloat(getComputedStyle(e).borderRadius)*2||0;if(!r.width)continue;x.save();x.beginPath();x.roundRect(r.x*2,r.y*2,r.width*2,r.height*2,q);x.clip();x.globalAlpha=+getComputedStyle(e).opacity;x.drawImage(i,0,0,1080,1080);x.restore()}
+  return o.toDataURL('image/jpeg',.93)}})));
 await Promise.all(ps.map(async(p,w)=>{for(let j=w;j<F.length;j+=N){const f=F[j],[k,co]=await p.evaluate(f=>{show(f.i,f.ph,f.k,f.q);const k=khoa();return[k,co(k)]},f);
  if(!co){if(!NEN.has(k))NEN.set(k,(async()=>{await p.evaluate(()=>an(1));const x=await p.screenshot({type:'png',timeout:180000});await p.evaluate(()=>an(0));return'data:image/png;base64,'+x.toString('base64')})());await p.evaluate(([k,u])=>nen(k,u),[k,await NEN.get(k)])}
  fs.writeFileSync(path.join(tmp,`f${String(j).padStart(5,0)}.jpg`),Buffer.from((await p.evaluate(k=>ghep(k),k)).split(',')[1],'base64'))}}));await b.close();
