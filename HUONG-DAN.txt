@@ -1,11 +1,11 @@
 RUBIK GAN 355 S
 
 Xem trên máy tính: giải nén cả thư mục rồi mở index.html.
-Đưa lên web: tạo repo GitHub, tải cả thư mục lên (index.html, gan, giong, video), bật Settings > Pages.
+Đưa lên web: tạo repo GitHub, tải cả thư mục lên (index.html, gan, giong), bật Settings > Pages.
 iPad, điện thoại: nên dùng link web, vì mở file từ ZIP có thể không chạy được video.
 
 Video GVHN được nhúng từ Facebook nên cần có mạng. Muốn xem không cần mạng: nếu có file họ gửi,
-đặt tên gvhn.mp4, bỏ vào thư mục video, rồi mở index.html trên máy tính.
+đặt tên gvhn.mp4, bỏ vào thư mục gan/video, rồi mở index.html trên máy tính.
 
 Giọng đọc trong video: VAIS-1000, giấy phép CC BY 4.0.
 Tính cách giải nhanh: cubejs, giấy phép MIT.

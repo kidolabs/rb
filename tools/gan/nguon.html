@@ -3480,6 +3480,14 @@ $('gf').onsubmit=async e=>{e.preventDefault();const inp=$('gi'),bt=$('gf').query
   bt.disabled=false};
 qaOn=true;qaUI();
 try{const q=sessionStorage.getItem('rb_scan');sessionStorage.removeItem('rb_scan');if(q&&!document.documentElement.classList.contains('lock')){turnFor=pcol;turnMsg=q;cStart()}}catch(e){}
+/* Mỗi lúc chỉ một video chạy: video của trang, khung Facebook/YouTube, bài giảng 3D. Cái nào bắt đầu thì các cái khác dừng.
+   Không ra lệnh dừng được cho video trong khung ngoài, nên khung nào bé đã chạm thì thay khung mới để tắt. */
+const daCham=new Set();let khungNay=null;
+function motVideo(x){document.querySelectorAll('video:not(#qv)').forEach(v=>{if(v!==x)v.pause()});for(const p of [P,SP])if(p!==x&&p.items)p.pause();
+  for(const f of daCham)if(f!==x){daCham.delete(f);if(f===khungNay)khungNay=null;if(f.isConnected)f.replaceWith(f.cloneNode())}}
+document.addEventListener('play',e=>{if(e.target.id!=='qv')motVideo(e.target)},true);
+{const cu=Player.prototype.play;Player.prototype.play=function(...a){motVideo(this);return cu.apply(this,a)}}
+setInterval(()=>{const a=document.activeElement,f=a&&a.tagName==='IFRAME'?a:null;if(f===khungNay)return;khungNay=f;if(f){motVideo(f);daCham.add(f)}},200);
 window._app={DT,TGL,tuKhoi,daToi,tgDi,tgGoi,tgLui,get TG(){return TG},get TV(){return TV},GY,store,phan,giangK,viDu,BGM,BGL,get BG(){return BG},findFace,qDone,joinFaces,lab,get Q(){return Q},SCH,tr,get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get ready(){return FV.ready},get touring(){return fT.on||pT.on},get busy(){return busy},mv,run,solve7,upright,GV,gSay,ORDER,VN,whyOf,lookAt,goalOf,qOf,whyNot,isThink,altOf,work,flat,smartCheck,turnFaces,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
 }
 try{const m=sessionStorage.getItem('rb_mid');sessionStorage.removeItem('rb_mid');if(m&&!document.documentElement.classList.contains('lock')){if(m==='choi')cStart();midUI(true)}}catch(e){}
