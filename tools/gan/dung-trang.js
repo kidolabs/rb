@@ -1,6 +1,6 @@
-// Sinh trang riêng cho GAN 355 S: node tools/gan/dung-trang.js   (đọc index.html, ghi gan/index.html)
-// Đừng sửa tay gan/index.html. Sửa index.html hoặc file này rồi chạy lại. Chuỗi cần thay không còn đúng số lần thì dừng, không ghi.
-const fs=require('fs'),goc=__dirname+'/../../';let s=fs.readFileSync(goc+'index.html','utf8');
+// Sinh trang riêng cho GAN 355 S: node tools/gan/dung-trang.js   (đọc tools/gan/nguon.html, ghi gan/index.html)
+// Đừng sửa tay gan/index.html. Sửa nguon.html hoặc file này rồi chạy lại. Chuỗi cần thay không còn đúng số lần thì dừng, không ghi.
+const fs=require('fs'),goc=__dirname+'/../../';let s=fs.readFileSync(__dirname+'/nguon.html','utf8');
 const doi=(a,b,n=1)=>{const k=s.split(a).length-1;if(k!==n){console.error('không khớp',k,'/',n,'lần:',a);process.exit(1)}s=s.split(a).join(b)};
 const LOGO='data:image/png;base64,'+fs.readFileSync(__dirname+'/chu-swift-block.png').toString('base64');
 
@@ -15,11 +15,26 @@ doi("d=be?'video/be':'video'","d=be?'video':'../video'");doi("$('fbt').hidden=!b
 doi("be?'video/be/tron-khoi.jpg':'video/nguoi-moi.jpg'","be?'video/tron-khoi.jpg':'../video/nguoi-moi.jpg'");
 doi("be?'video/be/tron-khoi.mp4':'video/nguoi-moi.mp4'","be?'video/tron-khoi.mp4':'../video/nguoi-moi.mp4'");
 doi("'video/gvhn.mp4'","'../video/gvhn.mp4'");
-doi('>Khối của bé</button><button data-s="std"','>Khối cũ của bé</button><button data-s="std"');doi('>Khối kiểu chuẩn</button>','>GAN 355 S</button>');
+doi("<button data-s=\"be\"${SCH.join()===SCH_BE.join()?' disabled':''}>Khối của bé</button>",'');doi('>Khối kiểu chuẩn</button>','>GAN 355 S</button>');
+
+// chỉ dùng GAN: máy từng lưu màu khối khác thì bỏ màu đã tô, về màu GAN
+doi("if(!okSch(store.sch)){","if(!okSch(store.sch)||store.sch.join()!==SCH_STD.join()){");
 
 // ---- chữ và nền. Khối không có viền đen nên nền vàng sẽ làm chìm mặt vàng
 doi('<title>Rubik cho bé</title>','<title>Rubik GAN 355 S</title>');doi('<h1>Rubik cho bé</h1>','<h1>Rubik GAN 355 S</h1>',2);
-doi('href="gan/">Sang khối GAN</a>','href="../">Sang khối cũ</a>');
+doi('<a class="qua" href="gan/">Sang khối GAN</a>','');
+// ---- tab Giải dễ: một reel Facebook, chỉ nhúng, cần mạng
+const REEL='https://www.facebook.com/reel/29522153254094521/';
+doi('<button data-tab="video">Video</button></nav>','<button data-tab="video">Video</button><button data-tab="giai-de">Giải dễ</button></nav>');
+doi('<section id="s-to-mau" hidden>',`<style>
+@media(max-width:560px){nav{gap:2px}nav button{flex:1 1 auto;padding-inline:2px;font-size:clamp(13px,3.9vw,16px);white-space:nowrap}}
+.reel{display:grid;gap:22px 40px;justify-content:center;align-items:center}.reel iframe{width:min(100%,360px,calc((100vh - 110px)*9/16));min-width:min(100%,250px);aspect-ratio:9/16;margin:auto;background:var(--ink)}@media(min-width:900px){.reel{grid-template-columns:minmax(0,380px) minmax(0,440px)}}
+</style>
+<section id="s-giai-de" hidden data-raw><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w reel"><iframe title="Cách giải Rubik 3x3 đơn giản, dễ hiểu" loading="lazy" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen" src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(REEL)}&show_text=false&width=360"></iframe><div class="txt"><h2>Cách giải Rubik 3x3 đơn giản, dễ hiểu</h2><p class="lead">Video dài 18 phút của trang Hướng dẫn Rubik trên Facebook. Cần có mạng.</p><p><a href="${REEL}" target="_blank" rel="noopener">Mở video trên Facebook</a></p></div></div></div></section>
+
+<section id="s-to-mau" hidden>`);
+doi("['to-mau','choi','video'].includes(h)","['to-mau','choi','video','giai-de'].includes(h)");
+doi("['nguoi-moi','hoc','to-mau','choi','video'])$('s-'+id)","['nguoi-moi','hoc','to-mau','choi','video','giai-de'])$('s-'+id)");
 doi('--y:#ffd21f','--y:#bfd8fb');
 
 // ---- khối 3D: nhựa màu liền, ô giữa bo tròn, cạnh bo phía trong, chữ Swift Block ở ô giữa trắng
@@ -48,7 +63,7 @@ doi("sum+dE(cs[i],ref[f])**2)","sum+Math.min(dE(cs[i],ref[f][0]),dE(cs[i],ref[f]
 
 // ---- quét nhầm khối cũ: trang này chỉ dành cho GAN nên giữ nguyên màu, báo bé rồi cho chụp lại
 doi("setTimeout(()=>{if(Q!==me)return;qOff();if(G)gOff();if(H)hOff();const v=f=>VN[(j.sch||SCH)[f]];",`setTimeout(()=>{if(Q!==me)return;
-    if(j.sch&&SCH.join()===SCH_VID){const v=f=>VN[j.sch[f]];me.F=[];me.done=false;me.seen=null;me.last=null;me.n=0;qUI();qSay(\`Khối vừa chụp không phải khối GAN: \${v(0)} đối diện \${v(3)}, \${v(2)} đối diện \${v(5)}. Nếu là khối cũ, bé mở trang khối cũ nhé. Nếu đúng là khối GAN, bé chụp lại ở chỗ sáng đều.\`,true);return qLoop(me)}
+    if(j.sch&&SCH.join()===SCH_VID){const v=f=>VN[j.sch[f]];me.F=[];me.done=false;me.seen=null;me.last=null;me.n=0;qUI();qSay(\`Khối vừa chụp không phải khối GAN: \${v(0)} đối diện \${v(3)}, \${v(2)} đối diện \${v(5)}. Nếu đúng là khối GAN, bé chụp lại ở chỗ sáng đều.\`,true);return qLoop(me)}
     qOff();if(G)gOff();if(H)hOff();const v=f=>VN[(j.sch||SCH)[f]];`);
 
 // ---- phần giới thiệu khối
@@ -63,8 +78,8 @@ doi('<div class="w band"><h3>Ba điều cần biết trước</h3>',`<style>
 <div><canvas id="gdoi" role="img" aria-label="Nhìn từ phía sau và bên dưới: trắng, cam, xanh lá"></canvas><b>Ba cặp màu đối nhau</b><p>Vàng đối trắng, xanh dương đối xanh lá, đỏ đối cam. Hai màu đối nhau không bao giờ nằm chung một mảnh.</p></div>
 <div><img src="anh/xoay.jpg" alt="Khối GAN 355 S đang xoay, lộ các viên nam châm" width="900" height="900" loading="lazy"><b>Nam châm giúp xoay đúng chỗ</b><p>Gần tới nơi, lớp đang xoay tự hút vào cho thẳng. Bé đẩy nhẹ bằng ngón tay là đủ, không cần vặn mạnh.</p></div></div>
 <ul class="gt"><li><b>Thẳng lớp rồi mới xoay tiếp.</b> Thấy bị kẹt thì dừng lại, nắn cho thẳng, đừng bẻ.</li><li><b>Tô đúng hết mà trang vẫn báo sai?</b> Có thể một góc đã bị vặn lệch trong lúc xoay. Nhờ ba mẹ xem giúp.</li><li><b>Khối lỏng quá hay chặt quá:</b> khối có 5 nấc chỉnh độ căng, nằm dưới nắp ô giữa. Việc này để ba mẹ làm.</li></ul>
-<div class="row" style="margin-top:16px"><button class="go" data-to="buoc-0">Học bước đầu tiên</button><button data-to="choi">Chơi thử khối GAN</button></div><p style="margin-top:14px"><a href="../">Mở trang khối cũ của bé</a></p></div>
+<div class="row" style="margin-top:16px"><button class="go" data-to="buoc-0">Học bước đầu tiên</button><button data-to="choi">Chơi thử khối GAN</button></div></div>
 <div class="w band"><h3>Ba điều cần biết trước</h3>`);
 doi("nvSrc(SCH.join()===SCH_VID);\n","nvSrc(SCH.join()===SCH_VID);document.documentElement.classList.toggle('chuan',SCH.join()===SCH_VID);new View($('gcam'),{still:1});new View($('gdoi'),{still:1,yaw:215,pitch:-28});\n");
-s=s.replace('<!DOCTYPE html>','<!DOCTYPE html>\n<!-- File này do tools/gan/dung-trang.js sinh ra từ index.html, đừng sửa tay -->');
+s=s.replace('<!DOCTYPE html>','<!DOCTYPE html>\n<!-- File này do tools/gan/dung-trang.js sinh ra từ tools/gan/nguon.html, đừng sửa tay -->');
 fs.mkdirSync(goc+'gan',{recursive:true});fs.writeFileSync(goc+'gan/index.html',s);console.log('đã ghi gan/index.html',s.length);

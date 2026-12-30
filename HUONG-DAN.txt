@@ -1,7 +1,7 @@
-RUBIK CHO BÉ
+RUBIK GAN 355 S
 
 Xem trên máy tính: giải nén cả thư mục rồi mở index.html.
-Đưa lên web: tạo repo GitHub, tải index.html và thư mục video lên, bật Settings > Pages.
+Đưa lên web: tạo repo GitHub, tải cả thư mục lên (index.html, gan, giong, video), bật Settings > Pages.
 iPad, điện thoại: nên dùng link web, vì mở file từ ZIP có thể không chạy được video.
 
 Video GVHN được nhúng từ Facebook nên cần có mạng. Muốn xem không cần mạng: nếu có file họ gửi,

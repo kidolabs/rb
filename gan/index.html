@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- File này do tools/gan/dung-trang.js sinh ra từ index.html, đừng sửa tay -->
+<!-- File này do tools/gan/dung-trang.js sinh ra từ tools/gan/nguon.html, đừng sửa tay -->
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rubik GAN 355 S</title>
@@ -39,8 +39,8 @@ nav button{border:0;border-radius:10px 10px 0 0;background:transparent;color:#ff
 nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 @media(max-width:560px){nav{width:100%}nav button{flex:1}h1{padding:0}}
 </style>
-<header class="top"><div class="w"><h1>Rubik GAN 355 S</h1><a class="qua" href="../">Sang khối cũ</a><nav aria-label="Các phần">
-<button data-tab="nguoi-moi" aria-current="page">Người mới</button><button data-tab="hoc">7 bước</button><button data-tab="to-mau">Tô màu</button><button data-tab="choi">Chơi</button><button data-tab="video">Video</button></nav></div></header>
+<header class="top"><div class="w"><h1>Rubik GAN 355 S</h1><nav aria-label="Các phần">
+<button data-tab="nguoi-moi" aria-current="page">Người mới</button><button data-tab="hoc">7 bước</button><button data-tab="to-mau">Tô màu</button><button data-tab="choi">Chơi</button><button data-tab="video">Video</button><button data-tab="giai-de">Giải dễ</button></nav></div></header>
 
 <style>
 .stage{background:var(--y);padding-block:16px 26px}
@@ -81,7 +81,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 <div><canvas id="gdoi" role="img" aria-label="Nhìn từ phía sau và bên dưới: trắng, cam, xanh lá"></canvas><b>Ba cặp màu đối nhau</b><p>Vàng đối trắng, xanh dương đối xanh lá, đỏ đối cam. Hai màu đối nhau không bao giờ nằm chung một mảnh.</p></div>
 <div><img src="anh/xoay.jpg" alt="Khối GAN 355 S đang xoay, lộ các viên nam châm" width="900" height="900" loading="lazy"><b>Nam châm giúp xoay đúng chỗ</b><p>Gần tới nơi, lớp đang xoay tự hút vào cho thẳng. Bé đẩy nhẹ bằng ngón tay là đủ, không cần vặn mạnh.</p></div></div>
 <ul class="gt"><li><b>Thẳng lớp rồi mới xoay tiếp.</b> Thấy bị kẹt thì dừng lại, nắn cho thẳng, đừng bẻ.</li><li><b>Tô đúng hết mà trang vẫn báo sai?</b> Có thể một góc đã bị vặn lệch trong lúc xoay. Nhờ ba mẹ xem giúp.</li><li><b>Khối lỏng quá hay chặt quá:</b> khối có 5 nấc chỉnh độ căng, nằm dưới nắp ô giữa. Việc này để ba mẹ làm.</li></ul>
-<div class="row" style="margin-top:16px"><button class="go" data-to="buoc-0">Học bước đầu tiên</button><button data-to="choi">Chơi thử khối GAN</button></div><p style="margin-top:14px"><a href="../">Mở trang khối cũ của bé</a></p></div>
+<div class="row" style="margin-top:16px"><button class="go" data-to="buoc-0">Học bước đầu tiên</button><button data-to="choi">Chơi thử khối GAN</button></div></div>
 <div class="w band"><h3>Ba điều cần biết trước</h3><div class="know" id="know"></div></div>
 <style>
 .abc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:18px}.abc p{background:var(--y);border-radius:12px;padding:10px 14px;line-height:1.3}.abc b{display:block;font:800 34px/1 'Baloo 2',sans-serif}
@@ -134,6 +134,12 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 #yp{max-width:min(100%,calc(62vh*16/9));margin:0 auto}
 </style>
 <section id="s-video" hidden data-raw><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w"><div id="yp"></div><h2 id="yt" style="margin-top:14px"></h2><p class="vnote" id="yn" data-raw hidden></p><div class="yl" id="yl"></div><p style="margin-top:18px">Video 1 của kênh Rubik Cube, các video còn lại của kênh GigiLalab trên YouTube. Cần có mạng. <a href="https://www.youtube.com/playlist?list=PLzVJyMtGTcjsV6flp3QjjKulgMmJmQvN_" target="_blank" rel="noopener">Mở danh sách GigiLalab trên YouTube</a></p></div></div></section>
+
+<style>
+@media(max-width:560px){nav{gap:2px}nav button{flex:1 1 auto;padding-inline:2px;font-size:clamp(13px,3.9vw,16px);white-space:nowrap}}
+.reel{display:grid;gap:22px 40px;justify-content:center;align-items:center}.reel iframe{width:min(100%,360px,calc((100vh - 110px)*9/16));min-width:min(100%,250px);aspect-ratio:9/16;margin:auto;background:var(--ink)}@media(min-width:900px){.reel{grid-template-columns:minmax(0,380px) minmax(0,440px)}}
+</style>
+<section id="s-giai-de" hidden data-raw><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w reel"><iframe title="Cách giải Rubik 3x3 đơn giản, dễ hiểu" loading="lazy" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen" src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F29522153254094521%2F&show_text=false&width=360"></iframe><div class="txt"><h2>Cách giải Rubik 3x3 đơn giản, dễ hiểu</h2><p class="lead">Video dài 18 phút của trang Hướng dẫn Rubik trên Facebook. Cần có mạng.</p><p><a href="https://www.facebook.com/reel/29522153254094521/" target="_blank" rel="noopener">Mở video trên Facebook</a></p></div></div></div></section>
 
 <section id="s-to-mau" hidden><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w">
 <div id="paint" class="two"><div class="big"><canvas id="pc" aria-label="Khối Rubik để tô màu" style="touch-action:none"></canvas>
@@ -2500,7 +2506,7 @@ let store={done:{},paint:null};try{store={...store,...JSON.parse(localStorage.ge
 const SCH_BE=[0,1,2,5,3,4],SCH_STD=[0,1,2,3,4,5],okSch=v=>Array.isArray(v)&&v.length===6&&[...v].sort().join()==='0,1,2,3,4,5';
 const recolor=(p,from,to)=>p.map((c,i)=>c==null||i%9===4?c:to.indexOf(from[c]));
 const goodPaint=p=>Array.isArray(p)&&p.length===54;
-if(!okSch(store.sch)){if(goodPaint(store.paint))store.paint=null;store.sch=[...SCH_STD];try{localStorage.setItem('rubik-gan',JSON.stringify(store))}catch(e){}}
+if(!okSch(store.sch)||store.sch.join()!==SCH_STD.join()){if(goodPaint(store.paint))store.paint=null;store.sch=[...SCH_STD];try{localStorage.setItem('rubik-gan',JSON.stringify(store))}catch(e){}}
 const SCH=store.sch;SCH.forEach((c,f)=>HEX[f]=STD[c]);
 const tr=t=>t.replace(/(xanh dương|xanh lá|trắng|vàng|cam|đỏ)(?!\p{L})/giu,(w,_,at)=>{const pre=t.slice(Math.max(0,at-4),at).toLowerCase();if(/\p{L}$/u.test(pre)||pre==='nút '||pre==='nền ')return w;
   const o=VN[SCH[VN.indexOf(w.toLowerCase())]];return w[0]===w[0].toLowerCase()?o:o[0].toUpperCase()+o.slice(1)});
@@ -2924,7 +2930,7 @@ const badFaces=()=>ORDER.filter(f=>(smartCheck(pcol).bad||[]).some(i=>Math.floor
 const badBtn=(id,ck)=>{$(id).hidden=!(ck.bad||[]).length||!badFaces().some(f=>f!==face)};
 $('pb').onclick=()=>goFace(nextBad());
 const MIDN=['Trên','Phải','Trước','Dưới','Trái','Sau'];let midA=-1;
-function midUI(open){document.querySelectorAll('.mid').forEach(d=>{const o=open??d.open;d.innerHTML=`<summary>Đổi màu ô giữa, màu đối diện</summary><p><b>Đang đối diện nhau:</b> ${[[0,3],[2,5],[1,4]].map(q=>q.map(f=>VN[SCH[f]]).join(' – ')).join('; ')}.</p><p>Cầm khối thật, ô giữa ${VN[SCH[0]]} ở trên, ${VN[SCH[2]]} nhìn về phía bé. Màu ô giữa nào khác hình thì chạm hai ô bên dưới để đổi chỗ cho nhau.</p><div class="six">${SCH.map((c,f)=>`<button data-f="${f}" aria-pressed="${f===midA}" style="background:${STD[c]};color:${[0,3,4].includes(c)?'#101c38':'#fff'}">${MIDN[f]}<br>${VN[c]}</button>`).join('')}</div><div class="row"><button data-s="be"${SCH.join()===SCH_BE.join()?' disabled':''}>Khối cũ của bé</button><button data-s="std"${SCH.join()===SCH_STD.join()?' disabled':''}>GAN 355 S</button></div>`;d.open=o})}
+function midUI(open){document.querySelectorAll('.mid').forEach(d=>{const o=open??d.open;d.innerHTML=`<summary>Đổi màu ô giữa, màu đối diện</summary><p><b>Đang đối diện nhau:</b> ${[[0,3],[2,5],[1,4]].map(q=>q.map(f=>VN[SCH[f]]).join(' – ')).join('; ')}.</p><p>Cầm khối thật, ô giữa ${VN[SCH[0]]} ở trên, ${VN[SCH[2]]} nhìn về phía bé. Màu ô giữa nào khác hình thì chạm hai ô bên dưới để đổi chỗ cho nhau.</p><div class="six">${SCH.map((c,f)=>`<button data-f="${f}" aria-pressed="${f===midA}" style="background:${STD[c]};color:${[0,3,4].includes(c)?'#101c38':'#fff'}">${MIDN[f]}<br>${VN[c]}</button>`).join('')}</div><div class="row"><button data-s="std"${SCH.join()===SCH_STD.join()?' disabled':''}>GAN 355 S</button></div>`;d.open=o})}
 function setSch(n){if(n.join()===SCH.join())return;store.paint=recolor(pcol,SCH,n);store.sch=n;save();try{sessionStorage.setItem('rb_mid_gan',$('cp').hidden?'to-mau':'choi')}catch(e){}location.reload()}
 document.addEventListener('click',e=>{const b=e.target.closest('.mid button');if(!b)return;if(b.dataset.s)return setSch([...(b.dataset.s==='be'?SCH_BE:SCH_STD)]);
   const f=+b.dataset.f;if(midA<0){midA=f;return midUI()}if(midA===f){midA=-1;return midUI()}const n=[...SCH];[n[f],n[midA]]=[n[midA],n[f]];midA=-1;setSch(n)});
@@ -3198,7 +3204,7 @@ function qLoop(me){if(Q!==me||!me.on||me.done)return;const a=performance.now(),g
   if(Q===me)setTimeout(()=>qLoop(me),Math.max(30,110-(performance.now()-a)))}
 function qDone(){Q.done=true;const j=joinFaces(Q.F.map(f=>f.lab));qSay('Đủ 6 mặt, đang ghép thành khối…');const me=Q;
   setTimeout(()=>{if(Q!==me)return;
-    if(j.sch&&SCH.join()===SCH_VID){const v=f=>VN[j.sch[f]];me.F=[];me.done=false;me.seen=null;me.last=null;me.n=0;qUI();qSay(`Khối vừa chụp không phải khối GAN: ${v(0)} đối diện ${v(3)}, ${v(2)} đối diện ${v(5)}. Nếu là khối cũ, bé mở trang khối cũ nhé. Nếu đúng là khối GAN, bé chụp lại ở chỗ sáng đều.`,true);return qLoop(me)}
+    if(j.sch&&SCH.join()===SCH_VID){const v=f=>VN[j.sch[f]];me.F=[];me.done=false;me.seen=null;me.last=null;me.n=0;qUI();qSay(`Khối vừa chụp không phải khối GAN: ${v(0)} đối diện ${v(3)}, ${v(2)} đối diện ${v(5)}. Nếu đúng là khối GAN, bé chụp lại ở chỗ sáng đều.`,true);return qLoop(me)}
     qOff();if(G)gOff();if(H)hOff();const v=f=>VN[(j.sch||SCH)[f]];
     let m=j.diff?`Đã ghép gần xong. Khối này có nhiều cách ghép đều hợp lý, nên bé cầm đúng như hướng dẫn rồi tô tay mặt ${j.diff.map(v).join(', ')} nhé. `:j.ok?'Máy đã ghép 6 mặt thành khối. Bé so lại với khối thật nhé. ':'Có ô máy đọc chưa chắc. Bé so với khối thật rồi sửa ô viền hồng, hoặc bấm “Quét” để chụp lại ở chỗ sáng đều. ';
     if(j.sch){store.paint=j.cols;store.sch=j.sch;store.play=null;save();m=`Máy nhận ra khối kiểu khác: ${v(0)} đối diện ${v(3)}, ${v(2)} đối diện ${v(5)}. Bài học đã đổi màu theo khối này. `+m;try{sessionStorage.setItem('rb_scan_gan',m)}catch(e){}history.replaceState(null,'','#choi');return location.reload()}
@@ -3514,9 +3520,9 @@ function ytShow(i,play){yi=i;const ids=YT.filter(v=>!v[3]).map(v=>v[0]);$('yt').
   $('yp').innerHTML=`<iframe title="${YT[i][1]}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" src="https://www.youtube-nocookie.com/embed/${ids[i]}?rel=0&playsinline=1&hl=vi${play?'&autoplay=1':''}&playlist=${ids.slice(i).join(',')}"></iframe>`;
   $('yl').innerHTML=YT.map((v,k)=>`<button data-i="${k}" aria-current="${k===i}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg"><span>${k+1}. ${v[1]}<small>${v[2]}${v[3]?' · mở bên YouTube':''}</small></span></button>`).join('')}
 $('yl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=YT[b.dataset.i];if(v[3])return void open('https://www.youtube.com/watch?v='+v[0],'_blank','noopener');ytShow(+b.dataset.i,true);scrollTo(0,0)};
-function route(){if(document.documentElement.classList.contains('lock'))return;const h=location.hash.slice(1),m=h.match(/^buoc-([0-7])$/),tab=['to-mau','choi','video'].includes(h)?h:m?'hoc':'nguoi-moi';
+function route(){if(document.documentElement.classList.contains('lock'))return;const h=location.hash.slice(1),m=h.match(/^buoc-([0-7])$/),tab=['to-mau','choi','video','giai-de'].includes(h)?h:m?'hoc':'nguoi-moi';
   P.pause();SP.items&&SP.pause();tourOff();pT.off();if(G&&G.auto)gAuto();$('mv').pause();$('nv').pause();document.querySelectorAll('section:not([hidden]) iframe').forEach(f=>f.src=f.src);$('gv').pause();
-  $('yp').innerHTML='';for(const id of ['nguoi-moi','hoc','to-mau','choi','video'])$('s-'+id).hidden=id!==tab;
+  $('yp').innerHTML='';for(const id of ['nguoi-moi','hoc','to-mau','choi','video','giai-de'])$('s-'+id).hidden=id!==tab;
   document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(tab==='hoc'){const i=m?+m[1]:cur;if(!P.items||i!==cur)lesson(i)}else if(tab==='to-mau')paintUI();else if(tab==='video')ytShow(yi);else if(C)cUI();scrollTo(0,0)}
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.tab==='hoc'?'buoc-'+cur:b.dataset.tab};

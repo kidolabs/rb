@@ -1,6 +1,6 @@
 // Dựng video một bước từ kịch bản JSON, vẽ bằng chính khối 3D của trang.
 // PW=<thư mục playwright-core> PIPER=<lệnh piper> VOICE=<file .onnx> node dung-video.js kich-ban-1.json <url trang> <thư mục tạm> <file ra.mp4>
-// Màu, kiểu khối và nền lấy từ trang được mở: / là khối cũ của bé, /gan/ là GAN 355 S (video để ở gan/video/).
+// Màu, kiểu khối và nền lấy từ trang được mở: /gan/ là GAN 355 S; khối cũ đã bỏ khỏi trang từ 30/12/2026, trang nguồn còn ở tools/gan/nguon.html (video để ở gan/video/).
 // Chữ và giọng viết theo khối chuẩn (trắng đối vàng); trang tự đổi tên màu theo khối của bé bằng tr().
 const {webkit}=require(process.env.PW),fs=require('fs'),path=require('path'),{execFile}=require('child_process');
 const [,,kb,url,tmp,out]=process.argv,K=JSON.parse(fs.readFileSync(kb)),FPS=24,NGHI=.35;
