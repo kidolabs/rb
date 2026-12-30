@@ -17,6 +17,9 @@ doi("be?'video/be/tron-khoi.mp4':'video/nguoi-moi.mp4'","be?'video/tron-khoi.mp4
 doi("'video/gvhn.mp4'","'../video/gvhn.mp4'");
 doi("<button data-s=\"be\"${SCH.join()===SCH_BE.join()?' disabled':''}>Khối của bé</button>",'');doi('>Khối kiểu chuẩn</button>','>GAN 355 S</button>');
 
+// chỉ dùng GAN: máy từng lưu màu khối khác thì bỏ màu đã tô, về màu GAN
+doi("if(!okSch(store.sch)){","if(!okSch(store.sch)||store.sch.join()!==SCH_STD.join()){");
+
 // ---- chữ và nền. Khối không có viền đen nên nền vàng sẽ làm chìm mặt vàng
 doi('<title>Rubik cho bé</title>','<title>Rubik GAN 355 S</title>');doi('<h1>Rubik cho bé</h1>','<h1>Rubik GAN 355 S</h1>',2);
 doi('<a class="qua" href="gan/">Sang khối GAN</a>','');
@@ -24,7 +27,7 @@ doi('<a class="qua" href="gan/">Sang khối GAN</a>','');
 const REEL='https://www.facebook.com/reel/29522153254094521/';
 doi('<button data-tab="video">Video</button></nav>','<button data-tab="video">Video</button><button data-tab="giai-de">Giải dễ</button></nav>');
 doi('<section id="s-to-mau" hidden>',`<style>
-@media(max-width:560px){nav{gap:2px}nav button{padding-inline:2px;font-size:clamp(13px,3.9vw,16px);white-space:nowrap}}
+@media(max-width:560px){nav{gap:2px}nav button{flex:1 1 auto;padding-inline:2px;font-size:clamp(13px,3.9vw,16px);white-space:nowrap}}
 .reel{display:grid;gap:22px 40px;justify-content:center;align-items:center}.reel iframe{width:min(100%,360px,calc((100vh - 110px)*9/16));min-width:min(100%,250px);aspect-ratio:9/16;margin:auto;background:var(--ink)}@media(min-width:900px){.reel{grid-template-columns:minmax(0,380px) minmax(0,440px)}}
 </style>
 <section id="s-giai-de" hidden data-raw><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w reel"><iframe title="Cách giải Rubik 3x3 đơn giản, dễ hiểu" loading="lazy" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen" src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(REEL)}&show_text=false&width=360"></iframe><div class="txt"><h2>Cách giải Rubik 3x3 đơn giản, dễ hiểu</h2><p class="lead">Video dài 18 phút của trang Hướng dẫn Rubik trên Facebook. Cần có mạng.</p><p><a href="${REEL}" target="_blank" rel="noopener">Mở video trên Facebook</a></p></div></div></div></section>

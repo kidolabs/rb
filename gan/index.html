@@ -136,7 +136,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 <section id="s-video" hidden data-raw><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w"><div id="yp"></div><h2 id="yt" style="margin-top:14px"></h2><p class="vnote" id="yn" data-raw hidden></p><div class="yl" id="yl"></div><p style="margin-top:18px">Video 1 của kênh Rubik Cube, các video còn lại của kênh GigiLalab trên YouTube. Cần có mạng. <a href="https://www.youtube.com/playlist?list=PLzVJyMtGTcjsV6flp3QjjKulgMmJmQvN_" target="_blank" rel="noopener">Mở danh sách GigiLalab trên YouTube</a></p></div></div></section>
 
 <style>
-@media(max-width:560px){nav{gap:2px}nav button{padding-inline:2px;font-size:clamp(13px,3.9vw,16px);white-space:nowrap}}
+@media(max-width:560px){nav{gap:2px}nav button{flex:1 1 auto;padding-inline:2px;font-size:clamp(13px,3.9vw,16px);white-space:nowrap}}
 .reel{display:grid;gap:22px 40px;justify-content:center;align-items:center}.reel iframe{width:min(100%,360px,calc((100vh - 110px)*9/16));min-width:min(100%,250px);aspect-ratio:9/16;margin:auto;background:var(--ink)}@media(min-width:900px){.reel{grid-template-columns:minmax(0,380px) minmax(0,440px)}}
 </style>
 <section id="s-giai-de" hidden data-raw><div class="stage" style="min-height:calc(100vh - 62px)"><div class="w reel"><iframe title="Cách giải Rubik 3x3 đơn giản, dễ hiểu" loading="lazy" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen" src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F29522153254094521%2F&show_text=false&width=360"></iframe><div class="txt"><h2>Cách giải Rubik 3x3 đơn giản, dễ hiểu</h2><p class="lead">Video dài 18 phút của trang Hướng dẫn Rubik trên Facebook. Cần có mạng.</p><p><a href="https://www.facebook.com/reel/29522153254094521/" target="_blank" rel="noopener">Mở video trên Facebook</a></p></div></div></div></section>
@@ -2506,7 +2506,7 @@ let store={done:{},paint:null};try{store={...store,...JSON.parse(localStorage.ge
 const SCH_BE=[0,1,2,5,3,4],SCH_STD=[0,1,2,3,4,5],okSch=v=>Array.isArray(v)&&v.length===6&&[...v].sort().join()==='0,1,2,3,4,5';
 const recolor=(p,from,to)=>p.map((c,i)=>c==null||i%9===4?c:to.indexOf(from[c]));
 const goodPaint=p=>Array.isArray(p)&&p.length===54;
-if(!okSch(store.sch)){if(goodPaint(store.paint))store.paint=null;store.sch=[...SCH_STD];try{localStorage.setItem('rubik-gan',JSON.stringify(store))}catch(e){}}
+if(!okSch(store.sch)||store.sch.join()!==SCH_STD.join()){if(goodPaint(store.paint))store.paint=null;store.sch=[...SCH_STD];try{localStorage.setItem('rubik-gan',JSON.stringify(store))}catch(e){}}
 const SCH=store.sch;SCH.forEach((c,f)=>HEX[f]=STD[c]);
 const tr=t=>t.replace(/(xanh dương|xanh lá|trắng|vàng|cam|đỏ)(?!\p{L})/giu,(w,_,at)=>{const pre=t.slice(Math.max(0,at-4),at).toLowerCase();if(/\p{L}$/u.test(pre)||pre==='nút '||pre==='nền ')return w;
   const o=VN[SCH[VN.indexOf(w.toLowerCase())]];return w[0]===w[0].toLowerCase()?o:o[0].toUpperCase()+o.slice(1)});
