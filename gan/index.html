@@ -3265,7 +3265,7 @@ function lookAt(b,st){const x=b.step,s1=run(st,b.moves.slice(0,b.pre||0)),p=b.hi
     else if(x===2){L.push(`${nam} đang ở ${locOf(at)}. Màu trắng quay ${TOI[POS[st.indexOf(w)].f]}.`,`Nhà của góc này nằm giữa ô giữa ${c.join(' và ô giữa ')}: ${locOf(hs)}.`);
       if(b.say.includes('bị kẹt')){L.push(at===hs?'Nó ở đúng nhà rồi nhưng màu trắng chưa úp xuống dưới.':'Nó đang ở nhầm nhà của góc khác.');ask='Bé nghĩ xem: góc ở tầng dưới thì chưa sửa được. Làm sao đưa nó lên tầng trên trước?'}
       else{L.push(`Khi góc đã ở ngay trên nhà, màu trắng quay ${TOI[POS[s1.indexOf(w)].f]}. Màu trắng quay hướng nào thì dùng cách thả hướng đó.`);ask='Bé nghĩ xem: thả góc xuống bằng cách nào để màu trắng úp xuống dưới?'}}
-    else{L.push(`${nam} đang ở ${locOf(at)}. Nó không có màu vàng, nên nó thuộc tầng giữa.`,`Nhà của nó nằm giữa ô giữa ${c.join(' và ô giữa ')}: ${locOf(hs)}.`);
+    else{L.push(`${nam} đang ở ${locOf(at).replace(/^tầng trên/,'tạm tầng trên')}. Cạnh của tầng trên phải có màu vàng, cạnh của tầng dưới phải có màu trắng. Cạnh này không có cả hai, nên nhà của nó ở tầng giữa, chỗ mặt ${c.join(' gặp mặt ')}.`,`Nhà của nó nằm giữa ô giữa ${c.join(' và ô giữa ')}: ${locOf(hs)}.`);
       if(b.say.includes('bị kẹt')){L.push(at===hs?'Nó ở đúng nhà rồi nhưng bị ngược hai màu.':'Nó đang ở nhầm nhà của cạnh khác.');ask='Bé nghĩ xem: làm sao đẩy cạnh này lên tầng trên để làm lại?'}
       else{const [t,f]=[col(s1[7]),col(s1[19])];L.push(`Đặt màu ${VN[f]} thẳng hàng với ô giữa ${VN[f]}, thì màu ở trên là ${VN[t]}.`);ask=`Bé nghĩ xem: ô giữa ${VN[t]} ở bên trái hay bên phải? Cạnh phải đi về phía đó.`}}}
   else if(x===4){const y=[1,3,5,7].filter(i=>col(st[i])===0),h=!y.length?'chỉ có một chấm ở giữa':y[0]+y[1]===8?'một đường thẳng':'một chữ L';
