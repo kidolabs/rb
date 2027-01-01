@@ -2807,13 +2807,13 @@ $('cases').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+
 
 /* ===== Bước 4: tập riêng từng hình, từ dễ đến khó ===== */
 const NG="F U R U' R' F' ",TAP=[
- {n:'Đường thẳng nằm ngang',x:NG,d:'Hình đã đúng hướng. Làm công thức 1 lần.',mo:'Đường thẳng đã nằm ngang. Bé làm công thức một lần nhé.'},
+ {n:'Đường thẳng nằm ngang',x:NG,d:'Hình đã đúng hướng. Làm công thức 1 lần.',mo:'Đường thẳng đã nằm ngang. Giờ làm công thức một lần nhé.'},
  {n:'Đường thẳng nằm dọc',x:NG+'U',hai:1,d:'Xoay mặt trên cho đường thẳng nằm ngang, rồi làm 1 lần.',mo:'Đường thẳng đang nằm dọc. Xoay mặt trên cho nó nằm ngang trước, rồi làm công thức một lần.'},
- {n:'Chữ L đúng hướng',x:NG+NG,d:'Chữ L ở phía sau và bên trái. Làm 2 lần.',mo:'Chữ L đã ở phía sau và bên trái. Bé làm công thức hai lần nhé.'},
+ {n:'Chữ L đúng hướng',x:NG+NG,d:'Chữ L ở phía sau và bên trái. Làm 2 lần.',mo:'Chữ L đã ở phía sau và bên trái. Giờ làm công thức hai lần nhé.'},
  {n:'Chữ L sai hướng',x:NG+NG+'U2',d:'Xoay mặt trên đưa chữ L về phía sau và bên trái, rồi làm 2 lần.',mo:'Chữ L đang sai hướng. Xoay mặt trên đưa nó về phía sau và bên trái, rồi làm công thức hai lần.'},
  {n:'Một chấm',x:NG+NG+'U2 '+NG,d:'Làm 1 lần ra chữ L. Đặt lại chữ L cho đúng hướng, rồi làm 2 lần nữa.',mo:'Chỉ có một chấm. Làm công thức một lần để ra chữ L, rồi đặt chữ L đúng hướng và làm tiếp.'}];
 TAP.forEach(t=>{t.start=run(SOLVED,seq(t.x.trim()));t.blocks=solve7(t.start,4,4).blocks});
-const TAPS={start:TAP[1].start,blocks:[{say:'Đường thẳng đang nằm dọc. Nếu quên xoay cho nằm ngang mà làm luôn thì sao? Bé xem nhé.',moves:seq("F R U R' U' F'"),hi:[]},{say:'Hình lùi về một chấm. Khối không hỏng, nhưng phải làm lại từ đầu.',moves:[],hi:[]}],end:'Nhớ nhé: nhìn hướng của hình trước, rồi mới mở cửa.'};
+const TAPS={start:TAP[1].start,blocks:[{say:'Đường thẳng đang nằm dọc. Nếu quên xoay cho nằm ngang mà làm luôn thì sao?',moves:seq("F R U R' U' F'"),hi:[]},{say:'Hình lùi về một chấm. Khối không hỏng, nhưng phải làm lại từ đầu.',moves:[],hi:[]}],end:'Nhớ nhé: nhìn hướng của hình trước, rồi mới mở cửa.'};
 const tapChu=k=>{const n=(store.tap||{})[k]||0;return n>=3?'Đã qua bậc này':`Đã tập ${n}/3`};
 function tapVe(x){$('tap').hidden=x!==4;if(x!==4)return;
   const o=(c,i)=>`<article><div class="pic"><canvas role="img" aria-label="Mặt trên: ${c.n}"></canvas></div><h3>${c.b}: ${c.n.charAt(0).toLowerCase()+c.n.slice(1)}</h3><p>${c.d}</p><div class="row">${i<0?'<button data-k="-1">Xem</button>':`<button class="blue" data-k="${i}">Bé tập</button><small data-n="${i}">${tapChu(i)}</small>`}</div></article>`;
