@@ -1,19 +1,26 @@
 /* Khối không viền đen: ô cùng màu dính liền nhau nên không tách từng ô được. Dò cả lưới 3x3 theo khe mảnh giữa các ô và mép mặt,
    bắt đầu từ khung giữa màn hình, rồi nắn 4 góc cho khớp. Trả về cùng kiểu dữ liệu với bản khối có viền. */
 const GB=[-1.5,-.5,.5,1.5],GM=[-1,0,1];
-function findFace(im,truoc){const {data:d,width:w,height:h}=im,N=w*h,E=new Float32Array(N);
+/* cộng độ gắt của mép ở các điểm dò; 24 điểm đầu mà dưới mức bo thì bỏ sớm */
+function cong(C,W,H,F,cx,cy,c,s,bo){let v=0;for(let i=0;i<F.length;i+=2){const a=F[i],b=F[i+1],x=(cx+c*a-s*b)|0,y=(cy+s*a+c*b)|0;if(x>=0&&y>=0&&x<W&&y<H)v+=C[y*W+x];if(i===46&&v<bo)break}return v}
+function findFace(im,truoc){const {data:d,width:w,height:h}=im,N=w*h,E=new Float32Array(N),hs=new Uint32Array(256);let nh=0,doSang=255;
+  /* phòng tối thì khe giữa các ô mờ theo: nâng độ gắt của mép theo độ sáng vùng giữa khung */
+  for(let y=Math.floor(h*.25);y<h*.63;y+=3)for(let x=Math.floor(w*.15);x<w*.85;x+=3){const k=(y*w+x)*4;hs[Math.max(d[k],d[k+1],d[k+2])]++;nh++}
+  for(let t=0;doSang>0&&t<nh*.2;doSang--)t+=hs[doSang];const ga=Math.min(1.8,Math.max(1,190/Math.max(1,doSang)));
+  /* tối thì nhiễu cũng nhiều: lấy trung bình 3x3 trước rồi mới nâng */
+  let e0=d;if(ga>1.15){e0=new Float32Array(d.length);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)for(let q=0;q<3;q++){const k=(y*w+x)*4+q,u=w*4;e0[k]=(d[k-u-4]+d[k-u]+d[k-u+4]+d[k-4]+d[k]+d[k+4]+d[k+u-4]+d[k+u]+d[k+u+4])/9}}
   /* độ gắt của mép, chặn trên để khe mờ cũng được tính gần bằng mép rõ */
-  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){const k=(y*w+x)*4;let g=0;for(let q=0;q<3;q++){const c=2*d[k+q],a=Math.abs(d[k+8+q]-d[k-8+q]),b=Math.abs(d[k+w*8+q]-d[k-w*8+q]),e=Math.abs(d[k+8+q]+d[k-8+q]-c)*.8,f=Math.abs(d[k+w*8+q]+d[k-w*8+q]-c)*.8;g=Math.max(g,a,b,e,f)}E[y*w+x]=Math.min(1,Math.max(0,g-6)/17)}
+  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){const k=(y*w+x)*4;let g=0;for(let q=0;q<3;q++){const c=2*e0[k+q],a=Math.abs(e0[k+8+q]-e0[k-8+q]),b=Math.abs(e0[k+w*8+q]-e0[k-w*8+q]),e=Math.abs(e0[k+8+q]+e0[k-8+q]-c)*.8,f=Math.abs(e0[k+w*8+q]+e0[k-w*8+q]-c)*.8;g=Math.max(g,a,b,e,f)}E[y*w+x]=Math.min(1,Math.max(0,g*ga-6-(ga-1)*2)/17)}
   const no=(A,r)=>{const o=new Float32Array(N),t=new Float32Array(N);for(let y=0;y<h;y++)for(let x=r;x<w-r;x++){let m=0;for(let i=-r;i<=r;i++){const v=A[y*w+x+i];if(v>m)m=v}t[y*w+x]=m}for(let y=r;y<h-r;y++)for(let x=0;x<w;x++){let m=0;for(let i=-r;i<=r;i++){const v=t[(y+i)*w+x];if(v>m)m=v}o[y*w+x]=m}return o},E1=no(E,1),E2=no(E,2);
   /* bản thu nhỏ 1/4 lấy giá trị lớn nhất, để dò thô nhanh mà không trượt khe */
   const z=4,W=Math.floor(w/z),H=Math.floor(h/z),C=new Float32Array(W*H);for(let y=0;y<H*z;y++)for(let x=0;x<W*z;x++){const i=(y/z|0)*W+(x/z|0),v=E[y*w+x];if(v>C[i])C[i]=v}
   const S1=[];for(const b of GB)for(const m of GM)for(const t of[-.3,0,.3]){S1.push([m+t,b,1],[b,m+t,1])}
   const S0=[];for(const a of GM)for(const b of GM)if(a||b)for(const [p,q] of[[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2],[0,0]])S0.push([a+p,b+q]);
   const top=[],seed=[],mn=Math.min(W,H),ox=W/2,oy=H*.44;
+  /* mảng số phẳng và hàm riêng: trình duyệt tối ưu được, dò thô nhanh gấp nhiều lần */
+  const F1=new Float64Array(S1.flatMap(p=>[p[0],p[1]])),F0=new Float64Array(S0.flatMap(p=>[p[0],p[1]]));
   const tho=()=>{for(let L=mn*.13;L<mn*.31;L*=1.09)for(let an=-.42;an<.43;an+=.084){const c=Math.cos(an)*L,s=Math.sin(an)*L,st=Math.max(1,L*.125);
-    for(let cy=oy-mn*.24;cy<=oy+mn*.24;cy+=st)for(let cx=ox-mn*.24;cx<=ox+mn*.24;cx+=st){let v=0,n=0;
-      for(let i=0;i<S1.length;i++){const p=S1[i],x=(cx+c*p[0]-s*p[1])|0,y=(cy+s*p[0]+c*p[1])|0;if(x>=0&&y>=0&&x<W&&y<H)v+=C[y*W+x];if(i===23&&v<8)break}
-      if(v<30)continue;for(const p of S0){const x=(cx+c*p[0]-s*p[1])|0,y=(cy+s*p[0]+c*p[1])|0;if(x>=0&&y>=0&&x<W&&y<H)n+=C[y*W+x]}
+    for(let cy=oy-mn*.24;cy<=oy+mn*.24;cy+=st)for(let cx=ox-mn*.24;cx<=ox+mn*.24;cx+=st){const v=cong(C,W,H,F1,cx,cy,c,s,8);if(v<30)continue;const n=cong(C,W,H,F0,cx,cy,c,s,-1);
       const sc=v/72-1.1*n/40;if(sc>.25)top.push([sc,cx,cy,L,an])}}
   top.sort((a,b)=>b[0]-a[0]);for(const t of top){if(seed.every(q=>Math.hypot(q[1]-t[1],q[2]-t[2])>t[3]*.22||Math.abs(q[3]/t[3]-1)>.1||Math.abs(q[4]-t[4])>.12))seed.push(t);if(seed.length>5)break}};
   const homo=Q=>{const [a,b,c,e]=Q,X=a[0]-b[0]+c[0]-e[0],Y=a[1]-b[1]+c[1]-e[1],p=b[0]-c[0],q=e[0]-c[0],r=b[1]-c[1],s=e[1]-c[1],D=p*s-q*r,g=(X*s-q*Y)/D,k=(p*Y-X*r)/D;

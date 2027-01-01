@@ -62,8 +62,10 @@ doi("function nameFaces(cs){const ref=HEX.map(h=>lab(...[1,3,5].map(k=>parseInt(
 doi("sum+dE(cs[i],ref[f])**2)","sum+Math.min(dE(cs[i],ref[f][0]),dE(cs[i],ref[f][1]))**2)");
 
 // ---- quét nhầm khối cũ: trang này chỉ dành cho GAN nên giữ nguyên màu, báo bé rồi cho chụp lại
-doi("setTimeout(()=>{if(Q!==me)return;qOff();if(G)gOff();if(H)hOff();const v=f=>VN[(j.sch||SCH)[f]];",`setTimeout(()=>{if(Q!==me)return;
-    if(j.sch&&SCH.join()===SCH_VID){const v=f=>VN[j.sch[f]];me.F=[];me.done=false;me.seen=null;me.last=null;me.n=0;qUI();qSay(\`Khối vừa chụp không phải khối GAN: \${v(0)} đối diện \${v(3)}, \${v(2)} đối diện \${v(5)}. Nếu đúng là khối GAN, bé chụp lại ở chỗ sáng đều.\`,true);return qLoop(me)}
+doi("setTimeout(()=>{if(Q!==me)return;if(me.nk){me.nk.kq=j.sch?'màu ô giữa kiểu khối khác':j.diff?'ghép gần xong, còn nhờ tô tay':j.ok?'ghép đúng':'có ô đọc chưa chắc';me.nk.o=j.cols.join('');nkLuu(me.nk)}qOff();if(G)gOff();if(H)hOff();const v=f=>VN[(j.sch||SCH)[f]];",`setTimeout(()=>{if(Q!==me)return;
+    if(me.nk){me.nk.kq=j.sch?'màu ô giữa kiểu khối khác':j.diff?'ghép gần xong, còn nhờ tô tay':j.ok?'ghép đúng':'có ô đọc chưa chắc';me.nk.o=j.cols.join('');nkLuu(me.nk)}
+    /* dừng hẳn để bé đọc được lý do, không tự chụp lại từ 1/6 */
+    if(j.sch&&SCH.join()===SCH_VID){const v=f=>VN[j.sch[f]];me.sai=true;$('qs2').textContent='Chụp lại từ đầu';return qSay(\`Khối này không xếp màu như khối GAN: \${v(0)} đối diện \${v(3)}, \${v(2)} đối diện \${v(5)}. Trang này chỉ dạy khối GAN. Nếu đúng là khối GAN thì bấm “Chụp lại từ đầu” ở chỗ sáng đều.\`,true)}
     qOff();if(G)gOff();if(H)hOff();const v=f=>VN[(j.sch||SCH)[f]];`);
 
 // ---- phần giới thiệu khối
