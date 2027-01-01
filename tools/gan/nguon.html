@@ -3233,11 +3233,12 @@ function qBox(im){const s=Math.min(im.width,im.height)*.66/3,P=[];for(let r=-1;r
 function qDraw(f,z,st){const c=$('qo'),v=$('qv'),r=Math.min(devicePixelRatio||1,2);c.width=v.clientWidth*r;c.height=v.clientHeight*r;const g=c.getContext('2d');g.scale(r,r);const W=v.clientWidth,H=v.clientHeight;
   if(!f){const s=Math.min(W,H)*.66,x=W/2-s/2,y=H*.44-s/2,l=s*.14;g.strokeStyle='#fff';g.lineWidth=5;g.lineCap='round';g.beginPath();for(const [a,b,p,q] of [[x,y,1,1],[x+s,y,-1,1],[x,y+s,1,-1],[x+s,y+s,-1,-1]]){g.moveTo(a+p*l,b);g.lineTo(a,b);g.lineTo(a,b+q*l)}g.stroke();return}
   const [a,b]=[f.P[3],f.P[5]],an=Math.atan2(b[1]-a[1],b[0]-a[0]),s=f.s/z*.96;g.lineWidth=4;g.strokeStyle=st;f.P.forEach((p,i)=>{g.save();g.strokeStyle=i===f.lost?'#ff2d95':st;g.translate(p[0]/z,p[1]/z);g.rotate(an);g.strokeRect(-s/2,-s/2,s,s);g.restore()})}
-/* mặt đã chụp chưa: so cả 9 ô, thử 4 hướng xoay. Ô giữa giống màu mà các ô quanh khác hẳn thì vẫn là mặt mới.
-   sure = trùng cả mặt; không sure = lệch vài ô, có thể do loá, nên hỏi lại bé */
-function qSame(f,F=Q.F){const a=nlab(f);let k=-1,best=9;F.forEach((x,n)=>{const b=nlab(x),giua=dE(a[4],b[4])<20;let m=9;
-    for(let r=0;r<4;r++){let t=0;for(let i=0;i<9;i++)if(i!==4&&dE(a[i],b[TURN4[r][i]])>20)t++;m=Math.min(m,t)}if(!giua&&m)m=9;if(m<best){best=m;k=n}});
-  return best<=1?{k,sure:true}:best<=3?{k,sure:false}:{k:-1,sure:false}}
+/* mặt đã chụp chưa: đếm ô lệch màu (không tính ô giữa), thử 4 hướng xoay, rồi mới xét ô giữa vì loá hay trúng ô giữa.
+   Đo 384 cặp cùng mặt, 1920 cặp khác mặt: lệch 0-1 ô thì luôn là cùng mặt; lệch 2-3 ô mà ô giữa giống hệt cũng vậy.
+   sure = chắc là mặt cũ; không sure = lưng chừng nên hỏi lại bé */
+function qSame(f,F=Q.F){const a=nlab(f);let k=-1,best=99,sure=false;F.forEach((x,n)=>{const b=nlab(x),g=dE(a[4],b[4]);let m=9;
+    for(let r=0;r<4;r++){let t=0;for(let i=0;i<9;i++)if(i!==4&&dE(a[i],b[TURN4[r][i]])>20)t++;m=Math.min(m,t)}
+    const v=m<=1||m<=3&&g<12?m:m===2||m===3&&g<20?10+m:99;if(v<best){best=v;k=n;sure=v<10}});return{k,sure}}
 const qDup=k=>`Mặt ${VN[nameFaces(Q.F.map(x=>nlab(x)[4]))[k]]} chụp rồi. ${qNext()}`;
 const qAsk=w=>{Q.ask=w;$('qs2').textContent=w?'Vẫn chụp':'Chụp'};
 function qTake(f){f.id=Date.now();Q.F.push(f);nkMat(f);Q.vang=0;Q.n=0;Q.seen=f;qAsk('');tock();$('scan').classList.remove('fl');void $('scan').offsetWidth;$('scan').classList.add('fl');qUI();
