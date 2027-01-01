@@ -12,6 +12,7 @@ const coDinh=()=>{const A=_app,o=new Map(),add=t=>t&&A.GV.cau(A.tr(t)).forEach(c
    'Có một ô bị che. Bé cầm vào hai cạnh bên, hở đủ 9 ô nhé. Không được thì bấm “Vẫn chụp”.','Nếu đây là mặt khác thì bấm “Vẫn chụp”.'].forEach(add);
   // bài học đọc theo từng nước
   A.L.forEach(l=>[l.demo,...(l.cases||[])].forEach(c=>c&&c.blocks&&A.giangK(c.start,c.blocks).forEach(b=>add(b.say))));
+  A.TAP.forEach(t=>add(t.mo));[...A.TAPS.blocks.map(b=>b.say),A.TAPS.end].forEach(add); // bước 4: tập riêng từng hình
   A.BGM.forEach(add);Object.values(A.BGL).forEach(add);Object.values(A.GY).forEach(add);Object.values(A.TGL).forEach(add);Object.values(A.DT).flat().forEach(q=>add(q[3]));
   A.VN.forEach(v=>{add(`Xoay sang mặt khác, ví dụ mặt ${v}.`);add(`Mặt ${v} chụp rồi.`)});
   for(let N=1;N<=5;N++)for(let i=1;i<=N;i++)for(let k=i<N?5:1;k<=5;k++)add(`${N>1?`Đoạn ${i} trong ${N}: xoay`:'Xoay'} ${k} nước. Giữ nguyên cách cầm, không quay cả khối.`);
