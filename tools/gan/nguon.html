@@ -206,6 +206,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 .qh1{display:flex;justify-content:space-between;align-items:center}.qh1 b{font:800 24px/1 'Baloo 2',sans-serif;background:#101c38;border-radius:10px;padding:10px 14px 7px}#scan button{color:var(--ink)}#scan button.go{color:#fff}
 #qt{margin:10px 0;background:#fff;color:var(--ink);border-radius:12px;padding:12px 16px;font-weight:700;font-size:18px}#qt.no{background:var(--y)}#qs2{min-width:190px;min-height:58px;font-size:20px}
 #ql{display:flex;gap:6px;background:#101c38;border-radius:12px;padding:8px}#ql button{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:48px;height:48px;min-height:0;padding:3px;border:0;border-radius:7px;background:#000;opacity:1}#ql button:disabled{opacity:.75}#ql i{border-radius:2px}
+.qr{display:flex;gap:10px;align-items:center}.nk{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:8px 0}.nk figure{margin:0;font-size:13px;line-height:1.25}.nk img{display:block;width:100%;border-radius:8px}.nk span{display:inline-grid;grid-template-columns:repeat(3,13px);gap:2px;margin-top:4px}.nk i{height:13px;border-radius:2px}
 #scan.fl::after{content:"";position:absolute;inset:0;background:#fff;pointer-events:none;animation:fl .35s forwards}@keyframes fl{from{opacity:.8}to{opacity:0}}
 #im{border:0;padding:0;border-radius:18px;width:min(94vw,560px);max-height:86vh;max-height:86dvh;background:#fff;color:var(--ink);overscroll-behavior:contain}#im::backdrop{background:rgba(16,28,56,.6)}#im .hd{position:sticky;top:0;background:#fff;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px 10px;z-index:1}#im h2{font-size:26px;margin:0}#im h3{font:800 20px/1.2 'Baloo 2',sans-serif;margin:18px 0 6px}#im .bd{padding:0 18px 20px}#im .bd p{margin:0 0 6px}#im ul{margin:0;padding-left:20px}#im li{margin:4px 0}#im .ky{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 10px;align-items:center}#im .ky b{font:800 19px/1 'Baloo 2',sans-serif}
 @media(min-width:900px){#qa{display:none!important}}
@@ -225,7 +226,7 @@ nav button[aria-current=page]{background:var(--y);color:var(--ink)}
 </main>
 <div id="scan" role="dialog" aria-modal="true" aria-label="Quét khối bằng camera" hidden><video id="qv" playsinline muted autoplay></video><canvas id="qo"></canvas>
 <div class="qa1"><div class="qh1"><b id="qn"></b><button id="qx">Đóng</button></div><p id="qt" role="status"></p><button class="go" id="qf" hidden>Tô màu bằng tay</button></div>
-<div class="qb1"><div id="ql"></div><button class="go" id="qs2">Chụp</button></div></div>
+<div class="qb1"><div id="ql"></div><div class="qr"><button class="go" id="qs2">Chụp</button><button id="qk">Nhật ký</button></div></div></div>
 <dialog id="im" aria-labelledby="iT"><div class="hd"><h2 id="iT"></h2><button id="ix">Đóng</button></div><div class="bd" id="iB"></div></dialog>
 <style>.cf{position:fixed;top:-20px;width:16px;height:16px;border-radius:4px;animation:cf 2.4s ease-in forwards;pointer-events:none;z-index:9}@keyframes cf{to{transform:translateY(108vh) rotate(700deg)}}</style>
 <script>
@@ -3178,23 +3179,48 @@ function joinFaces(F){const nm=nameFaces(F.map(f=>f[4])),cols=blank(),cells=[];F
   cells.forEach((x,k)=>cols[x.i]=asg[k]);
   const res=(k,sch)=>k.fix?{cols:k.fix,ok:true,sch}:k.many?{cols:k.many.map((c,i)=>i%9!==4&&k.diff.includes((i-i%9)/9)?null:c),diff:k.diff,sch}:null;
   let r=res(smartCheck(cols,true));if(r)return r;
+  // chưa hợp lệ: thử đổi một cặp ô mà màu đang lưng chừng (đỏ với cam, trắng với vàng); chỉ nhận khi đúng một cách khớp
+  const T=[];for(let a=0;a<48;a++)for(let b=0;b<a;b++)if(asg[a]!==asg[b]){const g=dE(cells[a].c,ref[asg[b]])+dE(cells[b].c,ref[asg[a]])-dE(cells[a].c,ref[asg[a]])-dE(cells[b].c,ref[asg[b]]);if(g<26)T.push([g,a,b])}
+  const ok=[];for(const [,a,b] of T.sort((x,y)=>x[0]-y[0]).slice(0,80)){const n=[...cols];n[cells[a].i]=asg[b];n[cells[b].i]=asg[a];const k=smartCheck(n,true);if(k.fix)ok.push(k.fix);else if(k.many)ok.push(null,null)}
+  if(ok.length===1)return{cols:ok[0],ok:true};
   // khối mua ở nơi khác có thể xếp màu ô giữa kiểu khác: thử hết các kiểu, chỉ nhận khi đúng một kiểu khớp
   const O=SCHS.map(n=>res(smartCheck(toSch(cols,n),true),n)).filter(Boolean);if(O.length===1)return O[0];
-  // vẫn chưa hợp lệ: thử đổi một cặp ô mà màu đang lưng chừng (đỏ với cam, trắng với vàng); chỉ nhận khi đúng một cách khớp
-  const T=[];for(let a=0;a<48;a++)for(let b=0;b<a;b++)if(asg[a]!==asg[b]){const g=dE(cells[a].c,ref[asg[b]])+dE(cells[b].c,ref[asg[a]])-dE(cells[a].c,ref[asg[a]])-dE(cells[b].c,ref[asg[b]]);if(g<26)T.push([g,a,b])}
-  const ok=[];for(const [,a,b] of T.sort((x,y)=>x[0]-y[0]).slice(0,80)){const n=[...cols];n[cells[a].i]=asg[b];n[cells[b].i]=asg[a];const k=smartCheck(n,true);if(k.fix)ok.push(k.fix);else if(k.many)return{cols}}
-  if(ok.length===1)return{cols:ok[0],ok:true};
   cells.forEach(x=>{if(!x.c)cols[x.i]=null});return{cols}}
 
+/* Nhật ký chụp: giữ 3 lần quét gần nhất ngay trên máy (ảnh nhỏ từng mặt, màu đọc được, câu đã báo). Không tự gửi đi đâu, ba mẹ bấm gửi mới ra khỏi máy */
+const NKK='rb_nhat_ky',nkDoc=()=>{try{const v=JSON.parse(localStorage.getItem(NKK));return Array.isArray(v)?v:[]}catch(e){return[]}};
+const nkEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nkMau=c=>c?c.map(Math.round):null;
+function nkMoi(){const v=$('qv');return{luc:new Date().toLocaleString('vi-VN'),t0:Date.now(),may:navigator.userAgent,man:innerWidth+'x'+innerHeight,cau:[],anh:[],mat:[],kq:'bỏ dở'}}
+const nkAnh=()=>{try{return Q&&Q.g?qcv.toDataURL('image/jpeg',.55):''}catch(e){return''}};
+/* hết chỗ lưu thì bỏ lần quét cũ nhất, vẫn không đủ thì thôi, không làm hỏng việc quét */
+function nkLuu(k){if(!k)return;let a=[k,...nkDoc().filter(x=>x.t0!==k.t0)].slice(0,3);while(a.length)try{localStorage.setItem(NKK,JSON.stringify(a));return}catch(e){a.pop()}}
+function nkCau(t,bad){const k=Q&&Q.nk;if(!k)return;const c=k.cau,s=Math.round((Date.now()-k.t0)/100)/10;if(c.length&&c[c.length-1].t===t)return;if(c.length<60)c.push({s,t,...(bad?{loi:1}:{})});
+  if(bad&&k.anh.length<6){const u=nkAnh();if(u)k.anh.push({s,t,u})}nkLuu(k)}
+function nkMat(f){const k=Q.nk;if(k)k.mat=[...k.mat.filter(x=>Q.F.some(y=>y.id===x.id)),{id:f.id,u:nkAnh(),rgb:f.rgb.map(nkMau),che:f.lost,ro:f.ok==null?null:f.ok}]}
+const nkO=r=>`<span>${r.map(c=>`<i style="background:${c?`rgb(${c.join()})`:'#ff2d95'}"></i>`).join('')}</span>`;
+const nkHtml=a=>a.map(k=>`<h3>${nkEsc(k.luc)}</h3><p>Kết quả: <b>${nkEsc(k.kq)}</b>, chụp được ${k.mat.length}/6 mặt.</p>${k.mat.length?`<div class="nk">${k.mat.map((m,i)=>`<figure>${m.u?`<img src="${m.u}" alt="Ảnh mặt ${i+1}">`:''}Mặt ${i+1}, máy đọc:<br>${nkO(m.rgb)}</figure>`).join('')}</div>`:''}${k.anh.length?`<p><b>Lúc máy báo lỗi</b></p><div class="nk">${k.anh.map(x=>`<figure><img src="${x.u}" alt="Ảnh lúc báo lỗi">${x.s} giây: ${nkEsc(x.t)}</figure>`).join('')}</div>`:''}<details><summary>Các câu máy đã báo</summary><ul>${k.cau.map(c=>`<li>${c.s} giây: ${nkEsc(c.t)}</li>`).join('')}</ul></details>`).join('');
+function nkMo(){const a=nkDoc(),d=$('im');$('iT').textContent='Nhật ký chụp';
+  $('iB').innerHTML=a.length?`<p>Máy giữ 3 lần quét gần nhất. Ảnh chỉ nằm trên máy này, ba mẹ bấm gửi thì mới chia sẻ.</p><div class="row"><button class="go" id="nkg">Gửi nhật ký</button><button id="nkx">Xoá nhật ký</button></div><p id="nkt" role="status"></p>${nkHtml(a)}`:'<p>Chưa có lần quét nào. Bé quét khối xong thì mở lại đây để xem.</p>';
+  if(a.length){$('nkg').onclick=()=>nkGui(a);$('nkx').onclick=()=>{localStorage.removeItem(NKK);if(Q)Q.nk=null;nkMo()}}
+  if(!d.open)d.showModal?d.showModal():d.setAttribute('open','');d.scrollTop=0}
+/* một file tự mở được: có ảnh để xem và số liệu gốc để dò lỗi */
+function nkFile(a){const t=new Date(),z=n=>String(n).padStart(2,'0'),ten=`nhat-ky-quet-${t.getFullYear()}${z(t.getMonth()+1)}${z(t.getDate())}-${z(t.getHours())}${z(t.getMinutes())}.html`;
+  const css='body{font:16px/1.5 system-ui;margin:16px;max-width:900px}.nk{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}figure{margin:0;font-size:13px}img{width:100%}span{display:inline-grid;grid-template-columns:repeat(3,16px);gap:2px}i{height:16px}';
+  return new File([`<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Nhật ký quét</title><style>${css}</style><h1>Nhật ký quét Rubik</h1><p>${nkEsc(a[0].may)}, màn ${nkEsc(a[0].man)}</p>${nkHtml(a)}<script type="application/json" id="so-lieu">${JSON.stringify(a).replace(/</g,'\\u003c')}<\/script>`],ten,{type:'text/html'})}
+async function nkGui(a){const f=nkFile(a),bao=t=>{const e=$('nkt');if(e)e.textContent=t};
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Nhật ký quét Rubik'});return bao('Đã mở bảng chia sẻ.')}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);bao(`Đã tải file ${f.name} về máy.`)}
+
 let Q=null;const qcv=document.createElement('canvas');
-/* hai mặt giống nhau dù xoay hướng nào: cả 9 ô gần màu nhau */
-const twin=(a,b)=>dE(a[4],b[4])<34&&[0,1,2,3].some(r=>a.reduce((s,c,i)=>s+dE(c,b[TURN4[r][i]]),0)<9*17);
-function qSay(t,bad,talk){$('qt').textContent=t;$('qt').classList.toggle('no',!!bad);if(talk&&voiceOn)speak(t)}
-function qNext(){const nm=nameFaces(Q.F.map(f=>f.lab[4])),f=ORDER.find(x=>!nm.includes(x));return f==null?'':Q.F.length?`Xoay sang mặt khác, ví dụ mặt ${VN[f]}.`:'Đưa một mặt bất kỳ vào khung, giữ yên là máy tự chụp.'}
-function qUI(){const nm=nameFaces(Q.F.map(f=>f.lab[4]));$('qn').textContent=`${Q.F.length}/6 mặt`;
+/* cân lại độ sáng trước khi so hai mặt: phòng tối thì đỏ với cam, trắng với xanh xích lại gần nhau */
+const nlab=f=>f.nl||(f.nl=(()=>{const g=Math.min(3,Math.max(1,215/Math.max(40,...f.rgb.map(c=>c?Math.max(...c):0))));return f.rgb.map(c=>c&&lab(...c.map(v=>Math.min(255,v*g))))})());
+function qSay(t,bad,talk){$('qt').textContent=t;$('qt').classList.toggle('no',!!bad);nkCau(t,bad);if(talk&&voiceOn)speak(t)}
+function qNext(){const nm=nameFaces(Q.F.map(f=>nlab(f)[4])),f=ORDER.find(x=>!nm.includes(x));return f==null?'':Q.F.length?`Xoay sang mặt khác, ví dụ mặt ${VN[f]}.`:'Đưa một mặt bất kỳ vào khung, giữ yên là máy tự chụp.'}
+function qUI(){const nm=nameFaces(Q.F.map(f=>nlab(f)[4]));$('qn').textContent=`${Q.F.length}/6 mặt`;
   $('ql').innerHTML=ORDER.map(f=>{const k=nm.indexOf(f);return`<button data-k="${k}" ${k<0?'disabled':''} aria-label="Mặt ${VN[f]} ${k<0?'chưa chụp':'đã chụp, bấm để chụp lại'}">${Array.from({length:9},(_,j)=>`<i style="background:${k<0?(j===4?HEX[f]:'#5b6478'):Q.F[k].rgb[j]?`rgb(${Q.F[k].rgb[j].join()})`:'#5b6478'}"></i>`).join('')}</button>`}).join('')}
 function qOff(){if(!Q)return;Q.on=false;Q.s&&Q.s.getTracks().forEach(t=>t.stop());$('qv').srcObject=null;Q=null;$('scan').hidden=true;document.documentElement.style.overflow='';hush()}
-async function qStart(){if(busy||Q)return;tourOff();wake();const me=Q={on:true,F:[],last:null,n:0};$('scan').hidden=false;document.documentElement.style.overflow='hidden';qUI();$('qf').hidden=true;qSay('Đang mở camera, bấm “Cho phép” nếu máy hỏi nhé.',false,true);await qCam(me)}
+async function qStart(){if(busy||Q)return;tourOff();wake();const me=Q={on:true,F:[],last:null,n:0,nk:nkMoi()};qAsk('');$('scan').hidden=false;document.documentElement.style.overflow='hidden';qUI();$('qf').hidden=true;qSay('Đang mở camera, bấm “Cho phép” nếu máy hỏi nhé.',false,true);await qCam(me)}
 async function qCam(me){try{if(!navigator.mediaDevices?.getUserMedia)throw{name:'none'};
     const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
     if(Q!==me||!me.on){s.getTracks().forEach(t=>t.stop());return}me.s=s;const v=$('qv');v.srcObject=s;await v.play();if(Q!==me)return;qSay(qNext());qLoop(me)}
@@ -3207,40 +3233,43 @@ function qBox(im){const s=Math.min(im.width,im.height)*.66/3,P=[];for(let r=-1;r
 function qDraw(f,z,st){const c=$('qo'),v=$('qv'),r=Math.min(devicePixelRatio||1,2);c.width=v.clientWidth*r;c.height=v.clientHeight*r;const g=c.getContext('2d');g.scale(r,r);const W=v.clientWidth,H=v.clientHeight;
   if(!f){const s=Math.min(W,H)*.66,x=W/2-s/2,y=H*.44-s/2,l=s*.14;g.strokeStyle='#fff';g.lineWidth=5;g.lineCap='round';g.beginPath();for(const [a,b,p,q] of [[x,y,1,1],[x+s,y,-1,1],[x,y+s,1,-1],[x+s,y+s,-1,-1]]){g.moveTo(a+p*l,b);g.lineTo(a,b);g.lineTo(a,b+q*l)}g.stroke();return}
   const [a,b]=[f.P[3],f.P[5]],an=Math.atan2(b[1]-a[1],b[0]-a[0]),s=f.s/z*.96;g.lineWidth=4;g.strokeStyle=st;f.P.forEach((p,i)=>{g.save();g.strokeStyle=i===f.lost?'#ff2d95':st;g.translate(p[0]/z,p[1]/z);g.rotate(an);g.strokeRect(-s/2,-s/2,s,s);g.restore()})}
-/* mặt đã chụp chưa: sure = trùng cả 9 ô; không sure = chỉ ô giữa giống màu */
-function qSame(f){let k=Q.F.findIndex(x=>twin(x.lab,f.lab));if(k>=0)return{k,sure:true};k=Q.F.findIndex(x=>dE(x.lab[4],f.lab[4])<16);return{k,sure:false}}
-const qDup=k=>`Mặt ${VN[nameFaces(Q.F.map(x=>x.lab[4]))[k]]} chụp rồi. ${qNext()}`;
+/* mặt đã chụp chưa: so cả 9 ô, thử 4 hướng xoay. Ô giữa giống màu mà các ô quanh khác hẳn thì vẫn là mặt mới.
+   sure = trùng cả mặt; không sure = lệch vài ô, có thể do loá, nên hỏi lại bé */
+function qSame(f,F=Q.F){const a=nlab(f);let k=-1,best=9;F.forEach((x,n)=>{const b=nlab(x),giua=dE(a[4],b[4])<20;let m=9;
+    for(let r=0;r<4;r++){let t=0;for(let i=0;i<9;i++)if(i!==4&&dE(a[i],b[TURN4[r][i]])>20)t++;m=Math.min(m,t)}if(!giua&&m)m=9;if(m<best){best=m;k=n}});
+  return best<=1?{k,sure:true}:best<=3?{k,sure:false}:{k:-1,sure:false}}
+const qDup=k=>`Mặt ${VN[nameFaces(Q.F.map(x=>nlab(x)[4]))[k]]} chụp rồi. ${qNext()}`;
 const qAsk=w=>{Q.ask=w;$('qs2').textContent=w?'Vẫn chụp':'Chụp'};
-function qTake(f){Q.F.push(f);Q.n=0;Q.seen=f;qAsk('');tock();$('scan').classList.remove('fl');void $('scan').offsetWidth;$('scan').classList.add('fl');qUI();
+function qTake(f){f.id=Date.now();Q.F.push(f);nkMat(f);Q.vang=0;Q.n=0;Q.seen=f;qAsk('');tock();$('scan').classList.remove('fl');void $('scan').offsetWidth;$('scan').classList.add('fl');qUI();
   if(Q.F.length===6)return qDone();qSay('Chụp được rồi! '+qNext(),false,true)}
 /* bé tự bấm Chụp: mặt cũ thì báo, chưa thấy khối thì nhắc, bấm lần nữa mới chụp theo khung */
-function qPress(){if(!Q||Q.done||!Q.g)return;const f=Q.f||qBox(Q.g.im),{k,sure}=qSame(f);
+function qPress(){if(Q&&Q.sai){qOff();return qStart()}if(!Q||Q.done||!Q.g)return;const f=Q.f||qBox(Q.g.im),{k,sure}=qSame(f);
   if(k>=0&&sure){qAsk('');return qSay(qDup(k),true,true)}
   if(!Q.f&&Q.ask!=='box'){qAsk('box');return qSay('Máy chưa thấy rõ khối. Đưa một mặt vừa khít khung trắng rồi bấm “Vẫn chụp”.',true,true)}
   if(f.lost>=0&&Q.ask!=='lost'){qAsk('lost');return qSay('Có một ô bị che. Bé cầm vào hai cạnh bên, hở đủ 9 ô nhé. Không được thì bấm “Vẫn chụp”.',true,true)}
   if(k>=0&&Q.ask!=='dup'){qAsk('dup');return qSay(`${qDup(k)} Nếu đây là mặt khác thì bấm “Vẫn chụp”.`,true,true)}
   qTake(f)}
-function qLoop(me){if(Q!==me||!me.on||me.done)return;const a=performance.now(),g=me.off?null:qGrab();
+function qLoop(me){if(Q!==me||!me.on||me.done)return;const a=performance.now(),g=me.off||$('im').open?null:qGrab();
   if(g){const f=findFace(g.im);me.g=g;me.f=f;
-    if(!f){me.n=0;me.last=null;qDraw(null)}
-    else{const {k}=qSame(f),L=me.last,still=L&&f.P.every((p,i)=>Math.hypot(p[0]-L.P[i][0],p[1]-L.P[i][1])<f.s*.22)&&f.lab.every((c,i)=>dE(c,L.lab[i])<12)&&f.lost===L.lost;me.n=still?me.n+1:0;me.last=f;if(me.ask==='box')qAsk('');
+    if(!f){me.n=0;me.last=null;qDraw(null);me.vang=(me.vang||0)+1;if(me.vang===45)qSay('Máy chưa thấy rõ khối. Ra chỗ sáng hơn, đưa một mặt vừa khít khung trắng, ngón tay chỉ cầm ở mép.',true)}
+    else{me.vang=0;const {k}=qSame(f),L=me.last,still=L&&f.P.every((p,i)=>Math.hypot(p[0]-L.P[i][0],p[1]-L.P[i][1])<f.s*.22)&&f.lab.every((c,i)=>dE(c,L.lab[i])<12)&&f.lost===L.lost;me.n=still?me.n+1:0;me.last=f;if(me.ask==='box')qAsk('');
       qDraw(f,g.z,k>=0?'#ffd500':'#3dff8b');
       if(k<0&&f.lost>=0){if(me.n===5)qSay('Có một ô bị che. Bé cầm vào hai cạnh bên, hở đủ 9 ô nhé.',true,true)}
       else if(k<0&&me.n>=3)qTake(f);
       else if(k>=0&&(me.n===6&&me.seen!==me.F[k]||me.n===24)){me.seen=me.F[k];qSay(qDup(k),true,true)}}}
-  if(Q===me)setTimeout(()=>qLoop(me),Math.max(30,110-(performance.now()-a)))}
+  if(Q===me&&!me.done)setTimeout(()=>qLoop(me),Math.max(30,110-(performance.now()-a)))}
 function qDone(){Q.done=true;const j=joinFaces(Q.F.map(f=>f.lab));qSay('Đủ 6 mặt, đang ghép thành khối…');const me=Q;
-  setTimeout(()=>{if(Q!==me)return;qOff();if(G)gOff();if(H)hOff();const v=f=>VN[(j.sch||SCH)[f]];
+  setTimeout(()=>{if(Q!==me)return;if(me.nk){me.nk.kq=j.sch?'màu ô giữa kiểu khối khác':j.diff?'ghép gần xong, còn nhờ tô tay':j.ok?'ghép đúng':'có ô đọc chưa chắc';me.nk.o=j.cols.join('');nkLuu(me.nk)}qOff();if(G)gOff();if(H)hOff();const v=f=>VN[(j.sch||SCH)[f]];
     let m=j.diff?`Đã ghép gần xong. Khối này có nhiều cách ghép đều hợp lý, nên bé cầm đúng như hướng dẫn rồi tô tay mặt ${j.diff.map(v).join(', ')} nhé. `:j.ok?'Máy đã ghép 6 mặt thành khối. Bé so lại với khối thật nhé. ':'Có ô máy đọc chưa chắc. Bé so với khối thật rồi sửa ô viền hồng, hoặc bấm “Quét” để chụp lại ở chỗ sáng đều. ';
     if(j.sch){store.paint=j.cols;store.sch=j.sch;store.play=null;save();m=`Máy nhận ra khối kiểu khác: ${v(0)} đối diện ${v(3)}, ${v(2)} đối diện ${v(5)}. Bài học đã đổi màu theo khối này. `+m;try{sessionStorage.setItem('rb_scan',m)}catch(e){}history.replaceState(null,'','#choi');return location.reload()}
     undo.push(pcol);pcol=j.cols;cSave();turnFor=pcol;turnMsg=m;
     if(location.hash!=='#choi'){location.hash='choi';route()}cStart();seeCube()},650)}
-$('qs2').onclick=qPress;addEventListener('keydown',e=>{if(e.key==='Escape')qOff()});
+$('qs2').onclick=qPress;$('qk').onclick=nkMo;addEventListener('keydown',e=>{if(e.key==='Escape')qOff()});
 $('ql').onclick=e=>{const b=e.target.closest('button');if(!b||!Q||Q.done||b.disabled)return;Q.F.splice(+b.dataset.k,1);Q.seen=null;Q.n=0;qUI();qSay('Đã bỏ mặt đó, đưa lại vào khung để chụp nhé.')};
 $('qx').onclick=qOff;$('qf').onclick=()=>{qOff();if(location.hash!=='#choi')location.hash='choi';if(!C)cStart()};
 for(const k of ['qs','cs2','ps'])$(k).onclick=qStart;
-document.addEventListener('visibilitychange',()=>{if(!Q||Q.done)return;const me=Q;if(document.hidden){me.s&&me.s.getTracks().forEach(t=>t.stop());me.off=true}else if(me.off){me.off=false;me.on=true;const F=me.F;qOff();qStart().catch(()=>{});if(Q){Q.F=F;qUI()}}});
-addEventListener('hashchange',()=>{if(Q&&!Q.done)qOff()});
+document.addEventListener('visibilitychange',()=>{if(!Q||Q.done)return;const me=Q;if(document.hidden){me.s&&me.s.getTracks().forEach(t=>t.stop());me.off=true}else if(me.off){me.off=false;me.on=true;const F=me.F,nk=me.nk;qOff();qStart().catch(()=>{});if(Q){Q.F=F;Q.nk=nk;qUI()}}});
+addEventListener('hashchange',()=>{if(Q&&(!Q.done||Q.sai))qOff()});
 
 /* ===== Hướng dẫn giải ngay trên khối đang chơi ===== */
 const LOGIC=[null,
@@ -3569,7 +3598,7 @@ function motVideo(x){document.querySelectorAll('video:not(#qv)').forEach(v=>{if(
 document.addEventListener('play',e=>{if(e.target.id!=='qv')motVideo(e.target)},true);
 {const cu=Player.prototype.play;Player.prototype.play=function(...a){motVideo(this);return cu.apply(this,a)}}
 setInterval(()=>{const a=document.activeElement,f=a&&a.tagName==='IFRAME'?a:null;if(f===khungNay)return;khungNay=f;if(f){motVideo(f);daCham.add(f)}},200);
-window._app={TAPB,DT,TGL,tuKhoi,daToi,tgDi,tgGoi,tgLui,get TG(){return TG},get TV(){return TV},GY,store,phan,giangK,viDu,BGM,BGL,get BG(){return BG},findFace,qDone,joinFaces,lab,get Q(){return Q},SCH,tr,get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get ready(){return FV.ready},get touring(){return fT.on||pT.on},get busy(){return busy},mv,run,solve7,upright,GV,gSay,ORDER,VN,whyOf,lookAt,goalOf,qOf,whyNot,isThink,altOf,work,flat,smartCheck,turnFaces,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
+window._app={qSame,nkDoc,nkFile,nkMo,TAPB,DT,TGL,tuKhoi,daToi,tgDi,tgGoi,tgLui,get TG(){return TG},get TV(){return TV},GY,store,phan,giangK,viDu,BGM,BGL,get BG(){return BG},findFace,qDone,joinFaces,lab,get Q(){return Q},SCH,tr,get G(){return G},get H(){return H},get pcol(){return pcol},get C(){return C},check,get ready(){return FV.ready},get touring(){return fT.on||pT.on},get busy(){return busy},mv,run,solve7,upright,GV,gSay,ORDER,VN,whyOf,lookAt,goalOf,qOf,whyNot,isThink,altOf,work,flat,smartCheck,turnFaces,scramble,isSolved,SOLVED,L,P,SP,FV,PV,Player,View,word,HEX,big,tip};
 }
 try{const m=sessionStorage.getItem('rb_mid');sessionStorage.removeItem('rb_mid');if(m&&!document.documentElement.classList.contains('lock')){if(m==='choi')cStart();midUI(true)}}catch(e){}
 </script>

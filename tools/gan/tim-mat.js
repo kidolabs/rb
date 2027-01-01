@@ -1,9 +1,14 @@
 /* Khối không viền đen: ô cùng màu dính liền nhau nên không tách từng ô được. Dò cả lưới 3x3 theo khe mảnh giữa các ô và mép mặt,
    bắt đầu từ khung giữa màn hình, rồi nắn 4 góc cho khớp. Trả về cùng kiểu dữ liệu với bản khối có viền. */
 const GB=[-1.5,-.5,.5,1.5],GM=[-1,0,1];
-function findFace(im,truoc){const {data:d,width:w,height:h}=im,N=w*h,E=new Float32Array(N);
+function findFace(im,truoc){const {data:d,width:w,height:h}=im,N=w*h,E=new Float32Array(N),hs=new Uint32Array(256);let nh=0,doSang=255;
+  /* phòng tối thì khe giữa các ô mờ theo: nâng độ gắt của mép theo độ sáng vùng giữa khung */
+  for(let y=Math.floor(h*.25);y<h*.63;y+=3)for(let x=Math.floor(w*.15);x<w*.85;x+=3){const k=(y*w+x)*4;hs[Math.max(d[k],d[k+1],d[k+2])]++;nh++}
+  for(let t=0;doSang>0&&t<nh*.2;doSang--)t+=hs[doSang];const ga=Math.min(1.8,Math.max(1,190/Math.max(1,doSang)));
+  /* tối thì nhiễu cũng nhiều: lấy trung bình 3x3 trước rồi mới nâng */
+  let e0=d;if(ga>1.15){e0=new Float32Array(d.length);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)for(let q=0;q<3;q++){const k=(y*w+x)*4+q,u=w*4;e0[k]=(d[k-u-4]+d[k-u]+d[k-u+4]+d[k-4]+d[k]+d[k+4]+d[k+u-4]+d[k+u]+d[k+u+4])/9}}
   /* độ gắt của mép, chặn trên để khe mờ cũng được tính gần bằng mép rõ */
-  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){const k=(y*w+x)*4;let g=0;for(let q=0;q<3;q++){const c=2*d[k+q],a=Math.abs(d[k+8+q]-d[k-8+q]),b=Math.abs(d[k+w*8+q]-d[k-w*8+q]),e=Math.abs(d[k+8+q]+d[k-8+q]-c)*.8,f=Math.abs(d[k+w*8+q]+d[k-w*8+q]-c)*.8;g=Math.max(g,a,b,e,f)}E[y*w+x]=Math.min(1,Math.max(0,g-6)/17)}
+  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){const k=(y*w+x)*4;let g=0;for(let q=0;q<3;q++){const c=2*e0[k+q],a=Math.abs(e0[k+8+q]-e0[k-8+q]),b=Math.abs(e0[k+w*8+q]-e0[k-w*8+q]),e=Math.abs(e0[k+8+q]+e0[k-8+q]-c)*.8,f=Math.abs(e0[k+w*8+q]+e0[k-w*8+q]-c)*.8;g=Math.max(g,a,b,e,f)}E[y*w+x]=Math.min(1,Math.max(0,g*ga-6-(ga-1)*2)/17)}
   const no=(A,r)=>{const o=new Float32Array(N),t=new Float32Array(N);for(let y=0;y<h;y++)for(let x=r;x<w-r;x++){let m=0;for(let i=-r;i<=r;i++){const v=A[y*w+x+i];if(v>m)m=v}t[y*w+x]=m}for(let y=r;y<h-r;y++)for(let x=0;x<w;x++){let m=0;for(let i=-r;i<=r;i++){const v=t[(y+i)*w+x];if(v>m)m=v}o[y*w+x]=m}return o},E1=no(E,1),E2=no(E,2);
   /* bản thu nhỏ 1/4 lấy giá trị lớn nhất, để dò thô nhanh mà không trượt khe */
   const z=4,W=Math.floor(w/z),H=Math.floor(h/z),C=new Float32Array(W*H);for(let y=0;y<H*z;y++)for(let x=0;x<W*z;x++){const i=(y/z|0)*W+(x/z|0),v=E[y*w+x];if(v>C[i])C[i]=v}
